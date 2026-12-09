@@ -1,0 +1,9 @@
+System/nes-cart-labels.txt, snes-cart-labels.txt, snes-pal-cart-labels.txt and
+ps1-disc-labels.txt list the cart and disc pictures of the LaunchBox Games Database
+(https://gamesdb.launchbox-app.com, pictures at images.launchbox-app.com). They and the way
+labels are cut from those pictures come from Slot. for the TrimUI Brick
+(https://github.com/LordNordyx/slot-brick, GPL-3.0), built by its brick/make-cart-labels.py.
+The pictures themselves are fetched on the device and stay the property of their owners.
+
+Console covers and PSP title screens come from libretro-thumbnails
+(https://thumbnails.libretro.com, https://github.com/libretro-thumbnails/libretro-thumbnails).

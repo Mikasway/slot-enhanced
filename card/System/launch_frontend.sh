@@ -104,6 +104,25 @@ if [ -f "$logo" ] && ! cmp -s "$logo" "$SD/Cache/bootlogo.installed"; then
 	"$LOADER" "$SYS/slot" --install-bootlogo >> "$LOGS/slot-session.log" 2>&1
 fi
 
+# slot-enhanced: a game slot handed to another emulator (a PSP game to Anbernic's PPSSPP).
+# slot left a note and stepped aside; the game runs here, then slot starts again below.
+ext="$RUN/slot-external"
+if [ -f "$ext" ]; then
+	kind="$(sed -n 1p "$ext")"
+	rom="$(sed -n 2p "$ext")"
+	rm -f "$ext"
+	case "$kind" in
+	*[!a-z0-9]* | "") log "external: ignored a note for '$kind'" ;;
+	*)
+		if [ -f "$SYS/external/$kind.sh" ]; then
+			log "external $kind: $rom"
+			sh "$SYS/external/$kind.sh" "$rom" >> "$LOGS/external.log" 2>&1
+			log "external $kind: back ($?)"
+		fi
+		;;
+	esac
+fi
+
 [ -f "$LOGS/slot.log" ] && mv -f "$LOGS/slot.log" "$LOGS/slot.log.1"
 log "exec $SYS/slot"
 

@@ -28,6 +28,15 @@ pub fn system(platform: Platform) -> Option<&'static str> {
     }
 }
 
+/// The kind of picture a console's games are given: the PSP's UMD label is wide, as its
+/// title screens are, where its boxes are tall; the others take their box.
+pub fn folder(platform: Platform) -> &'static str {
+    match platform {
+        Platform::Psp => "Named_Titles",
+        _ => "Named_Boxarts",
+    }
+}
+
 /// The console games on the card with no picture of their own.
 pub fn missing(root: &Path) -> Vec<Cart> {
     slot_store::scan(root)
@@ -105,7 +114,8 @@ pub fn parse_listing(body: &str) -> Vec<String> {
 }
 
 fn list_path(root: &Path, platform: Platform) -> PathBuf {
-    root.join(CACHE).join(format!("{}.txt", platform.dir_name()))
+    root.join(CACHE)
+        .join(format!("{}-{}.txt", platform.dir_name(), folder(platform)))
 }
 
 fn cached_list(root: &Path, platform: Platform) -> Option<Vec<String>> {
@@ -132,7 +142,7 @@ pub fn names(
         return Ok(names);
     }
     let sys = system(platform).ok_or(UpdateFail::Bad)?;
-    let folder = format!("{THUMBS}{}/Named_Boxarts/", encode(sys));
+    let folder = format!("{THUMBS}{}/{}/", encode(sys), folder(platform));
     let listed = |url: &str| -> Result<Vec<String>, UpdateFail> {
         Ok(parse_listing(&String::from_utf8_lossy(&fetch(url)?)))
     };
@@ -175,8 +185,9 @@ pub fn fetch_one(
         return Got::Missed;
     };
     let url = format!(
-        "{THUMBS}{}/Named_Boxarts/{}.png",
+        "{THUMBS}{}/{}/{}.png",
         encode(sys),
+        folder(cart.platform),
         encode(&libretro_name(name))
     );
     let bytes = match fetch(&url) {

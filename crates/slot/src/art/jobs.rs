@@ -8,6 +8,7 @@ use slot_store::{Cart, Platform};
 
 use super::index::{ArtIndex, Entry, Look};
 use super::make::{self, Kind};
+use super::cart_photos;
 use super::covers;
 use super::rom;
 use crate::update::{self, UpdateFail};
@@ -692,9 +693,41 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
     };
     let fetch = |url: &str| fetch_art(&agent, url);
     let mut lists: Vec<(Platform, Option<Vec<String>>)> = Vec::new();
-    for cart in &consoles {
+    let mut photos: Vec<(&'static str, cart_photos::PhotoIndex)> = Vec::new();
+    'carts: for cart in &consoles {
         if cancel.load(Ordering::SeqCst) {
             break;
+        }
+        // A real label, cut from a picture of the cart itself, before any box.
+        for spec in cart_photos::specs(cart) {
+            if !photos.iter().any(|(i, _)| *i == spec.index) {
+                photos.push((spec.index, cart_photos::PhotoIndex::load(root, spec)));
+            }
+            let index = &photos.iter().find(|(i, _)| *i == spec.index).expect("loaded").1;
+            match cart_photos::fetch_label(root, cart, spec, index, &fetch) {
+                cart_photos::Cut::Saved(path) => {
+                    landed += 1;
+                    let _ = tx.send(ArtEvent::Landed {
+                        stem: cart.stem.clone(),
+                        platform: cart.platform,
+                        path,
+                    });
+                    continue 'carts;
+                }
+                cart_photos::Cut::NoMatch => {}
+                cart_photos::Cut::Lost(e) => {
+                    let _ = tx.send(ArtEvent::Failed(e));
+                    return;
+                }
+            }
+        }
+        // A NES or SNES cart takes its real label or none: a box squeezed onto it looks wrong.
+        if matches!(cart.platform, Platform::Nes | Platform::Snes) {
+            missed.push(cart.stem.clone());
+            let _ = tx.send(ArtEvent::Missed {
+                stem: cart.stem.clone(),
+            });
+            continue;
         }
         if !lists.iter().any(|(p, _)| *p == cart.platform) {
             let names = covers::names(root, cart.platform, &fetch).ok();

@@ -11024,6 +11024,9 @@ impl App {
         }) else {
             return;
         };
+        if platform == Platform::Psp && self.hand_to_ppsspp(at) {
+            return;
+        }
         self.seated_platform = Some(platform);
         eprintln!(
             "slot: launch: insert {cart} at {:.1} ms",
@@ -11046,6 +11049,47 @@ impl App {
             resumed: false,
             clean,
         };
+    }
+
+    /// A PSP game goes to Anbernic's own PPSSPP when the card has it (System/PPSSPP/): it
+    /// draws with the GPU, which the core slot hosts cannot. slot leaves a note for
+    /// launch_frontend.sh and steps aside; the script runs the game and starts slot again.
+    fn hand_to_ppsspp(&mut self, at: usize) -> bool {
+        let Some(root) = self.root.clone() else {
+            return false;
+        };
+        let (app, script) = (
+            root.join("System/PPSSPP/PPSSPPSDL"),
+            root.join("System/external/psp.sh"),
+        );
+        if !app.is_file() || !script.is_file() {
+            return false;
+        }
+        let Some(rom) = self.shelf().carts.get(at).map(|c| c.rom.clone()) else {
+            return false;
+        };
+        let rom = match rom.is_absolute() {
+            true => rom,
+            false => root.join(rom),
+        };
+        let run = std::env::var_os("SLOT_RUN").map_or_else(|| PathBuf::from("/run"), PathBuf::from);
+        let note = format!("psp\n{}\n", rom.display());
+        if let Err(e) = std::fs::write(run.join("slot-external"), note) {
+            eprintln!("slot: psp: could not leave the note for PPSSPP: {e}");
+            return false;
+        }
+        eprintln!("slot: psp: handing {} to PPSSPP", rom.display());
+        // Nothing is left seated: started again, slot opens on the shelf, never on this game,
+        // or every return from PPSSPP would hand it straight back.
+        self.state.cart = None;
+        self.state.cart_platform = None;
+        if let Some(cart) = self.shelf().carts.get(at).cloned() {
+            self.state.played(cart.platform, &cart.stem);
+        }
+        self.remember_shelf();
+        self.settle_saves();
+        self.relaunching = true;
+        true
     }
 
     pub fn starting_clean(&self) -> bool {

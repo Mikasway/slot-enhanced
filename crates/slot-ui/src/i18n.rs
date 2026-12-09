@@ -61,8 +61,11 @@ fn table() -> &'static Table {
     })
 }
 
-/// The pieces of `s` that stand where `pattern` has `{}`, if `s` reads as the pattern.
+/// The pieces of `s` that stand where `pattern` has `{}` (any text) or `{n}` (digits only, so
+/// "{n} of {n}" never reads "Secret of Mana"), if `s` reads as the pattern.
 fn holes<'a>(pattern: &str, s: &'a str) -> Option<Vec<&'a str>> {
+    let numeric = pattern.contains("{n}");
+    let pattern = pattern.replace("{n}", "{}");
     let parts: Vec<&str> = pattern.split("{}").collect();
     let mut rest = s.strip_prefix(parts[0])?;
     let mut out = Vec::new();
@@ -77,7 +80,7 @@ fn holes<'a>(pattern: &str, s: &'a str) -> Option<Vec<&'a str>> {
             rest.find(part)?
         };
         let hole = &rest[..at];
-        if hole.is_empty() {
+        if hole.is_empty() || (numeric && !hole.bytes().all(|b| b.is_ascii_digit())) {
             return None;
         }
         out.push(hole);
@@ -87,6 +90,7 @@ fn holes<'a>(pattern: &str, s: &'a str) -> Option<Vec<&'a str>> {
 }
 
 fn fill(pattern: &str, holes: &[&str]) -> String {
+    let pattern = pattern.replace("{n}", "{}");
     let mut out = String::new();
     for (i, part) in pattern.split("{}").enumerate() {
         if i > 0 {
@@ -141,6 +145,9 @@ mod tests {
         assert_eq!(tr("Added 3 to RPG"), "3 ajoutés à RPG");
         assert_eq!(tr("Same as Console GBA"), "Comme la console GBA");
         assert_eq!(tr("Zelda"), "Zelda");
+        assert_eq!(tr("Secret of Mana"), "Secret of Mana", "a title read as a count");
+        assert_eq!(tr("3 of 12"), "3 sur 12");
+        assert_eq!(tr("5 min ago"), "il y a 5 min");
         for (en, fr) in EXACT {
             assert_eq!(tr(fr), *fr, "{en} -> {fr} translates again");
         }

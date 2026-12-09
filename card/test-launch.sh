@@ -198,4 +198,21 @@ launch
 launch
 grep -qx "wifi stop" "$TMP/link.log" 2>/dev/null || fail "WiFi left up by a crashed run was not torn down"
 
+setup
+mkdir -p "$TMP/card/System/external"
+printf 'echo "$1" > "%s"\n' "$TMP/psp.got" > "$TMP/card/System/external/psp.sh"
+printf 'psp\n/mnt/sdcard/Games/PSP/A Game (Europe).iso\n' > "$TMP/run/slot-external"
+launch
+[ "$(cat "$TMP/psp.got" 2>/dev/null)" = "/mnt/sdcard/Games/PSP/A Game (Europe).iso" ] \
+	|| fail "a PSP game slot handed over was not run"
+[ ! -e "$TMP/run/slot-external" ] || fail "the hand-over note was left to run again"
+tail -1 "$TMP/card/Logs/slot-session.log" | grep -q "exec $TMP/card/System/slot" \
+	|| fail "slot was not started again after the PSP game"
+
+setup
+rm -f "$TMP/psp.got"
+printf '../evil\n/x\n' > "$TMP/run/slot-external"
+launch
+[ ! -e "$TMP/run/slot-external" ] || fail "an odd hand-over note was kept"
+
 echo "launch: all passed"

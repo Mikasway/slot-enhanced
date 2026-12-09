@@ -1,0 +1,54 @@
+mod common;
+
+use common::tmp_root_with_carts;
+use slot::app::{App, Phase};
+use slot_store::{read_slot_state, write_slot_state, Platform, SlotState};
+
+fn psp_card(with_ppsspp: bool) -> tempfile::TempDir {
+    let d = tmp_root_with_carts(&["Zzz"]);
+    let games = d.path().join("Games/PSP");
+    std::fs::create_dir_all(&games).unwrap();
+    std::fs::write(games.join("Game.iso"), vec![0u8; 0x200]).unwrap();
+    if with_ppsspp {
+        for dir in ["System/PPSSPP", "System/external"] {
+            std::fs::create_dir_all(d.path().join(dir)).unwrap();
+        }
+        std::fs::write(d.path().join("System/PPSSPP/PPSSPPSDL"), b"elf").unwrap();
+        std::fs::write(d.path().join("System/external/psp.sh"), b"#").unwrap();
+    }
+    write_slot_state(
+        d.path(),
+        &SlotState {
+            cart: Some("Game".into()),
+            cart_platform: Some(Platform::Psp),
+            clock_set: true,
+            ..SlotState::default()
+        },
+    )
+    .unwrap();
+    d
+}
+
+#[test]
+fn a_psp_game_goes_to_ppsspp_and_slot_comes_back_on_the_shelf() {
+    let d = psp_card(true);
+    let run = tempfile::tempdir().unwrap();
+    std::env::set_var("SLOT_RUN", run.path());
+    let a = App::boot(d.path());
+    let note = std::fs::read_to_string(run.path().join("slot-external")).expect("no note left");
+    let mut lines = note.lines();
+    assert_eq!(lines.next(), Some("psp"));
+    assert!(lines.next().unwrap().ends_with("Games/PSP/Game.iso"), "{note}");
+    assert!(a.relaunching(), "slot did not step aside for PPSSPP");
+    assert!(!matches!(a.phase(), Phase::Inserting { .. } | Phase::Playing { .. }));
+    let state = read_slot_state(d.path());
+    assert_eq!(state.cart, None, "the PSP game stays seated: slot would hand it over forever");
+}
+
+#[test]
+fn without_ppsspp_a_psp_game_plays_on_the_core() {
+    let d = psp_card(false);
+    let a = App::boot(d.path());
+    assert!(!a.relaunching());
+    assert!(matches!(a.phase(), Phase::Inserting { .. }), "{:?}", a.phase());
+}

@@ -342,16 +342,16 @@ pub fn cart_face(cart: &Cart) -> CartFace {
 /// A cart's label picture at its sticker's size. A handheld's label art is drawn for its sticker
 /// and fills it; a console's is usually a box cover of another shape, so it is fitted whole
 /// (the PlayStation's disc, which a square cover suits, is filled).
-pub fn label_art_from(cart: &Cart, path: &std::path::Path, w: u32, h: u32) -> Option<Vec<u8>> {
-    match cart.platform {
-        Platform::Nes | Platform::Snes | Platform::Psp => art::fit(path, w, h),
-        _ => art::cover(path, w, h),
-    }
+/// A label picture fills its label: the real labels Fetch Missing Art cuts for the NES and
+/// SNES carts, the PlayStation's disc prints and the PSP's title screens already have the
+/// label's shape. (A picture shrunk whole onto a blurred copy of itself looked cheap.)
+pub fn label_art_from(_cart: &Cart, path: &std::path::Path, w: u32, h: u32) -> Option<Vec<u8>> {
+    art::cover(path, w, h)
 }
 
-/// Whether a cart's label picture is fitted rather than filled (see `label_art_from`).
-pub fn label_art_fits(cart: &Cart) -> bool {
-    matches!(cart.platform, Platform::Nes | Platform::Snes | Platform::Psp)
+/// Whether a cart's label picture is fitted rather than filled (see `label_art_from`): never.
+pub fn label_art_fits(_cart: &Cart) -> bool {
+    false
 }
 
 pub fn is_clear(cart: &Cart) -> bool {

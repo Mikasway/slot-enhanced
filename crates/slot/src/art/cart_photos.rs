@@ -1,0 +1,405 @@
+//! Real labels for the NES and SNES carts and real PlayStation disc prints, cut out of the
+//! pictures of the carts and discs in the LaunchBox Games Database.
+//!
+//! Ported from Slot. for the TrimUI Brick (github.com/LordNordyx/slot-brick, GPL-3.0): the
+//! lists of pictures (System/*-labels.txt, built from LaunchBox's metadata) ship on the card,
+//! a game is found in them by its name, and only a picture of the standard cart is cut, at
+//! the place its label always sits, so what lands on the shelf is the label as it was printed.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use slot_store::{same_title_match, Cart, Platform};
+use slot_ui::SnesShell;
+
+use crate::update::UpdateFail;
+
+pub const PHOTOS: &str = "https://images.launchbox-app.com/";
+/// Pictures tried per game before giving up: the first may be a gold or odd cart.
+const PHOTO_TRIES: usize = 3;
+/// A cut label's longer side at most.
+const LABEL_MAX: u32 = 512;
+
+/// A cart (or disc) whose label is cut from pictures of it: its picture list, its outline's
+/// shape (height / width), where its label sits, where its art surely is, and where plain
+/// plastic shows (beside the label, to learn the plastic's colour, and where it must be that
+/// colour), all as fractions of the outline.
+pub struct CartPhoto {
+    pub index: &'static str,
+    aspect: (f32, f32),
+    label: [f32; 4],
+    art: [f32; 4],
+    side: [f32; 4],
+    plain: [[f32; 4]; 2],
+    disc: bool,
+}
+
+/// The NES cart: label top right of a full-height grip.
+const NES_PHOTO: CartPhoto = CartPhoto {
+    index: "System/nes-cart-labels.txt",
+    aspect: (1.08, 1.16),
+    label: [0.405, 0.006, 0.865, 0.680],
+    art: [0.405, 0.006, 0.865, 0.680],
+    side: [0.02, 0.3, 0.065, 0.6],
+    plain: [[0.42, 0.73, 0.85, 0.80], [0.885, 0.1, 0.93, 0.6]],
+    disc: false,
+};
+
+/// The US SNES cart: label across the top of the middle, ridged wings either side.
+const SNES_PHOTO: CartPhoto = CartPhoto {
+    index: "System/snes-cart-labels.txt",
+    aspect: (0.62, 0.67),
+    label: [0.200, 0.008, 0.807, 0.432],
+    art: [0.200, 0.008, 0.807, 0.432],
+    side: [0.04, 0.35, 0.10, 0.65],
+    plain: [[0.25, 0.47, 0.75, 0.55], [0.88, 0.2, 0.97, 0.8]],
+    disc: false,
+};
+
+/// The Super Famicom and PAL SNES cart: rounder, the label wide across the top of the front.
+const SNES_PAL_PHOTO: CartPhoto = CartPhoto {
+    index: "System/snes-pal-cart-labels.txt",
+    aspect: (0.64, 0.78),
+    label: [0.085, 0.085, 0.915, 0.42],
+    art: [0.3, 0.15, 0.7, 0.38],
+    side: [0.25, 0.52, 0.75, 0.58],
+    plain: [[0.2, 0.75, 0.8, 0.85], [0.04, 0.55, 0.12, 0.85]],
+    disc: false,
+};
+
+/// A PlayStation disc, printed side up: the picture is the disc, kept whole.
+const PS1_DISC_PHOTO: CartPhoto = CartPhoto {
+    index: "System/ps1-disc-labels.txt",
+    aspect: (0.9, 1.1),
+    label: [0.0, 0.0, 1.0, 1.0],
+    art: [0.0, 0.0, 1.0, 1.0],
+    side: [0.0, 0.0, 1.0, 1.0],
+    plain: [[0.0, 0.0, 1.0, 1.0]; 2],
+    disc: true,
+};
+
+/// The pictures a game's label is cut from, its own cart's first.
+pub fn specs(cart: &Cart) -> &'static [&'static CartPhoto] {
+    match cart.platform {
+        Platform::Nes => &[&NES_PHOTO],
+        Platform::Snes => match slot_ui::snes_shell(&cart.stem) {
+            SnesShell::Pal => &[&SNES_PAL_PHOTO, &SNES_PHOTO],
+            SnesShell::Us => &[&SNES_PHOTO, &SNES_PAL_PHOTO],
+        },
+        Platform::Ps1 => &[&PS1_DISC_PHOTO],
+        _ => &[],
+    }
+}
+
+/// Cart pictures by name, "Title (Region)".
+#[derive(Default)]
+pub struct PhotoIndex {
+    names: Vec<String>,
+    files: HashMap<String, Vec<String>>,
+}
+
+impl PhotoIndex {
+    pub fn load(root: &Path, spec: &CartPhoto) -> PhotoIndex {
+        PhotoIndex::parse(&std::fs::read_to_string(root.join(spec.index)).unwrap_or_default())
+    }
+
+    pub fn parse(text: &str) -> PhotoIndex {
+        let mut index = PhotoIndex::default();
+        for (name, file) in text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .filter_map(|l| l.split_once('\t'))
+        {
+            if !index.files.contains_key(name) {
+                index.names.push(name.to_string());
+            }
+            index
+                .files
+                .entry(name.to_string())
+                .or_default()
+                .push(file.to_string());
+        }
+        index
+    }
+
+    /// The pictures of the game `stem` names: the same title only, as the lists hold many
+    /// hacks whose names begin with a real game's.
+    pub fn files_for(&self, stem: &str) -> Option<(&str, &[String])> {
+        let name = same_title_match(stem, &self.names)?;
+        Some((name, self.files.get(name)?.as_slice()))
+    }
+}
+
+/// A file name on the picture host, nothing that could leave its root.
+fn photo_file_ok(file: &str) -> bool {
+    file.len() <= 64
+        && file.ends_with(".png")
+        && !file.starts_with('.')
+        && file
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+}
+
+pub enum Cut {
+    Saved(PathBuf),
+    NoMatch,
+    Lost(UpdateFail),
+}
+
+/// Finds the game in the spec's list, fetches its pictures and saves the first good cut.
+pub fn fetch_label(
+    root: &Path,
+    cart: &Cart,
+    spec: &CartPhoto,
+    index: &PhotoIndex,
+    fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
+) -> Cut {
+    let Some((name, files)) = index.files_for(&cart.stem) else {
+        return Cut::NoMatch;
+    };
+    for file in files.iter().filter(|f| photo_file_ok(f)).take(PHOTO_TRIES) {
+        let png = match fetch(&format!("{PHOTOS}{file}")) {
+            Ok(png) => png,
+            Err(UpdateFail::Download) => continue,
+            Err(e) => return Cut::Lost(e),
+        };
+        let made = match spec.disc {
+            true => disc_from_photo(&png),
+            false => label_from_photo(&png, spec),
+        };
+        let Ok(label) = made else {
+            continue;
+        };
+        let dir = root.join("Labels").join(cart.platform.dir_name());
+        let path = dir.join(format!("{}.png", cart.stem));
+        if std::fs::create_dir_all(&dir).is_err()
+            || super::make::write_replacing(&path, &label).is_err()
+        {
+            return Cut::Lost(UpdateFail::Space);
+        }
+        eprintln!("slot: art: {} <- {name} {file}", cart.stem);
+        return Cut::Saved(path);
+    }
+    Cut::NoMatch
+}
+
+/// A disc picture, cut to the disc: what is not see-through around it, which must be round
+/// and large enough to print on a disc on the shelf.
+pub fn disc_from_photo(png: &[u8]) -> Result<Vec<u8>, &'static str> {
+    let (rgba, w, h) = decode_rgba(png).ok_or("not a readable PNG")?;
+    let (x0, y0, x1, y1) = outline(&rgba, w, h).ok_or("an empty picture")?;
+    let (dw, dh) = (x1 - x0, y1 - y0);
+    let (lo, hi) = PS1_DISC_PHOTO.aspect;
+    if dw < 120 || !(lo..=hi).contains(&(dh as f32 / dw as f32)) {
+        return Err("not a disc");
+    }
+    cut_out(&rgba, w, h, Frame { x: x0, y: y0, w: dw, h: dh })
+}
+
+/// The label on a picture of the standard cart; any other cart or a box is refused.
+pub fn label_from_photo(png: &[u8], spec: &CartPhoto) -> Result<Vec<u8>, &'static str> {
+    let (rgba, w, h) = decode_rgba(png).ok_or("not a readable PNG")?;
+    let frame = label_frame(&rgba, w, h, spec)?;
+    cut_out(&rgba, w, h, frame)
+}
+
+/// The bounds of what is not see-through: a cut-out picture is transparent around the cart.
+fn outline(rgba: &[u8], w: u32, h: u32) -> Option<(u32, u32, u32, u32)> {
+    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0, 0);
+    for y in 0..h {
+        for x in 0..w {
+            if rgba[((y * w + x) * 4 + 3) as usize] > 128 {
+                (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x + 1), y1.max(y + 1));
+            }
+        }
+    }
+    (x1 > x0 && y1 > y0).then_some((x0, y0, x1, y1))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Frame {
+    x: u32,
+    y: u32,
+    w: u32,
+    h: u32,
+}
+
+fn label_frame(rgba: &[u8], w: u32, h: u32, spec: &CartPhoto) -> Result<Frame, &'static str> {
+    let (x0, y0, x1, y1) = outline(rgba, w, h).ok_or("an empty picture")?;
+    let (cw, ch) = ((x1 - x0) as f32, (y1 - y0) as f32);
+    if cw < 120.0 || !(spec.aspect.0..=spec.aspect.1).contains(&(ch / cw)) {
+        return Err("not the cart's shape");
+    }
+    let at = |fx: f32, fy: f32| {
+        let x = (x0 + (cw * fx) as u32).min(x1 - 1);
+        let y = (y0 + (ch * fy) as u32).min(y1 - 1);
+        let i = ((y * w + x) * 4) as usize;
+        [rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]]
+    };
+    let grid = |[fx0, fy0, fx1, fy1]: [f32; 4], n: usize| {
+        (0..n * n).map(move |i| {
+            (
+                fx0 + (fx1 - fx0) * (i % n) as f32 / (n - 1) as f32,
+                fy0 + (fy1 - fy0) * (i / n) as f32 / (n - 1) as f32,
+            )
+        })
+    };
+    // The plastic beside the label.
+    let mut side: Vec<[u8; 4]> = grid(spec.side, 4).map(|(fx, fy)| at(fx, fy)).collect();
+    side.sort_by_key(|p| p[0] as u32 + p[1] as u32 + p[2] as u32);
+    let shell = side[side.len() / 2];
+    let share = |region: [f32; 4]| {
+        let same = grid(region, 12)
+            .map(|(fx, fy)| at(fx, fy))
+            .filter(|p| p[3] >= 128 && (0..3).all(|c| p[c].abs_diff(shell[c]) <= 40))
+            .count();
+        same as f32 / 144.0
+    };
+    if spec.plain.iter().any(|r| share(*r) < 0.7) {
+        return Err("not the standard cart");
+    }
+    if share(spec.art) > 0.5 {
+        return Err("no label on the cart");
+    }
+    // Rounded inward, so no sliver of plastic rides along the label's edge.
+    let [fx0, fy0, fx1, fy1] = spec.label;
+    let (lx, ly) = (x0 + (cw * fx0).ceil() as u32, y0 + (ch * fy0).ceil() as u32);
+    let (lw, lh) = (x0 + (cw * fx1) as u32 - lx, y0 + (ch * fy1) as u32 - ly);
+    Ok(Frame {
+        x: lx,
+        y: ly,
+        w: lw,
+        h: lh,
+    })
+}
+
+fn cut_out(rgba: &[u8], w: u32, h: u32, f: Frame) -> Result<Vec<u8>, &'static str> {
+    if f.w == 0 || f.h == 0 || f.x + f.w > w || f.y + f.h > h {
+        return Err("an empty picture");
+    }
+    let mut out = Vec::with_capacity((f.w * f.h * 4) as usize);
+    for y in f.y..f.y + f.h {
+        let from = ((y * w + f.x) * 4) as usize;
+        out.extend_from_slice(&rgba[from..from + (f.w * 4) as usize]);
+    }
+    let (out, nw, nh) = shrink(out, f.w, f.h, LABEL_MAX);
+    encode(&out, nw, nh)
+}
+
+fn encode(rgba: &[u8], w: u32, h: u32) -> Result<Vec<u8>, &'static str> {
+    let mut bytes = Vec::new();
+    let mut e = png::Encoder::new(&mut bytes, w, h);
+    e.set_color(png::ColorType::Rgba);
+    e.set_depth(png::BitDepth::Eight);
+    e.write_header()
+        .and_then(|mut w| w.write_image_data(rgba))
+        .map_err(|_| "cannot encode the label")?;
+    Ok(bytes)
+}
+
+/// Scaled down so the longer side is at most `max`, each pixel the average of those it covers.
+fn shrink(rgba: Vec<u8>, w: u32, h: u32, max: u32) -> (Vec<u8>, u32, u32) {
+    if w.max(h) <= max {
+        return (rgba, w, h);
+    }
+    let scale = |v: u32| ((v as u64 * max as u64) / w.max(h) as u64).max(1) as u32;
+    let (nw, nh) = (scale(w), scale(h));
+    let mut out = Vec::with_capacity((nw * nh * 4) as usize);
+    for y in 0..nh {
+        let (sy0, sy1) = (y * h / nh, ((y + 1) * h / nh).max(y * h / nh + 1));
+        for x in 0..nw {
+            let (sx0, sx1) = (x * w / nw, ((x + 1) * w / nw).max(x * w / nw + 1));
+            let mut sum = [0u64; 4];
+            for sy in sy0..sy1 {
+                for sx in sx0..sx1 {
+                    let i = ((sy * w + sx) * 4) as usize;
+                    for (c, s) in sum.iter_mut().enumerate() {
+                        *s += rgba[i + c] as u64;
+                    }
+                }
+            }
+            let n = ((sy1 - sy0) * (sx1 - sx0)) as u64;
+            out.extend(sum.map(|v| (v / n) as u8));
+        }
+    }
+    (out, nw, nh)
+}
+
+fn decode_rgba(bytes: &[u8]) -> Option<(Vec<u8>, u32, u32)> {
+    let mut dec = png::Decoder::new(std::io::Cursor::new(bytes));
+    dec.set_transformations(png::Transformations::normalize_to_color8());
+    let mut reader = dec.read_info().ok()?;
+    let mut buf = vec![0u8; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut buf).ok()?;
+    let n = (info.width as usize).checked_mul(info.height as usize)?;
+    let src = &buf[..info.buffer_size()];
+    let rgba: Vec<u8> = match info.color_type {
+        png::ColorType::Rgba => src.to_vec(),
+        png::ColorType::Rgb => src
+            .chunks_exact(3)
+            .flat_map(|p| [p[0], p[1], p[2], 255])
+            .collect(),
+        png::ColorType::Grayscale => src.iter().flat_map(|&g| [g, g, g, 255]).collect(),
+        png::ColorType::GrayscaleAlpha => src
+            .chunks_exact(2)
+            .flat_map(|p| [p[0], p[0], p[0], p[1]])
+            .collect(),
+        png::ColorType::Indexed => return None,
+    };
+    (rgba.len() == n * 4).then_some((rgba, info.width, info.height))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn png_of(rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
+        encode(rgba, w, h).unwrap()
+    }
+
+    /// A US SNES cart drawn as the spec expects: grey plastic, a coloured label where its
+    /// label sits, transparent around it.
+    fn snes_cart() -> Vec<u8> {
+        let (w, h) = (400u32, 260u32);
+        let mut rgba = vec![0u8; (w * h * 4) as usize];
+        for y in 0..h {
+            for x in 0..w {
+                let (fx, fy) = (x as f32 / w as f32, y as f32 / h as f32);
+                let [lx0, ly0, lx1, ly1] = SNES_PHOTO.label;
+                let p = match (lx0..lx1).contains(&fx) && (ly0..ly1).contains(&fy) {
+                    true => [200, 40, 30, 255],
+                    false => [150, 150, 155, 255],
+                };
+                rgba[((y * w + x) * 4) as usize..][..4].copy_from_slice(&p);
+            }
+        }
+        png_of(&rgba, w, h)
+    }
+
+    #[test]
+    fn the_label_is_cut_from_a_standard_cart() {
+        let label = label_from_photo(&snes_cart(), &SNES_PHOTO).expect("no label cut");
+        let (rgba, w, h) = decode_rgba(&label).unwrap();
+        assert!(w > h, "a SNES label is wide: {w}x{h}");
+        let red = rgba.chunks(4).filter(|p| p[0] > 180 && p[1] < 80).count();
+        assert!(red * 10 > (w * h) as usize * 9, "the cut is not the label");
+    }
+
+    #[test]
+    fn a_box_is_not_taken_for_a_cart() {
+        let (w, h) = (300u32, 400u32);
+        let rgba = vec![90u8; (w * h * 4) as usize];
+        assert!(label_from_photo(&png_of(&rgba, w, h), &SNES_PHOTO).is_err());
+    }
+
+    #[test]
+    fn a_game_is_found_by_its_own_title_only() {
+        let index = PhotoIndex::parse(
+            "# list\nSuper Metroid (USA)\ta.png\nSuper Metroid Redesign (USA)\tb.png\n",
+        );
+        assert_eq!(index.files_for("Super Metroid (Europe)").map(|(n, _)| n), Some("Super Metroid (USA)"));
+        assert!(index.files_for("Super Mario World (USA)").is_none());
+        assert!(photo_file_ok("r2_15bf93fc-54bc-4c8e.png"));
+        assert!(!photo_file_ok("../etc/passwd.png"));
+    }
+}
