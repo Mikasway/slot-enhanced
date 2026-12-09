@@ -1,0 +1,34 @@
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index 3b2f103..ae97a7f 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -1580,8 +1580,21 @@ bool retro_load_game(const struct retro_game_info *game)
+    return true;
+ }
+ 
++// slot-enhanced: tearing down while PSP_InitStart's loader thread still runs freed the PSP's
++// memory under it (a crash when a game is ejected or reset in its first seconds). Let the loader
++// finish and join it first.
++static void FinishPendingBoot(void)
++{
++	if (!g_pendingBoot)
++		return;
++	while (PSP_InitUpdate(&g_bootErrorString) == BootState::Booting)
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++	g_pendingBoot = false;
++}
++
+ void retro_unload_game(void)
+ {
++	FinishPendingBoot();
+ 	if (Libretro::useEmuThread)
+ 		Libretro::EmuThreadStop();
+ 
+@@ -1595,6 +1608,7 @@ void retro_unload_game(void)
+ 
+ void retro_reset(void)
+ {
++   FinishPendingBoot();
+    PSP_Shutdown(true);
+ 
+    if (BootState::Complete != PSP_Init(PSP_CoreParameter(), &g_bootErrorString))
