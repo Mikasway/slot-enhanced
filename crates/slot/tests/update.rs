@@ -784,15 +784,52 @@ fn a_check_on_the_ds_plus_offers_the_ds_plus_zip() {
 }
 
 #[test]
-fn slot_enhanced_offers_baseos_but_never_the_official_slot() {
-    assert!(!slot::update::OFFERS_SLOT);
+fn slot_comes_from_slot_enhanced_and_baseos_from_the_official_list() {
+    let enhanced = format!(
+        r#"{{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-enhanced-v2.0.1-h700.zip",
+            "size": 41680000, "sha256": "{BOS}"}}"#
+    );
+    let official = both_json();
+    let mut asked = Vec::new();
+    let mut fetch = |url: &str| {
+        asked.push(url.to_string());
+        Ok(match url == slot::update::ENHANCED_LATEST {
+            true => enhanced.clone().into_bytes(),
+            false => official.clone().into_bytes(),
+        })
+    };
+    let running = Running {
+        slot: "2.0.0",
+        baseos: Some(("rgsp", "1.3.0")),
+    };
+    let UpdateEvent::Available(offers) = check_with(u64::MAX / 2, &mut fetch, running) else {
+        panic!("no offers");
+    };
+    assert_eq!(offers.iter().map(|r| r.kind).collect::<Vec<_>>(), [Kind::Slot, Kind::BaseOs]);
+    assert_eq!(
+        offers[0].url,
+        "https://github.com/Mikasway/slot-enhanced/releases/download/v2.0.1/slot-enhanced-v2.0.1-h700.zip"
+    );
+    assert!(asked.iter().any(|u| u.contains("Mikasway/slot-enhanced")));
+}
+
+#[test]
+fn the_official_slot_release_is_never_offered() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.3.0")),
         [Kind::BaseOs],
         "the official slot release would replace slot-enhanced and delete its cores"
     );
-    assert_eq!(
-        check_both(both_json(), "1.10.0", "1.4.0"),
-        UpdateEvent::UpToDate
+}
+
+#[test]
+fn a_slot_enhanced_list_must_name_its_own_zip() {
+    let bad = format!(
+        r#"{{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-v2.0.1-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
     );
+    assert!(slot::update::parse_enhanced(&bad, slot::update::Device::H700).is_err());
+    let odd_tag = format!(
+        r#"{{"version": "2.0.1", "tag": "../x", "zip": "slot-enhanced-v2.0.1-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
+    );
+    assert!(slot::update::parse_enhanced(&odd_tag, slot::update::Device::H700).is_err());
 }

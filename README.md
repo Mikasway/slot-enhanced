@@ -1,13 +1,27 @@
 # slot-enhanced
 
-A fork of [slot.](https://github.com/slot-cfw/slot) v1.16.0 for the 3:2 Anbernic H700 handhelds
-(RG34XXSP, RG35XXH, RG35XXSP...) that adds **NES** (FCEUmm), **Super Nintendo** (Snes9x),
-**PlayStation** (PCSX ReARMed) and **PSP** (PPSSPP, experimental, software rendering) shelves
-next to the Game Boy ones: NES and SNES carts (US and PAL/Super Famicom), PlayStation discs and
-UMDs, drawn at the core's own resolution with Sharp, Crisp, Smooth, Scanlines and CRT filters.
+Fork de [slot.](https://github.com/slot-cfw/slot) v1.16.0 pour les consoles Anbernic H700 en 3:2
+(RG34XXSP, RG35XXH, RG35XXSP…), qui ajoute à côté des étagères Game Boy :
 
-Credits: PlayStation and Super Nintendo after gmaster1998/slot.ps1; NES and SNES cart outlines
-and the prebuilt cores from [Slot. for the TrimUI Brick](https://github.com/LordNordyx/slot-brick).
+- **NES** (FCEUmm) et **Super Nintendo** (Snes9x 2005 Plus par défaut, Snes9x au choix), sur de
+  vraies cartouches US ou PAL/Super Famicom, avec leurs vraies étiquettes ;
+- **PlayStation** (PCSX ReARMed) : disques avec leur vraie sérigraphie, changement de disque,
+  sticks DualShock, rendu sur un second cœur du processeur ;
+- **PSP** : les jeux sont confiés au PPSSPP d'Anbernic (accéléré par le GPU) quand il est sur la
+  carte, sinon au cœur PPSSPP intégré ;
+- les filtres Net, Brut, Lisse, Lignes, CRT, LCD 1x et LCD PSP, l'avance rapide sur les consoles,
+  le processeur à fond pendant les jeux, et l'interface en français (ou en anglais).
+
+**Télécharger :** [dernière release](https://github.com/Mikasway/slot-enhanced/releases/latest).
+Copie le contenu du zip à la racine de la carte SD (voir `LISEZMOI.txt`). Les releases suivantes
+s'installent depuis la console : Réglages > Système > Mises à jour.
+
+**Publier une release :** `tools/make-enhanced-release.sh` (voir l'en-tête du script).
+
+Crédits : PlayStation et Super Nintendo d'après gmaster1998/slot.ps1 ; dessins des cartouches
+NES/SNES, cœurs précompilés, listes d'étiquettes et découpage des étiquettes d'après
+[Slot. for the TrimUI Brick](https://github.com/LordNordyx/slot-brick) ; filtres LCD 1x de
+jdgleaver et psp_color de hunterk et Pokefan531. Le reste de ce README est celui de slot.
 
 ---
 

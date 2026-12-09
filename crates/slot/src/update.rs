@@ -107,6 +107,34 @@ pub fn parse_release(json: &str, device: Device) -> Result<Release, UpdateFail> 
     })
 }
 
+/// A slot-enhanced release's versions.json:
+/// `{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-enhanced-v2.0.1-h700.zip",
+///   "size": 41680000, "sha256": "..."}`.
+pub fn parse_enhanced(json: &str, device: Device) -> Result<Release, UpdateFail> {
+    if device != Device::H700 {
+        return Err(UpdateFail::Bad);
+    }
+    let v: serde_json::Value = serde_json::from_str(json).map_err(|_| UpdateFail::Bad)?;
+    let version = v["version"].as_str().ok_or(UpdateFail::Bad)?;
+    let tag = v["tag"].as_str().ok_or(UpdateFail::Bad)?;
+    let zip = v["zip"].as_str().ok_or(UpdateFail::Bad)?;
+    if !plain(version)
+        || zip != format!("slot-enhanced-v{version}-h700.zip")
+        || tag.is_empty()
+        || !tag.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    {
+        return Err(UpdateFail::Bad);
+    }
+    Ok(Release {
+        kind: Kind::Slot,
+        running: String::new(),
+        version: version.to_string(),
+        url: format!("{ENHANCED_RELEASES}/{tag}/{zip}"),
+        sha256: v["sha256"].as_str().and_then(hex32).ok_or(UpdateFail::Bad)?,
+        size: v["size"].as_u64().ok_or(UpdateFail::Bad)?,
+    })
+}
+
 pub fn parse_baseos(json: &str, target: &str, running: &str) -> Option<Release> {
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
     let baseos = &v["baseos"];
@@ -302,8 +330,12 @@ impl<R: Read> Read for Stoppable<R> {
     }
 }
 
-/// Whether the official slot release is offered as an update (see `check_with`).
-pub const OFFERS_SLOT: bool = false;
+/// slot-enhanced's own releases: each carries a versions.json naming its zip, so the latest
+/// release's versions.json says what the newest build is.
+pub const ENHANCED_REPO: &str = "Mikasway/slot-enhanced";
+pub const ENHANCED_LATEST: &str =
+    "https://github.com/Mikasway/slot-enhanced/releases/latest/download/versions.json";
+const ENHANCED_RELEASES: &str = "https://github.com/Mikasway/slot-enhanced/releases/download";
 
 pub const WIFI_CONF: &str = "Config/wifi.conf";
 pub const LATEST: &str = "https://slot-cfw.fyi/versions.json";
@@ -362,25 +394,29 @@ pub fn check_with(
     if clock_is_wrong(now_unix) {
         return UpdateEvent::Failed(UpdateFail::Clock);
     }
-    let body = match fetch(LATEST).and_then(|b| String::from_utf8(b).map_err(|_| UpdateFail::Bad)) {
-        Ok(body) => body,
-        Err(e) => return UpdateEvent::Failed(e),
-    };
+    let text = |b: Vec<u8>| String::from_utf8(b).map_err(|_| UpdateFail::Bad);
     let device = Device::of_target(running.baseos.map_or("", |(target, _)| target));
-    let slot = match parse_release(&body, device) {
-        Ok(r) => Release {
+    // slot comes from slot-enhanced's own releases: the official one would put the official
+    // build in this one's place and delete the cores slot-enhanced added to System/.
+    let enhanced = fetch(ENHANCED_LATEST).and_then(text);
+    let slot = enhanced
+        .as_ref()
+        .ok()
+        .and_then(|body| parse_enhanced(body, device).ok())
+        .map(|r| Release {
             running: running.slot.to_string(),
             ..r
-        },
-        Err(e) => return UpdateEvent::Failed(e),
-    };
-    let baseos = running
-        .baseos
-        .and_then(|(target, version)| parse_baseos(&body, target, version));
-    // slot-enhanced is not the slot that versions.json describes: its release would put the
-    // official build in this one's place and delete the cores slot-enhanced added to System/.
-    // Only BaseOS, which leaves System/ alone, is offered.
-    let slot = Some(slot).filter(|_| OFFERS_SLOT);
+        });
+    // BaseOS, which leaves System/ alone, still comes from the official versions.json.
+    let official = fetch(LATEST).and_then(text);
+    if let (Err(e), Err(_)) = (&official, &enhanced) {
+        return UpdateEvent::Failed(e.clone());
+    }
+    let baseos = official.ok().and_then(|body| {
+        running
+            .baseos
+            .and_then(|(target, version)| parse_baseos(&body, target, version))
+    });
     let offers: Vec<Release> = slot
         .into_iter()
         .chain(baseos)
@@ -762,7 +798,7 @@ pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const ONLINE_TIMEOUT: Duration = Duration::from_secs(30);
 pub(crate) const API_TIMEOUT: Duration = Duration::from_secs(15);
 pub(crate) const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
-pub(crate) const DOWNLOAD_LIMIT: u64 = 64 * 1024 * 1024;
+pub(crate) const DOWNLOAD_LIMIT: u64 = 160 * 1024 * 1024;
 const RANGE_TIMEOUT: Duration = Duration::from_secs(90);
 const RANGE_BYTES: u64 = 4 * 1024 * 1024;
 
