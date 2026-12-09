@@ -11,9 +11,8 @@ pub enum Mould {
     Rounded,
     Disc,
     Umd,
-    Nes,
-    Snes,
-    SnesPal,
+    /// The NES, Super Nintendo and Sega carts (`crate::home`).
+    Home(crate::home::HomeMould),
     #[cfg(feature = "nds")]
     Ds,
 }
@@ -403,11 +402,7 @@ pub fn shell_asset(mould: Mould, clear: bool) -> &'static [u8] {
         (Mould::Rounded, true) => (GBC_CLEAR_PNG, GB_CART_W, GB_CART_H, &GBC_CLEAR),
         (Mould::Disc, _) => return crate::console::disc_paint(),
         (Mould::Umd, _) => return crate::console::umd_paint(),
-        (Mould::Nes, _) => return crate::console::nes_paint(),
-        (Mould::Snes, _) => return crate::console::snes_paint(crate::console::SnesShell::Us),
-        (Mould::SnesPal, _) => {
-            return crate::console::snes_paint(crate::console::SnesShell::Pal)
-        }
+        (Mould::Home(m), _) => return m.neutral(),
         #[cfg(feature = "nds")]
         (Mould::Ds, _) => return ds_cart(),
     };

@@ -1,0 +1,6 @@
+The NES / Famicom, Super Nintendo, Mega Drive, Master System and Game Gear cart moulds
+(crates/slot-ui/assets/home/*.png, shrunk from their 3x originals), the choice of mould and
+shell colour per game (crates/slot-ui/src/home.rs) and its tables (famicom.tsv,
+home_shells.tsv) come from slot. for Android by Baggio94
+(https://github.com/Baggio94/slot-for-android, GPL-3.0), whose moulds were drawn by Siham from
+ScreenScraper's support-2D captures (https://www.screenscraper.fr).

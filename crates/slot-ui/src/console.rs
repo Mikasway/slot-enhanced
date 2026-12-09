@@ -1,5 +1,5 @@
-//! The faces of the home console games: a PlayStation disc, drawn per pixel, and the NES and
-//! Super Nintendo carts, drawn from SVG outlines. None of them has a clear finish.
+//! The faces of the disc games: a PlayStation disc, drawn per pixel, and the PSP's UMD. (The
+//! carts of the other consoles are `crate::home`'s moulds.)
 
 use std::sync::OnceLock;
 
@@ -169,171 +169,6 @@ fn generated_disc_label(title: &str, w: u32, h: u32) -> Vec<u8> {
     rgba
 }
 
-// The NES and Super Nintendo carts are drawn from the outlines and moulded details of
-// Slot. for the TrimUI Brick (github.com/LordNordyx/slot-brick, GPL-3.0): `assets/*_cart.svg` is
-// the silhouette and `assets/*_cart_detail.svg` the grooves and recesses, white lit and black in
-// shadow. Here they make a neutral 50% grey shell that the game's colour is blended onto, the same
-// way the Game Boy carts are made.
-
-const NES_CART_SVG: &str = include_str!("../assets/nes_cart.svg");
-const NES_DETAIL_SVG: &str = include_str!("../assets/nes_cart_detail.svg");
-const SNES_CART_SVG: &str = include_str!("../assets/snes_cart.svg");
-const SNES_DETAIL_SVG: &str = include_str!("../assets/snes_cart_detail.svg");
-const SNES_PAL_CART_SVG: &str = include_str!("../assets/snes_pal_cart.svg");
-const SNES_PAL_DETAIL_SVG: &str = include_str!("../assets/snes_pal_cart_detail.svg");
-
-/// About a Game Boy pak's size on the shelf; the NES cart is the taller shape (240x288).
-pub const NES_CART_W: u32 = 276;
-pub const NES_CART_H: u32 = (NES_CART_W * 288 + 120) / 240;
-/// A GBA cart's width: both are wide, low carts (240x157).
-pub const SNES_CART_W: u32 = 360;
-pub const SNES_CART_H: u32 = (SNES_CART_W * 157 + 120) / 240;
-
-const fn at(v: u32, of: u32, to: u32) -> u32 {
-    (v * to + of / 2) / of
-}
-
-/// The portrait recess right of the grip, open to the top edge (93.2..207.8 of 240,
-/// 1..193.8 of 288 in nes_cart_detail.svg).
-pub const NES_LABEL_X: u32 = at(388, 1000, NES_CART_W);
-pub const NES_LABEL_Y: u32 = at(4, 1000, NES_CART_H);
-pub const NES_LABEL_W: u32 = at(866, 1000, NES_CART_W) - NES_LABEL_X;
-pub const NES_LABEL_H: u32 = at(673, 1000, NES_CART_H) - NES_LABEL_Y;
-
-/// The US cart's landscape recess across the top of the raised middle (47..191.3 of 240,
-/// 0.5..66.7 of 157 in snes_cart_detail.svg).
-pub const SNES_LABEL_X: u32 = at(196, 1000, SNES_CART_W);
-pub const SNES_LABEL_Y: u32 = at(3, 1000, SNES_CART_H);
-pub const SNES_LABEL_W: u32 = at(797, 1000, SNES_CART_W) - SNES_LABEL_X;
-pub const SNES_LABEL_H: u32 = at(425, 1000, SNES_CART_H) - SNES_LABEL_Y;
-
-/// The PAL and Super Famicom cart's wider, lower recess (29.5..210.8 of 240, 10.5..72.5 of 157).
-pub const SNES_PAL_LABEL_X: u32 = at(123, 1000, SNES_CART_W);
-pub const SNES_PAL_LABEL_Y: u32 = at(67, 1000, SNES_CART_H);
-pub const SNES_PAL_LABEL_W: u32 = at(878, 1000, SNES_CART_W) - SNES_PAL_LABEL_X;
-pub const SNES_PAL_LABEL_H: u32 = at(462, 1000, SNES_CART_H) - SNES_PAL_LABEL_Y;
-
-/// Which of the two Super Nintendo carts a game came in.
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub enum SnesShell {
-    Us,
-    Pal,
-}
-
-/// A ROM named as a release outside North America (No-Intro "(Europe)", "(France)",
-/// "(Japan)", GoodTools "(E)", "(F)", "(J)") came in the rounder PAL / Super Famicom cart;
-/// one that names the USA, Canada or Brazil (or the world) in the US one.
-pub fn snes_shell(stem: &str) -> SnesShell {
-    const PAL: &[&str] = &[
-        "Japan", "Europe", "Germany", "France", "Spain", "Italy", "UK", "Australia",
-        "Netherlands", "Sweden", "Scandinavia", "J", "E", "G", "F", "S", "I", "A",
-    ];
-    let mut pal = false;
-    for region in stem
-        .split(['(', '['])
-        .skip(1)
-        .filter_map(|t| t.split([')', ']']).next())
-        .flat_map(|tag| tag.split(',').map(str::trim))
-    {
-        if PAL.contains(&region) {
-            pal = true;
-        } else if matches!(region, "USA" | "Canada" | "Brazil" | "World")
-            || region.len() <= 3
-                && region.contains('U')
-                && region.bytes().all(|b| b.is_ascii_uppercase())
-        {
-            return SnesShell::Us;
-        }
-    }
-    match pal {
-        true => SnesShell::Pal,
-        false => SnesShell::Us,
-    }
-}
-
-fn render(svg: &str, w: u32, h: u32) -> Option<resvg::tiny_skia::Pixmap> {
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).ok()?;
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(w, h)?;
-    let size = tree.size();
-    let scale =
-        resvg::tiny_skia::Transform::from_scale(w as f32 / size.width(), h as f32 / size.height());
-    resvg::render(&tree, scale, &mut pixmap.as_mut());
-    Some(pixmap)
-}
-
-fn svg_mask(svg: &str, w: u32, h: u32) -> Vec<u8> {
-    render(svg, w, h)
-        .map(|px| px.data().iter().skip(3).step_by(4).copied().collect())
-        .unwrap_or_else(|| vec![255; (w * h) as usize])
-}
-
-/// A neutral grey shell: 50% grey plastic, its edge lit along the top and left and shaded along
-/// the bottom and right, with the moulded detail pressed in.
-fn svg_paint(cart: &str, detail: &str, w: u32, h: u32) -> Vec<u8> {
-    let mask = svg_mask(cart, w, h);
-    let lines = render(detail, w, h);
-    let inside = |x: i64, y: i64| {
-        x >= 0 && y >= 0 && x < w as i64 && y < h as i64 && mask[(y * w as i64 + x) as usize] > 127
-    };
-    let mut rgba = vec![0u8; (w * h * 4) as usize];
-    for y in 0..h as i64 {
-        for x in 0..w as i64 {
-            let i = (y * w as i64 + x) as usize;
-            let mut grey = 128.0 + 6.0 - 12.0 * y as f32 / h as f32;
-            if (1..=3).any(|d| !inside(x, y - d) || !inside(x - d, y)) {
-                grey += 22.0;
-            } else if (1..=3).any(|d| !inside(x, y + d) || !inside(x + d, y)) {
-                grey -= 30.0;
-            }
-            if let Some(px) = &lines {
-                let p = &px.data()[i * 4..i * 4 + 4];
-                let lit = ((p[0] as u32 * 54 + p[1] as u32 * 183 + p[2] as u32 * 19) / 256).min(
-                    p[3] as u32,
-                ) as f32;
-                let dark = p[3] as f32 - lit;
-                grey += lit * 40.0 / 255.0 - dark * 60.0 / 255.0;
-            }
-            let g = grey.clamp(0.0, 255.0) as u8;
-            rgba[i * 4..i * 4 + 4].copy_from_slice(&[g, g, g, mask[i]]);
-        }
-    }
-    rgba
-}
-
-pub fn nes_mask() -> &'static [u8] {
-    static MASK: OnceLock<Vec<u8>> = OnceLock::new();
-    MASK.get_or_init(|| svg_mask(NES_CART_SVG, NES_CART_W, NES_CART_H))
-}
-
-pub fn nes_paint() -> &'static [u8] {
-    static PAINT: OnceLock<Vec<u8>> = OnceLock::new();
-    PAINT.get_or_init(|| svg_paint(NES_CART_SVG, NES_DETAIL_SVG, NES_CART_W, NES_CART_H))
-}
-
-pub fn snes_mask(shell: SnesShell) -> &'static [u8] {
-    static US: OnceLock<Vec<u8>> = OnceLock::new();
-    static PAL: OnceLock<Vec<u8>> = OnceLock::new();
-    match shell {
-        SnesShell::Us => US.get_or_init(|| svg_mask(SNES_CART_SVG, SNES_CART_W, SNES_CART_H)),
-        SnesShell::Pal => {
-            PAL.get_or_init(|| svg_mask(SNES_PAL_CART_SVG, SNES_CART_W, SNES_CART_H))
-        }
-    }
-}
-
-pub fn snes_paint(shell: SnesShell) -> &'static [u8] {
-    static US: OnceLock<Vec<u8>> = OnceLock::new();
-    static PAL: OnceLock<Vec<u8>> = OnceLock::new();
-    match shell {
-        SnesShell::Us => US.get_or_init(|| {
-            svg_paint(SNES_CART_SVG, SNES_DETAIL_SVG, SNES_CART_W, SNES_CART_H)
-        }),
-        SnesShell::Pal => PAL.get_or_init(|| {
-            svg_paint(SNES_PAL_CART_SVG, SNES_PAL_DETAIL_SVG, SNES_CART_W, SNES_CART_H)
-        }),
-    }
-}
-
 /// A rounded rectangle with its own radius on the top and the bottom corners.
 fn rounded(x: f32, y: f32, rect: (f32, f32, f32, f32), radii: (f32, f32)) -> bool {
     let (x0, y0, x1, y1) = rect;
@@ -398,14 +233,18 @@ pub fn umd_mask() -> &'static [u8] {
     MASK.get_or_init(|| umd_paint().iter().skip(3).step_by(4).copied().collect())
 }
 
-/// A UMD with the game's cover art stuck on its front, or, with none, the bare UMD with the
-/// game's title printed above its window.
+/// A UMD: the photo of the game's own when it has one, else the bare UMD with the game's title
+/// screen stuck on its front, or its title printed above its window.
 pub fn umd_face(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
     let (w, h) = (UMD_W, UMD_H);
     let mut rgba = umd_paint().to_vec();
     let (lx, ly, lw, lh) = (UMD_LABEL_X, UMD_LABEL_Y, UMD_LABEL_W, UMD_LABEL_H);
     let title = label_text(cart);
     match art {
+        // A photo of the game's own UMD: it is the face.
+        Some(photo) if photo.len() == (w * h * 4) as usize => {
+            return CartFace { rgba: photo, w, h };
+        }
         Some(label) if label.len() == (lw * lh * 4) as usize => {
             let rect = (0.0, 0.0, lw as f32, lh as f32);
             let radii = (UMD_LABEL_CORNER, UMD_LABEL_CORNER);
@@ -470,23 +309,8 @@ mod tests {
     }
 
     #[test]
-    fn the_cart_paints_and_masks_are_their_size() {
-        for shell in [SnesShell::Us, SnesShell::Pal] {
-            assert_eq!(snes_mask(shell).len(), (SNES_CART_W * SNES_CART_H) as usize);
-            assert_eq!(snes_paint(shell).len(), (SNES_CART_W * SNES_CART_H * 4) as usize);
-        }
-        assert_eq!(nes_mask().len(), (NES_CART_W * NES_CART_H) as usize);
-        assert_eq!(nes_paint().len(), (NES_CART_W * NES_CART_H * 4) as usize);
+    fn the_disc_paint_is_its_size() {
         assert_eq!(disc_paint().len(), (DISC_W * DISC_H * 4) as usize);
-    }
-
-    #[test]
-    fn the_svg_outlines_draw_a_solid_cart() {
-        let m = nes_mask();
-        let mid = ((NES_CART_H / 2) * NES_CART_W + NES_CART_W / 2) as usize;
-        assert_eq!(m[mid], 255, "the middle of the NES cart is solid");
-        let m = snes_mask(SnesShell::Pal);
-        assert_eq!(m[0], 0, "the PAL cart's corner is round");
     }
 
     #[test]
@@ -494,15 +318,5 @@ mod tests {
         assert_eq!(umd_paint().len(), (UMD_W * UMD_H * 4) as usize);
         assert_eq!(umd_mask()[0], 0);
         assert_eq!(umd_mask()[((UMD_H / 2) * UMD_W + UMD_W / 2) as usize], 255);
-    }
-
-    #[test]
-    fn a_european_or_japanese_rom_gets_the_pal_cart() {
-        assert_eq!(snes_shell("Super Mario World (Europe)"), SnesShell::Pal);
-        assert_eq!(snes_shell("Super Mario World (France)"), SnesShell::Pal);
-        assert_eq!(snes_shell("Super Mario World (Japan)"), SnesShell::Pal);
-        assert_eq!(snes_shell("Super Mario World (USA)"), SnesShell::Us);
-        assert_eq!(snes_shell("Super Mario World (Japan, USA)"), SnesShell::Us);
-        assert_eq!(snes_shell("Super Mario World"), SnesShell::Us);
     }
 }

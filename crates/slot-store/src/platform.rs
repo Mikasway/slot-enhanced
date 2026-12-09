@@ -11,31 +11,40 @@ pub enum Platform {
     Snes,
     Nes,
     Psp,
+    Md,
+    Sms,
+    Gg,
     #[cfg(feature = "nds")]
     Nds,
 }
 
 impl Platform {
     #[cfg(not(feature = "nds"))]
-    pub const ALL: [Platform; 8] = [
+    pub const ALL: [Platform; 11] = [
         Platform::Gba,
         Platform::Gbav,
         Platform::Gbc,
         Platform::Gb,
+        Platform::Gg,
         Platform::Nes,
+        Platform::Sms,
         Platform::Snes,
+        Platform::Md,
         Platform::Ps1,
         Platform::Psp,
     ];
     #[cfg(feature = "nds")]
-    pub const ALL: [Platform; 9] = [
+    pub const ALL: [Platform; 12] = [
         Platform::Nds,
         Platform::Gba,
         Platform::Gbav,
         Platform::Gbc,
         Platform::Gb,
+        Platform::Gg,
         Platform::Nes,
+        Platform::Sms,
         Platform::Snes,
+        Platform::Md,
         Platform::Ps1,
         Platform::Psp,
     ];
@@ -50,6 +59,9 @@ impl Platform {
             Platform::Snes => "Super Nintendo",
             Platform::Nes => "Nintendo Entertainment System",
             Platform::Psp => "PlayStation Portable",
+            Platform::Md => "Mega Drive",
+            Platform::Sms => "Master System",
+            Platform::Gg => "Game Gear",
             #[cfg(feature = "nds")]
             Platform::Nds => "Nintendo DS",
         }
@@ -65,6 +77,9 @@ impl Platform {
             Platform::Snes => "SNES",
             Platform::Nes => "NES",
             Platform::Psp => "PSP",
+            Platform::Md => "MD",
+            Platform::Sms => "SMS",
+            Platform::Gg => "GG",
             #[cfg(feature = "nds")]
             Platform::Nds => "NDS",
         }
@@ -85,6 +100,9 @@ impl Platform {
             Platform::Snes => &["sfc", "smc", "swc", "fig"],
             Platform::Nes => &["nes", "fds", "unf", "unif"],
             Platform::Psp => &["iso", "cso", "pbp", "chd"],
+            Platform::Md => &["md", "gen", "smd", "bin", "68k", "sgd"],
+            Platform::Sms => &["sms"],
+            Platform::Gg => &["gg"],
             #[cfg(feature = "nds")]
             Platform::Nds => &["nds"],
         }
@@ -95,18 +113,30 @@ impl Platform {
             Platform::Gba | Platform::Gbav => (240, 160),
             Platform::Gb | Platform::Gbc => (160, 144),
             // Drawn at the core's own size by the video pass; this is the fitted 240x160 copy.
-            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => (240, 160),
+            Platform::Ps1
+            | Platform::Snes
+            | Platform::Nes
+            | Platform::Psp
+            | Platform::Md
+            | Platform::Sms
+            | Platform::Gg => (240, 160),
             #[cfg(feature = "nds")]
             Platform::Nds => (256, 192),
         }
     }
 
     /// A console whose picture is drawn at the core's own resolution (PlayStation, Super
-    /// Nintendo, NES) rather than in the 240x160 handheld buffer.
+    /// Nintendo, NES, the Sega systems) rather than in the 240x160 handheld buffer.
     pub fn is_console(self) -> bool {
         matches!(
             self,
-            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp
+            Platform::Ps1
+                | Platform::Snes
+                | Platform::Nes
+                | Platform::Psp
+                | Platform::Md
+                | Platform::Sms
+                | Platform::Gg
         )
     }
 

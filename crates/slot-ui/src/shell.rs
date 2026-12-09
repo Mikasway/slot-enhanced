@@ -85,20 +85,16 @@ pub fn shell_for(cart: &Cart) -> Shell {
         #[cfg(feature = "nds")]
         Platform::Nds => gba_shell_for(""),
         Platform::Ps1 | Platform::Psp => gba_shell_for(""),
-        Platform::Nes => NES_SHELL,
-        Platform::Snes => match crate::console::snes_shell(&cart.stem) {
-            crate::console::SnesShell::Us => SNES_SHELL,
-            crate::console::SnesShell::Pal => SNES_PAL_SHELL,
-        },
+        Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg => {
+            match crate::home::home_pick(cart.platform, &cart.stem) {
+                Some((_, colour, true)) => shell(colour, Finish::Glitter),
+                Some((_, colour, false)) => shell(colour, Finish::Solid),
+                None => DEFAULT_SHELL,
+            }
+        }
         Platform::Gb | Platform::Gbc => gb_shell_for(&cart.rom),
     }
 }
-
-/// The NES cart's grey, the US Super Nintendo's darker grey and the PAL / Super Famicom cart's
-/// lighter, warmer grey (as Slot. for the TrimUI Brick has them).
-const NES_SHELL: Shell = shell([0x8e, 0x8d, 0x8a], Finish::Solid);
-const SNES_SHELL: Shell = shell([0x95, 0x94, 0x9a], Finish::Solid);
-const SNES_PAL_SHELL: Shell = shell([0xab, 0xab, 0xa7], Finish::Solid);
 
 pub fn indexed_shell(cart: &Cart) -> Option<Shell> {
     if let Some(shell) = chosen_shell(cart) {
@@ -111,7 +107,7 @@ pub fn indexed_shell(cart: &Cart) -> Option<Shell> {
         },
         #[cfg(feature = "nds")]
         Platform::Nds => None,
-        Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => None,
+        Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp | Platform::Md | Platform::Sms | Platform::Gg => None,
         Platform::Gb | Platform::Gbc => slot_store::header_index::peek_gb_header(&cart.rom)
             .map(|h| gb_shell_from(h.as_ref(), &cart.rom)),
     }

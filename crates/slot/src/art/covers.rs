@@ -1,7 +1,7 @@
 //! Cover art for the home console games, from the libretro thumbnails.
 //!
-//! The slot art set behind Fetch Missing Art holds Game Boy labels only. For a NES, SNES,
-//! PlayStation or PSP game with no picture in Labels/, this looks the game's name up in the
+//! The slot art set behind Fetch Missing Art holds Game Boy labels only. For a PlayStation or
+//! PSP game with no picture in Labels/, this looks the game's name up in the
 //! list of boxarts libretro keeps for its console (named after No-Intro and Redump, as most
 //! ROM sets are) and saves the best match as its label. The list is kept on the card for a
 //! month, so a second run asks the server for the pictures alone.
@@ -24,6 +24,9 @@ pub fn system(platform: Platform) -> Option<&'static str> {
         Platform::Snes => Some("Nintendo - Super Nintendo Entertainment System"),
         Platform::Ps1 => Some("Sony - PlayStation"),
         Platform::Psp => Some("Sony - PlayStation Portable"),
+        Platform::Md => Some("Sega - Mega Drive - Genesis"),
+        Platform::Sms => Some("Sega - Master System - Mark III"),
+        Platform::Gg => Some("Sega - Game Gear"),
         _ => None,
     }
 }

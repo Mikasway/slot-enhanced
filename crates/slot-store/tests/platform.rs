@@ -4,7 +4,10 @@ use slot_store::Platform;
 #[test]
 fn every_platform_has_a_directory() {
     let names: Vec<&str> = Platform::ALL.iter().map(|p| p.dir_name()).collect();
-    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "NES", "SNES", "PS1", "PSP"]);
+    assert_eq!(
+        names,
+        vec!["GBA", "GBAV", "GBC", "GB", "GG", "NES", "SMS", "SNES", "MD", "PS1", "PSP"]
+    );
 }
 
 #[cfg(not(feature = "nds"))]
@@ -17,8 +20,11 @@ fn every_platform_is_a_shelf_of_its_own() {
             Platform::Gbav,
             Platform::Gbc,
             Platform::Gb,
+            Platform::Gg,
             Platform::Nes,
+            Platform::Sms,
             Platform::Snes,
+            Platform::Md,
             Platform::Ps1,
             Platform::Psp
         ]
@@ -41,6 +47,11 @@ fn each_platform_takes_only_its_own_extensions() {
     assert!(Platform::Gba.accepts(std::path::Path::new("Shrek.GBA")));
     assert!(Platform::Gbav.accepts(std::path::Path::new("Shrek.gba")));
     assert!(!Platform::Gbav.accepts(std::path::Path::new("Tetris.gb")));
+    assert!(Platform::Md.accepts(std::path::Path::new("Sonic the Hedgehog (USA, Europe).md")));
+    assert!(Platform::Md.accepts(std::path::Path::new("Streets of Rage.gen")));
+    assert!(Platform::Sms.accepts(std::path::Path::new("Alex Kidd.sms")));
+    assert!(Platform::Gg.accepts(std::path::Path::new("Shinobi.gg")));
+    assert!(!Platform::Gg.accepts(std::path::Path::new("Alex Kidd.sms")));
 }
 
 #[test]
@@ -71,8 +82,11 @@ fn nds_is_a_platform_with_its_own_folder() {
             Platform::Gbav,
             Platform::Gbc,
             Platform::Gb,
+            Platform::Gg,
             Platform::Nes,
+            Platform::Sms,
             Platform::Snes,
+            Platform::Md,
             Platform::Ps1,
             Platform::Psp
         ]

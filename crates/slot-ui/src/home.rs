@@ -1,0 +1,528 @@
+//! The NES / Famicom, Super Nintendo, Mega Drive, Master System and Game Gear moulds: their
+//! art, where the label sits on each, and which mould (and which colour) a game's cart came in.
+//!
+//! Ported from slot. for Android (github.com/Baggio94/slot-for-android, GPL-3.0): the moulds
+//! are its `assets/home/*_neutral.png` shells (drawn by Siham from ScreenScraper's support-2D
+//! captures), shrunk to their logical size, and the choice of mould and colour is its
+//! `home_art::home_pick`, with its Famicom and per-game shell tables (`assets/home/*.tsv`).
+//! Like the Game Boy carts, each is a neutral 50% grey shell the game's colour is blended onto.
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use slot_store::{Cart, Platform};
+use unicode_normalization::UnicodeNormalization;
+
+use crate::art::decode_png_bytes;
+
+#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
+pub enum HomeMould {
+    Nes,
+    Famicom,
+    FamicomNamco,
+    FamicomKonami,
+    /// The Super Famicom and PAL cart.
+    Snes,
+    SnesUs,
+    MegaDrive,
+    MegaDriveJp,
+    MegaDriveEa,
+    MegaDriveAccolade,
+    MegaDriveCodemasters,
+    /// Virtua Racing's big cart.
+    MegaDriveVr,
+    /// Sonic & Knuckles' lock-on cart.
+    MegaDriveSk,
+    MasterSystem,
+    /// The Japanese Master System's (Mark III) taller cart.
+    MasterSystemJp,
+    GameGear,
+    /// Codemasters' taller Game Gear cart.
+    GameGearCodemasters,
+}
+
+/// Every mould is a Game Boy pak's width; its height follows the real shell.
+pub const HOME_CART_W: u32 = 312;
+
+struct MouldArt {
+    h: u32,
+    /// The label well: x, y, w, h.
+    label: (u32, u32, u32, u32),
+    /// The plain shell's colour when nothing names another.
+    colour: [u8; 3],
+    neutral: &'static [u8],
+    decal: Option<&'static [u8]>,
+}
+
+macro_rules! art {
+    ($name:literal, $h:expr, $label:expr, $colour:expr) => {
+        MouldArt {
+            h: $h,
+            label: $label,
+            colour: $colour,
+            neutral: include_bytes!(concat!("../assets/home/", $name, ".png")),
+            decal: None,
+        }
+    };
+    ($name:literal, $h:expr, $label:expr, $colour:expr, decal) => {
+        MouldArt {
+            decal: Some(include_bytes!(concat!(
+                "../assets/home/",
+                $name,
+                "_decal.png"
+            ))),
+            ..art!($name, $h, $label, $colour)
+        }
+    };
+}
+
+// The heights, wells and colours are slot. for Android's (home_art.rs ARTS).
+static ARTS: [MouldArt; 17] = [
+    art!("nes", 352, (126, 0, 145, 239), [126, 126, 128]),
+    art!("fc", 207, (22, 22, 269, 133), [196, 125, 8]),
+    art!("fc_namco", 204, (14, 33, 280, 138), [18, 18, 18]),
+    art!("fc_konami", 294, (27, 25, 214, 159), [12, 21, 34]),
+    art!("snes", 215, (22, 11, 269, 92), [162, 157, 163]),
+    art!("snes_us", 200, (63, 0, 185, 84), [163, 156, 163]),
+    art!("md", 210, (48, 0, 216, 179), [18, 18, 19]),
+    art!("md_jp", 209, (39, 0, 232, 175), [12, 12, 12]),
+    art!("md_ea", 290, (62, 0, 218, 240), [14, 14, 15], decal),
+    art!("md_accolade", 285, (42, 0, 229, 221), [14, 14, 15]),
+    art!("md_codemasters", 246, (52, 0, 214, 211), [14, 14, 15]),
+    art!("md_vr", 306, (34, 48, 248, 118), [18, 19, 19]),
+    art!("md_sk", 216, (17, 52, 276, 29), [14, 14, 15]),
+    art!("sms", 200, (8, 4, 296, 42), [18, 18, 18]),
+    art!("sms_jp", 360, (29, 2, 254, 209), [18, 18, 18]),
+    art!("gg", 316, (28, 58, 256, 185), [20, 20, 20]),
+    art!("gg_codemasters", 367, (41, 17, 231, 295), [20, 20, 20]),
+];
+
+impl HomeMould {
+    pub const ALL: [HomeMould; 17] = [
+        HomeMould::Nes,
+        HomeMould::Famicom,
+        HomeMould::FamicomNamco,
+        HomeMould::FamicomKonami,
+        HomeMould::Snes,
+        HomeMould::SnesUs,
+        HomeMould::MegaDrive,
+        HomeMould::MegaDriveJp,
+        HomeMould::MegaDriveEa,
+        HomeMould::MegaDriveAccolade,
+        HomeMould::MegaDriveCodemasters,
+        HomeMould::MegaDriveVr,
+        HomeMould::MegaDriveSk,
+        HomeMould::MasterSystem,
+        HomeMould::MasterSystemJp,
+        HomeMould::GameGear,
+        HomeMould::GameGearCodemasters,
+    ];
+
+    fn art(self) -> &'static MouldArt {
+        &ARTS[self as usize]
+    }
+
+    /// The face's size: every mould of a console is drawn on the same canvas, the tallest of
+    /// them, the shorter ones standing at its foot (so a Famicom cart goes in the slot as a NES
+    /// cart does and is drawn at its own proportions).
+    pub fn size(self) -> (u32, u32) {
+        (HOME_CART_W, box_h(self.platform()))
+    }
+
+    /// Transparent rows above the mould on its console's canvas.
+    fn pad(self) -> u32 {
+        box_h(self.platform()) - self.art().h
+    }
+
+    /// The label well on the face: x, y, w, h.
+    pub fn label(self) -> (u32, u32, u32, u32) {
+        let (x, y, w, h) = self.art().label;
+        (x, y + self.pad(), w, h)
+    }
+
+    pub fn colour(self) -> [u8; 3] {
+        self.art().colour
+    }
+
+    pub fn platform(self) -> Platform {
+        match self {
+            HomeMould::Nes
+            | HomeMould::Famicom
+            | HomeMould::FamicomNamco
+            | HomeMould::FamicomKonami => Platform::Nes,
+            HomeMould::Snes | HomeMould::SnesUs => Platform::Snes,
+            HomeMould::MegaDrive
+            | HomeMould::MegaDriveJp
+            | HomeMould::MegaDriveEa
+            | HomeMould::MegaDriveAccolade
+            | HomeMould::MegaDriveCodemasters
+            | HomeMould::MegaDriveVr
+            | HomeMould::MegaDriveSk => Platform::Md,
+            HomeMould::MasterSystem | HomeMould::MasterSystemJp => Platform::Sms,
+            HomeMould::GameGear | HomeMould::GameGearCodemasters => Platform::Gg,
+        }
+    }
+
+    /// The shell a system's carts get when nothing picks another.
+    pub fn default_for(platform: Platform) -> Option<HomeMould> {
+        match platform {
+            Platform::Nes => Some(HomeMould::Nes),
+            Platform::Snes => Some(HomeMould::Snes),
+            Platform::Md => Some(HomeMould::MegaDrive),
+            Platform::Sms => Some(HomeMould::MasterSystem),
+            Platform::Gg => Some(HomeMould::GameGear),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            HomeMould::Nes => "nes",
+            HomeMould::Famicom => "famicom",
+            HomeMould::FamicomNamco => "famicom-namco",
+            HomeMould::FamicomKonami => "famicom-konami",
+            HomeMould::Snes => "snes",
+            HomeMould::SnesUs => "snes-us",
+            HomeMould::MegaDrive => "megadrive",
+            HomeMould::MegaDriveJp => "megadrive-jp",
+            HomeMould::MegaDriveEa => "megadrive-ea",
+            HomeMould::MegaDriveAccolade => "megadrive-accolade",
+            HomeMould::MegaDriveCodemasters => "megadrive-codemasters",
+            HomeMould::MegaDriveVr => "megadrive-vr",
+            HomeMould::MegaDriveSk => "megadrive-sk",
+            HomeMould::MasterSystem => "mastersystem",
+            HomeMould::MasterSystemJp => "mastersystem-jp",
+            HomeMould::GameGear => "gamegear",
+            HomeMould::GameGearCodemasters => "gamegear-codemasters",
+        }
+    }
+
+    /// The neutral grey shell at its logical size.
+    pub fn neutral(self) -> &'static [u8] {
+        static CACHE: [OnceLock<Vec<u8>>; 17] = [const { OnceLock::new() }; 17];
+        CACHE[self as usize]
+            .get_or_init(|| self.padded(decoded(self.art().neutral, self.own_size())))
+    }
+
+    /// The outline: the neutral shell's own alpha.
+    pub fn mask(self) -> &'static [u8] {
+        static CACHE: [OnceLock<Vec<u8>>; 17] = [const { OnceLock::new() }; 17];
+        CACHE[self as usize]
+            .get_or_init(|| self.neutral().iter().skip(3).step_by(4).copied().collect())
+    }
+
+    /// A publisher's decal laid over the coloured shell (EA's).
+    pub fn decal(self) -> Option<&'static [u8]> {
+        static CACHE: [OnceLock<Option<Vec<u8>>>; 17] = [const { OnceLock::new() }; 17];
+        CACHE[self as usize]
+            .get_or_init(|| {
+                self.art()
+                    .decal
+                    .map(|png| self.padded(decoded(png, self.own_size())))
+            })
+            .as_deref()
+    }
+}
+
+impl HomeMould {
+    /// The mould's own size, before it is stood on its console's canvas.
+    fn own_size(self) -> (u32, u32) {
+        (HOME_CART_W, self.art().h)
+    }
+
+    fn padded(self, rgba: Vec<u8>) -> Vec<u8> {
+        let mut out = vec![0u8; (HOME_CART_W * self.pad() * 4) as usize];
+        out.extend_from_slice(&rgba);
+        out
+    }
+}
+
+/// The height of a console's canvas: its tallest mould's.
+fn box_h(platform: Platform) -> u32 {
+    HomeMould::ALL
+        .iter()
+        .filter(|m| m.platform() == platform)
+        .map(|m| m.art().h)
+        .max()
+        .unwrap_or(HOME_CART_W)
+}
+
+fn decoded(bytes: &[u8], (w, h): (u32, u32)) -> Vec<u8> {
+    match decode_png_bytes(bytes) {
+        Some((rgba, sw, sh)) if (sw, sh) == (w, h) => rgba,
+        // Without its asset the mould is a plain grey block, so the shelf still draws.
+        _ => [128u8, 128, 128, 255].repeat((w * h) as usize),
+    }
+}
+
+/// The Legend of Zelda (and Zelda II) came in gold outside Japan.
+const ZELDA_GOLD: [u8; 3] = [158, 133, 54];
+const ZELDA_GOLD_KEYS: &[&str] = &[
+    "legendofzeldathe",
+    "thelegendofzelda",
+    "zeldaiitheadventureoflink",
+];
+const KILLER_INSTINCT: [u8; 3] = [17, 16, 17];
+/// Unknown Famicom carts: the most common shell, black.
+const FAMICOM_BLACK: [u8; 3] = [16, 16, 16];
+/// Super Mario Bros.' own Famicom shell.
+const FAMICOM_SMB: [u8; 3] = [196, 125, 8];
+
+const FAMICOM_TSV: &str = include_str!("../assets/home/famicom.tsv");
+/// Carts whose shell is not the console's own colour or mould (Tengen, Color Dreams,
+/// Camerica, EA's Mega Drive cart...): system, mould, title key, region (us, eu or any),
+/// colour, finish.
+const SHELLS_TSV: &str = include_str!("../assets/home/home_shells.tsv");
+
+/// A game's title as the shell tables key it: the name without its tags, lowercased, letters
+/// and digits only.
+pub fn title_key(name: &str) -> String {
+    let mut bare = String::with_capacity(name.len());
+    let mut depth = 0u32;
+    for ch in name.chars() {
+        match ch {
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => bare.push(ch),
+            _ => {}
+        }
+    }
+    bare.nfkd()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+fn hex(hex: &str) -> Option<[u8; 3]> {
+    (hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| [0, 2, 4].map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(0)))
+}
+
+fn famicom_table() -> &'static HashMap<&'static str, ([u8; 3], HomeMould)> {
+    static TABLE: OnceLock<HashMap<&'static str, ([u8; 3], HomeMould)>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        FAMICOM_TSV
+            .lines()
+            .filter_map(|line| {
+                let mut cols = line.split('\t');
+                let key = cols.next()?;
+                let colour = hex(cols.next()?)?;
+                let mould = match cols.next()? {
+                    "namco" => HomeMould::FamicomNamco,
+                    "konami" => HomeMould::FamicomKonami,
+                    _ => HomeMould::Famicom,
+                };
+                Some((key, (colour, mould)))
+            })
+            .collect()
+    })
+}
+
+/// A game's own shell on a mould: colour and glitter. Some titles differ by region.
+fn own_shell(mould: HomeMould, key: &str, usa: bool) -> Option<([u8; 3], bool)> {
+    type Table = HashMap<(&'static str, &'static str, &'static str), ([u8; 3], bool)>;
+    static TABLE: OnceLock<Table> = OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        SHELLS_TSV
+            .lines()
+            .filter_map(|line| {
+                let mut cols = line.split('\t');
+                let _system = cols.next()?;
+                let mould = cols.next()?;
+                let key = cols.next()?;
+                let region = cols.next()?;
+                let colour = hex(cols.next()?)?;
+                let glitter = cols.next()? == "glitter";
+                Some(((mould, key, region), (colour, glitter)))
+            })
+            .collect()
+    });
+    let region = if usa { "us" } else { "eu" };
+    table
+        .get(&(mould.name(), key, region))
+        .or_else(|| table.get(&(mould.name(), key, "any")))
+        .copied()
+}
+
+/// Which regions a No-Intro / GoodTools name lists: (Japan, USA, Europe), None when it lists
+/// none.
+fn name_regions(stem: &str) -> Option<(bool, bool, bool)> {
+    let mut found = None::<(bool, bool, bool)>;
+    for tag in slot_store::label_tags(stem) {
+        for word in tag.split(',') {
+            let r = found.get_or_insert((false, false, false));
+            match word.trim().to_ascii_lowercase().as_str() {
+                "japan" | "j" | "jp" | "jpn" | "asia" | "korea" | "k" => r.0 = true,
+                "usa" | "u" | "us" | "canada" | "world" | "w" | "brazil" | "b" => r.1 = true,
+                "europe" | "e" | "eu" | "pal" | "france" | "germany" | "spain" | "italy" | "uk"
+                | "australia" | "sweden" | "netherlands" | "f" | "g" | "scandinavia" => r.2 = true,
+                _ => {}
+            }
+        }
+    }
+    found.filter(|r| r.0 || r.1 || r.2)
+}
+
+/// The automatic shell of a home console cart, as the real one: the region's mould (Famicom,
+/// the US Super Nintendo, the Japanese Mega Drive...), a publisher's own (Namco and Konami
+/// Famicom carts, EA, Accolade and Codemasters on the Mega Drive) and the game's colour where it
+/// is known. The bool is a glitter finish.
+pub fn home_pick(platform: Platform, stem: &str) -> Option<(HomeMould, [u8; 3], bool)> {
+    let (japan_only, usa) = match name_regions(stem) {
+        Some((j, u, e)) => (j && !u && !e, u),
+        None => (false, false),
+    };
+    let key = title_key(stem);
+    let own = |mould: HomeMould| {
+        let (colour, glitter) = own_shell(mould, &key, usa).unwrap_or((mould.colour(), false));
+        (mould, colour, glitter)
+    };
+    Some(match platform {
+        Platform::Nes if japan_only => {
+            let (colour, mould) = famicom_table().get(key.as_str()).copied().unwrap_or(
+                match key == "supermariobros" {
+                    true => (FAMICOM_SMB, HomeMould::Famicom),
+                    false => (FAMICOM_BLACK, HomeMould::Famicom),
+                },
+            );
+            (mould, colour, false)
+        }
+        Platform::Nes if ZELDA_GOLD_KEYS.contains(&key.as_str()) => {
+            (HomeMould::Nes, ZELDA_GOLD, true)
+        }
+        Platform::Nes => own(HomeMould::Nes),
+        Platform::Snes => {
+            let mould = if usa {
+                HomeMould::SnesUs
+            } else {
+                HomeMould::Snes
+            };
+            match key == "killerinstinct" {
+                true => (mould, KILLER_INSTINCT, false),
+                false => own(mould),
+            }
+        }
+        Platform::Md => own(if japan_only {
+            HomeMould::MegaDriveJp
+        } else {
+            [
+                HomeMould::MegaDriveEa,
+                HomeMould::MegaDriveAccolade,
+                HomeMould::MegaDriveCodemasters,
+                HomeMould::MegaDriveVr,
+                HomeMould::MegaDriveSk,
+            ]
+            .into_iter()
+            .find(|m| own_shell(*m, &key, usa).is_some())
+            .unwrap_or(HomeMould::MegaDrive)
+        }),
+        Platform::Sms => own(
+            if japan_only || own_shell(HomeMould::MasterSystemJp, &key, usa).is_some() {
+                HomeMould::MasterSystemJp
+            } else {
+                HomeMould::MasterSystem
+            },
+        ),
+        Platform::Gg => own(
+            match own_shell(HomeMould::GameGearCodemasters, &key, usa).is_some() {
+                true => HomeMould::GameGearCodemasters,
+                false => HomeMould::GameGear,
+            },
+        ),
+        _ => return None,
+    })
+}
+
+/// The mould a home console cart is drawn with.
+pub fn home_mould_of(cart: &Cart) -> Option<HomeMould> {
+    home_pick(cart.platform, &cart.stem).map(|(m, _, _)| m)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mould(platform: Platform, stem: &str) -> HomeMould {
+        home_pick(platform, stem).unwrap().0
+    }
+
+    #[test]
+    fn every_mould_decodes_at_its_size_with_its_well_inside() {
+        for m in HomeMould::ALL {
+            let rgba = decode_png_bytes(m.art().neutral).expect("the mould decodes");
+            assert_eq!((rgba.1, rgba.2), m.own_size(), "{m:?}");
+            let (w, h) = m.size();
+            let (x, y, lw, lh) = m.label();
+            assert!(x + lw <= w && y + lh <= h, "{m:?}'s well is inside it");
+            assert_eq!(m.mask().len(), (w * h) as usize);
+            assert_eq!(m.neutral().len(), (w * h * 4) as usize);
+            assert_eq!(
+                m.size(),
+                HomeMould::default_for(m.platform()).unwrap().size()
+            );
+            assert_eq!(
+                HomeMould::default_for(m.platform()).unwrap().platform(),
+                m.platform()
+            );
+        }
+        assert!(HomeMould::MegaDriveEa.decal().is_some());
+    }
+
+    #[test]
+    fn regions_pick_the_real_shells() {
+        assert_eq!(mould(Platform::Nes, "Gradius (USA)"), HomeMould::Nes);
+        assert_eq!(mould(Platform::Nes, "Gradius (Japan)"), HomeMould::Famicom);
+        assert_eq!(
+            mould(Platform::Nes, "Esper Dream 2 - Aratanaru Tatakai (Japan)"),
+            HomeMould::FamicomKonami
+        );
+        assert_eq!(
+            mould(Platform::Nes, "Babel no Tou (Japan)"),
+            HomeMould::FamicomNamco
+        );
+        assert_eq!(
+            mould(Platform::Snes, "Super Mario World (USA)"),
+            HomeMould::SnesUs
+        );
+        assert_eq!(
+            mould(Platform::Snes, "Super Mario World (Europe)"),
+            HomeMould::Snes
+        );
+        assert_eq!(
+            mould(Platform::Snes, "Super Mario World (Japan)"),
+            HomeMould::Snes
+        );
+        assert_eq!(
+            mould(Platform::Md, "Sonic the Hedgehog (USA, Europe)"),
+            HomeMould::MegaDrive
+        );
+        assert_eq!(
+            mould(Platform::Md, "Sonic the Hedgehog (Japan)"),
+            HomeMould::MegaDriveJp
+        );
+        assert_eq!(
+            mould(Platform::Sms, "Alex Kidd in Miracle World (USA, Europe)"),
+            HomeMould::MasterSystem
+        );
+        assert_eq!(
+            mould(Platform::Gg, "Sonic the Hedgehog (World)"),
+            HomeMould::GameGear
+        );
+        assert!(home_pick(Platform::Gba, "Metroid Fusion (USA)").is_none());
+    }
+
+    #[test]
+    fn zelda_is_gold_and_glitters() {
+        let (m, colour, glitter) = home_pick(Platform::Nes, "Legend of Zelda, The (USA)").unwrap();
+        assert_eq!((m, colour, glitter), (HomeMould::Nes, ZELDA_GOLD, true));
+    }
+
+    #[test]
+    fn title_keys_drop_tags_and_punctuation() {
+        assert_eq!(
+            title_key("Legend of Zelda, The (USA) [!]"),
+            "legendofzeldathe"
+        );
+        assert_eq!(title_key("Pokémon"), "pokemon");
+    }
+}

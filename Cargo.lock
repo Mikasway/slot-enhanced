@@ -2370,6 +2370,7 @@ dependencies = [
  "slot-power",
  "slot-store",
  "tempfile",
+ "unicode-normalization",
  "usvg",
 ]
 

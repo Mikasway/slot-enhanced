@@ -151,14 +151,14 @@ fn open_named(
                 apply_blending_off(&mut opened, core);
                 opened.set_takes_xy(matches!(
                     core,
-                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Ppsspp
+                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Ppsspp | Core::GenesisPlusGx
                 ));
                 if core == Core::Pcsx {
                     opened.set_port_device(slot_retro::DEVICE_DUALSHOCK);
                 }
                 opened.set_answers_av(matches!(
                     core,
-                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp
+                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp | Core::GenesisPlusGx
                 ));
                 if let Some(player) = link {
                     apply_link_options(&mut opened, core, player);
@@ -213,7 +213,7 @@ pub fn colour_option(
     match which {
         #[cfg(feature = "nds")]
         Core::Dsperate => None,
-        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => None,
+        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp | Core::GenesisPlusGx => None,
         Core::Mgba => Some((
             "mgba_color_correction",
             if on && platform == Platform::Gb {
@@ -269,14 +269,14 @@ pub fn blending_off(which: Core) -> (&'static str, &'static str) {
         Core::Gpsp => ("gpsp_frame_mixing", "disabled"),
         Core::Gambatte => ("gambatte_mix_frames", "disabled"),
         // Never set: `apply_blending_off` leaves the home console cores as they are.
-        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => ("", ""),
+        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp | Core::GenesisPlusGx => ("", ""),
         #[cfg(feature = "nds")]
         Core::Dsperate => ("dsperate_blending", "off"),
     }
 }
 
 pub fn apply_blending_off(core: &mut LibretroCore, which: Core) {
-    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp) {
+    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp | Core::GenesisPlusGx) {
         return;
     }
     let (key, value) = blending_off(which);
@@ -343,6 +343,14 @@ fn init_options(core: Core) -> &'static [(&'static str, &'static str)] {
             ("fceumm_overscan_v_bottom", "8"),
             ("fceumm_overscan_h_left", "0"),
             ("fceumm_overscan_h_right", "0"),
+        ],
+        // Mega Drive, Master System and Game Gear. The Master System's blank left column hidden,
+        // as the TV did; the interlaced mode 2 picture deinterlaced (one field), so it does not
+        // flicker at half height.
+        Core::GenesisPlusGx => &[
+            ("genesis_plus_gx_left_border", "left border"),
+            ("genesis_plus_gx_render", "single field"),
+            ("genesis_plus_gx_gg_extra", "disabled"),
         ],
         Core::Gambatte => &[
             ("gambatte_gb_bootloader", "enabled"),

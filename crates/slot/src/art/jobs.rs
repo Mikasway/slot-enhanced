@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use slot_store::{Cart, Platform};
 
-use super::index::{ArtIndex, Entry, Look};
-use super::make::{self, Kind};
 use super::cart_photos;
 use super::covers;
+use super::index::{ArtIndex, Entry, Look};
+use super::make::{self, Kind};
 use super::rom;
 use crate::update::{self, UpdateFail};
 use slot_ui::house_label::{glance, logo_tag, looks_same};
@@ -238,7 +238,9 @@ fn one_cart(
 }
 
 pub fn fetch_one(root: &Path, cart: Cart, index: &ArtIndex, agent: &ureq::Agent) -> bool {
-    let outcome = one_cart(root, cart, Kind::Real, false, index, &|url| fetch_art(agent, url));
+    let outcome = one_cart(root, cart, Kind::Real, false, index, &|url| {
+        fetch_art(agent, url)
+    });
     matches!(outcome, Outcome::Landed(..))
 }
 
@@ -729,7 +731,11 @@ fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<
             if !photos.iter().any(|(i, _)| *i == spec.index) {
                 photos.push((spec.index, cart_photos::PhotoIndex::load(root, spec)));
             }
-            let index = &photos.iter().find(|(i, _)| *i == spec.index).expect("loaded").1;
+            let index = &photos
+                .iter()
+                .find(|(i, _)| *i == spec.index)
+                .expect("loaded")
+                .1;
             match cart_photos::fetch_label(root, cart, spec, index, &fetch) {
                 cart_photos::Cut::Saved(path) => {
                     if replace {
@@ -750,8 +756,12 @@ fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<
                 }
             }
         }
-        // A NES or SNES cart takes its real label or none: a box squeezed onto it looks wrong.
-        if matches!(cart.platform, Platform::Nes | Platform::Snes) {
+        // A cart takes its real label or none: a box squeezed onto it looks wrong. (The PSP's
+        // UMD falls back on a title screen, the PlayStation's disc on its box.)
+        if matches!(
+            cart.platform,
+            Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg
+        ) {
             missed.push(cart.stem.clone());
             let _ = tx.send(ArtEvent::Missed {
                 stem: cart.stem.clone(),

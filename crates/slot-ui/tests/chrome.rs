@@ -47,12 +47,11 @@ fn label_band(c: &Cart) -> (f32, f32) {
         #[cfg(feature = "nds")]
         Platform::Nds => (slot_ui::DS_LABEL_Y as f32, slot_ui::DS_LABEL_H as f32),
         Platform::Gb | Platform::Gbc => (GB_LABEL_Y as f32, GB_LABEL_H as f32),
-        Platform::Snes => (
-            slot_ui::SNES_LABEL_Y as f32,
-            slot_ui::SNES_LABEL_H as f32,
-        ),
         Platform::Ps1 => (0.0, slot_ui::DISC_H as f32),
-        Platform::Nes => (slot_ui::NES_LABEL_Y as f32, slot_ui::NES_LABEL_H as f32),
+        Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg => {
+            let (_, (_, y, _, h)) = slot_ui::label_geometry(c);
+            (y as f32, h as f32)
+        }
         Platform::Psp => (slot_ui::UMD_LABEL_Y as f32, slot_ui::UMD_LABEL_H as f32),
     };
     let k = seated_box(c.platform).1 as f32 / cart_box(c.platform).1 as f32;

@@ -5,6 +5,7 @@ use slot_store::{Cart, Outline, Platform};
 use crate::art;
 use crate::bitmaps::{self, Mould};
 use crate::console;
+use crate::home::HomeMould;
 use crate::board::{BOARD_H, BOARD_W};
 use crate::shell::{shell_for, Finish, Shell};
 use crate::silhouette::{cart_mask, gb_cart_mask, GbShell};
@@ -72,8 +73,7 @@ enum Shape {
     Gb(GbShell),
     Disc,
     Umd,
-    Nes,
-    Snes(console::SnesShell),
+    Home(HomeMould),
     #[cfg(feature = "nds")]
     Ds,
 }
@@ -91,7 +91,7 @@ const DS_LABEL: (u32, u32, u32, u32) = (DS_LABEL_X, DS_LABEL_Y, DS_LABEL_W, DS_L
 
 pub fn folder_gb_shell(cart: &Cart) -> Option<GbShell> {
     match cart.platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => None,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp | Platform::Md | Platform::Sms | Platform::Gg => None,
         #[cfg(feature = "nds")]
         Platform::Nds => None,
         Platform::Gb | Platform::Gbc => Some(match cart.shell.map(|c| c.outline) {
@@ -116,7 +116,7 @@ pub fn shelf_shape(cart: &Cart) -> (Option<GbShell>, bool) {
     let shell = crate::shell::indexed_shell(cart);
     let outline = cart.shell.map(|c| c.outline);
     let shape = match (cart.platform, outline) {
-        (Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp, _) => None,
+        (Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp | Platform::Md | Platform::Sms | Platform::Gg, _) => None,
         #[cfg(feature = "nds")]
         (Platform::Nds, _) => None,
         (_, Some(Outline::Notched)) => Some(GbShell::Notched),
@@ -132,7 +132,7 @@ pub fn shelf_shape(cart: &Cart) -> (Option<GbShell>, bool) {
 
 pub fn gb_shell_of(cart: &Cart) -> Option<GbShell> {
     match cart.platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => None,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp | Platform::Md | Platform::Sms | Platform::Gg => None,
         #[cfg(feature = "nds")]
         Platform::Nds => None,
         Platform::Gb | Platform::Gbc => Some(match cart.shell.map(|c| c.outline) {
@@ -164,9 +164,10 @@ fn shape_of(cart: &Cart) -> Shape {
     match cart.platform {
         Platform::Ps1 => return Shape::Disc,
         Platform::Psp => return Shape::Umd,
-        Platform::Nes => return Shape::Nes,
-        Platform::Snes => return Shape::Snes(console::snes_shell(&cart.stem)),
         _ => {}
+    }
+    if let Some(m) = crate::home::home_mould_of(cart) {
+        return Shape::Home(m);
     }
     #[cfg(feature = "nds")]
     if cart.platform == Platform::Nds {
@@ -226,42 +227,13 @@ fn spec(shape: Shape) -> Spec {
             mould: Mould::Umd,
             paint: console::umd_paint(),
         },
-        Shape::Nes => Spec {
-            w: console::NES_CART_W,
-            h: console::NES_CART_H,
-            label: (
-                console::NES_LABEL_X,
-                console::NES_LABEL_Y,
-                console::NES_LABEL_W,
-                console::NES_LABEL_H,
-            ),
-            mask: console::nes_mask(),
-            mould: Mould::Nes,
-            paint: console::nes_paint(),
-        },
-        Shape::Snes(shell) => Spec {
-            w: console::SNES_CART_W,
-            h: console::SNES_CART_H,
-            label: match shell {
-                console::SnesShell::Us => (
-                    console::SNES_LABEL_X,
-                    console::SNES_LABEL_Y,
-                    console::SNES_LABEL_W,
-                    console::SNES_LABEL_H,
-                ),
-                console::SnesShell::Pal => (
-                    console::SNES_PAL_LABEL_X,
-                    console::SNES_PAL_LABEL_Y,
-                    console::SNES_PAL_LABEL_W,
-                    console::SNES_PAL_LABEL_H,
-                ),
-            },
-            mask: console::snes_mask(shell),
-            mould: match shell {
-                console::SnesShell::Us => Mould::Snes,
-                console::SnesShell::Pal => Mould::SnesPal,
-            },
-            paint: console::snes_paint(shell),
+        Shape::Home(m) => Spec {
+            w: m.size().0,
+            h: m.size().1,
+            label: m.label(),
+            mask: m.mask(),
+            mould: Mould::Home(m),
+            paint: m.neutral(),
         },
         #[cfg(feature = "nds")]
         Shape::Ds => Spec {
@@ -297,10 +269,18 @@ pub fn seated_box(platform: Platform) -> (u32, u32) {
         Platform::Gb | Platform::Gbc => (SEATED_W, GB_SEATED_H),
         Platform::Ps1 => seated_like_gba(console::DISC_W, console::DISC_H),
         Platform::Psp => seated_like_gba(console::UMD_W, console::UMD_H),
-        // Seated at a Game Boy pak's width, as the carts' outlines are drawn (240 wide).
-        Platform::Nes => (SEATED_W, 288),
-        Platform::Snes => (SEATED_W, 157),
+        // Seated as a Game Boy pak is: its width to 240, its height in proportion.
+        Platform::Nes | Platform::Snes | Platform::Md | Platform::Sms | Platform::Gg => {
+            let (w, h) = HomeMould::default_for(platform).map_or((312, 337), |m| m.size());
+            (SEATED_W, (h * SEATED_W + w / 2) / w)
+        }
     }
+}
+
+/// A cart's face size and its label well (x, y, w, h) on it, for its own mould.
+pub fn label_geometry(cart: &Cart) -> ((u32, u32), (u32, u32, u32, u32)) {
+    let s = spec(shape_of(cart));
+    ((s.w, s.h), s.label)
 }
 
 pub fn cart_box(platform: Platform) -> (u32, u32) {
@@ -311,8 +291,7 @@ pub fn cart_box(platform: Platform) -> (u32, u32) {
         Platform::Gb | Platform::Gbc => Shape::Gb(GbShell::Notched),
         Platform::Ps1 => Shape::Disc,
         Platform::Psp => Shape::Umd,
-        Platform::Nes => Shape::Nes,
-        Platform::Snes => Shape::Snes(console::SnesShell::Us),
+        p => Shape::Home(HomeMould::default_for(p).unwrap_or(HomeMould::Nes)),
     });
     (s.w, s.h)
 }
@@ -345,7 +324,16 @@ pub fn cart_face(cart: &Cart) -> CartFace {
 /// A label picture fills its label: the real labels Fetch Missing Art cuts for the NES and
 /// SNES carts, the PlayStation's disc prints and the PSP's title screens already have the
 /// label's shape. (A picture shrunk whole onto a blurred copy of itself looked cheap.)
-pub fn label_art_from(_cart: &Cart, path: &std::path::Path, w: u32, h: u32) -> Option<Vec<u8>> {
+/// A PSP game's picture is either a photo of its whole UMD (see-through around the shell), which
+/// becomes the UMD's face at the UMD's size, or a title screen stuck on at the label's.
+pub fn label_art_from(cart: &Cart, path: &std::path::Path, w: u32, h: u32) -> Option<Vec<u8>> {
+    if cart.platform == Platform::Psp {
+        if let Some(whole) = art::cover(path, console::UMD_W, console::UMD_H) {
+            if whole[3] < 128 {
+                return Some(whole);
+            }
+        }
+    }
     art::cover(path, w, h)
 }
 
@@ -525,6 +513,11 @@ pub fn cart_face_with(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
         }
     }
     let mut face = shell_face(&s, &shell_for(cart));
+    if let Mould::Home(m) = s.mould {
+        if let Some(decal) = m.decal() {
+            paste_over(&mut face.rgba, decal);
+        }
+    }
     let label = match art {
         Some(rgba) => rgba,
         #[cfg(feature = "nds")]
@@ -537,6 +530,19 @@ pub fn cart_face_with(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
     paste_label(&s, &mut face, &label);
     clip_to_silhouette(&s, &mut face);
     face
+}
+
+/// A decal laid over the face where it is opaque, keeping the face's own alpha.
+fn paste_over(rgba: &mut [u8], decal: &[u8]) {
+    for (dst, src) in rgba.chunks_exact_mut(4).zip(decal.chunks_exact(4)) {
+        let a = src[3] as u32;
+        if a == 0 || dst[3] == 0 {
+            continue;
+        }
+        for c in 0..3 {
+            dst[c] = ((src[c] as u32 * a + dst[c] as u32 * (255 - a) + 127) / 255) as u8;
+        }
+    }
 }
 
 fn clip_to_silhouette(s: &Spec, face: &mut CartFace) {
@@ -597,15 +603,13 @@ pub fn neutral_shell(mould: Mould, clear: bool) -> Vec<u8> {
         Mould::Rounded => Shape::Gb(GbShell::Rounded),
         Mould::Disc => Shape::Disc,
         Mould::Umd => Shape::Umd,
-        Mould::Nes => Shape::Nes,
-        Mould::Snes => Shape::Snes(console::SnesShell::Us),
-        Mould::SnesPal => Shape::Snes(console::SnesShell::Pal),
+        Mould::Home(m) => Shape::Home(m),
         #[cfg(feature = "nds")]
         Mould::Ds => Shape::Ds,
     };
     let s = spec(shape);
-    if matches!(mould, Mould::Disc | Mould::Umd) {
-        // Drawn whole by `console`: there is no embossed name or label well to add.
+    if matches!(mould, Mould::Disc | Mould::Umd | Mould::Home(_)) {
+        // Drawn whole: there is no embossed name or label well to add.
         return s.paint.to_vec();
     }
     assert_eq!(
@@ -671,8 +675,7 @@ fn dress(s: &Spec, rgba: &mut [u8]) {
         Mould::Rounded => "GAME BOY COLOR",
         Mould::Disc => "PLAYSTATION",
         Mould::Umd => "UMD",
-        Mould::Nes => "NINTENDO",
-        Mould::Snes | Mould::SnesPal => "SUPER NINTENDO",
+        Mould::Home(_) => "",
         #[cfg(feature = "nds")]
         Mould::Ds => "NINTENDO DS",
     };

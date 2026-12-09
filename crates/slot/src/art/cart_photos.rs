@@ -1,16 +1,19 @@
-//! Real labels for the NES and SNES carts and real PlayStation disc prints, cut out of the
-//! pictures of the carts and discs in the LaunchBox Games Database.
+//! Real labels for the NES / Famicom, SNES, Mega Drive, Master System and Game Gear carts, and
+//! real PlayStation disc and PSP UMD prints, cut out of the pictures of the carts and discs in
+//! the LaunchBox Games Database.
 //!
 //! Ported from Slot. for the TrimUI Brick (github.com/LordNordyx/slot-brick, GPL-3.0): the
 //! lists of pictures (System/*-labels.txt, built from LaunchBox's metadata) ship on the card,
 //! a game is found in them by its name, and only a picture of the standard cart is cut, at
 //! the place its label always sits, so what lands on the shelf is the label as it was printed.
+//! The PSP, Mega Drive, Master System and Game Gear lists and cuts are slot-enhanced's own
+//! (tools/make-cart-labels.py), measured on LaunchBox's pictures the same way.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use slot_store::{same_title_match, Cart, Platform};
-use slot_ui::SnesShell;
+use slot_ui::HomeMould;
 
 use crate::update::UpdateFail;
 
@@ -67,6 +70,64 @@ const SNES_PAL_PHOTO: CartPhoto = CartPhoto {
     disc: false,
 };
 
+/// The Famicom cart (Slot. for the TrimUI Brick's cut): a landscape label over the connector
+/// tab, read against the plastic under it and at its left edge.
+const FAMICOM_PHOTO: CartPhoto = CartPhoto {
+    index: "System/famicom-cart-labels.txt",
+    aspect: (0.6, 0.7),
+    label: [0.09, 0.125, 0.91, 0.74],
+    art: [0.25, 0.25, 0.75, 0.65],
+    side: [0.3, 0.9, 0.7, 0.95],
+    plain: [[0.1, 0.9, 0.9, 0.97], [0.03, 0.3, 0.06, 0.6]],
+    disc: false,
+};
+
+/// The Mega Drive / Genesis cart sold in America and Europe: the label down the middle of the
+/// front, black grips either side and plastic below it (EA's and Accolade's taller carts are
+/// another shape and are left out).
+const MD_PHOTO: CartPhoto = CartPhoto {
+    index: "System/md-cart-labels.txt",
+    aspect: (0.6, 0.72),
+    label: [0.155, 0.0, 0.845, 0.85],
+    art: [0.3, 0.2, 0.7, 0.7],
+    side: [0.03, 0.3, 0.1, 0.7],
+    plain: [[0.2, 0.9, 0.8, 0.97], [0.88, 0.2, 0.95, 0.8]],
+    disc: false,
+};
+
+/// The Japanese Mega Drive cart: a wider label, ridged grips.
+const MD_JP_PHOTO: CartPhoto = CartPhoto {
+    index: "System/md-jp-cart-labels.txt",
+    aspect: (0.58, 0.7),
+    label: [0.125, 0.0, 0.87, 0.835],
+    art: [0.3, 0.2, 0.7, 0.7],
+    side: [0.02, 0.3, 0.08, 0.7],
+    plain: [[0.2, 0.88, 0.8, 0.97], [0.91, 0.2, 0.97, 0.8]],
+    disc: false,
+};
+
+/// The Master System cart: its label is the strip across the top; the rest is black plastic.
+const SMS_PHOTO: CartPhoto = CartPhoto {
+    index: "System/sms-cart-labels.txt",
+    aspect: (0.58, 0.7),
+    label: [0.02, 0.02, 0.98, 0.235],
+    art: [0.1, 0.05, 0.9, 0.2],
+    side: [0.3, 0.6, 0.7, 0.8],
+    plain: [[0.2, 0.45, 0.8, 0.9], [0.05, 0.5, 0.15, 0.9]],
+    disc: false,
+};
+
+/// The Game Gear cart: an almost square label in the middle of a black front.
+const GG_PHOTO: CartPhoto = CartPhoto {
+    index: "System/gg-cart-labels.txt",
+    aspect: (0.95, 1.1),
+    label: [0.09, 0.185, 0.91, 0.77],
+    art: [0.25, 0.3, 0.75, 0.65],
+    side: [0.02, 0.3, 0.06, 0.7],
+    plain: [[0.2, 0.82, 0.8, 0.95], [0.2, 0.04, 0.8, 0.14]],
+    disc: false,
+};
+
 /// A PlayStation disc, printed side up: the picture is the disc, kept whole.
 const PS1_DISC_PHOTO: CartPhoto = CartPhoto {
     index: "System/ps1-disc-labels.txt",
@@ -78,16 +139,37 @@ const PS1_DISC_PHOTO: CartPhoto = CartPhoto {
     disc: true,
 };
 
+/// A PSP UMD, printed side up in its shell: the picture is the whole UMD, kept whole.
+const PSP_UMD_PHOTO: CartPhoto = CartPhoto {
+    index: "System/psp-umd-labels.txt",
+    aspect: (0.95, 1.1),
+    label: [0.0, 0.0, 1.0, 1.0],
+    art: [0.0, 0.0, 1.0, 1.0],
+    side: [0.0, 0.0, 1.0, 1.0],
+    plain: [[0.0, 0.0, 1.0, 1.0]; 2],
+    disc: true,
+};
+
 /// The pictures a game's label is cut from, its own cart's first.
 pub fn specs(cart: &Cart) -> &'static [&'static CartPhoto] {
     match cart.platform {
-        Platform::Nes => &[&NES_PHOTO],
-        Platform::Snes => match slot_ui::snes_shell(&cart.stem) {
-            SnesShell::Pal => &[&SNES_PAL_PHOTO, &SNES_PHOTO],
-            SnesShell::Us => &[&SNES_PHOTO, &SNES_PAL_PHOTO],
-        },
         Platform::Ps1 => &[&PS1_DISC_PHOTO],
-        _ => &[],
+        Platform::Psp => &[&PSP_UMD_PHOTO],
+        _ => match slot_ui::home_mould_of(cart) {
+            Some(HomeMould::Nes) => &[&NES_PHOTO],
+            Some(HomeMould::Famicom | HomeMould::FamicomNamco | HomeMould::FamicomKonami) => {
+                &[&FAMICOM_PHOTO]
+            }
+            Some(HomeMould::SnesUs) => &[&SNES_PHOTO, &SNES_PAL_PHOTO],
+            Some(HomeMould::Snes) => &[&SNES_PAL_PHOTO, &SNES_PHOTO],
+            Some(HomeMould::MegaDriveJp) => &[&MD_JP_PHOTO, &MD_PHOTO],
+            Some(HomeMould::MegaDrive) => &[&MD_PHOTO, &MD_JP_PHOTO],
+            Some(HomeMould::MasterSystem) => &[&SMS_PHOTO],
+            Some(HomeMould::GameGear) => &[&GG_PHOTO],
+            // A publisher's own cart (EA, Accolade, Codemasters, the My Card...) has its label
+            // elsewhere: its title is printed instead.
+            _ => &[],
+        },
     }
 }
 
@@ -164,7 +246,7 @@ pub fn fetch_label(
             Err(e) => return Cut::Lost(e),
         };
         let made = match spec.disc {
-            true => disc_from_photo(&png),
+            true => disc_from_photo(&png, spec),
             false => label_from_photo(&png, spec),
         };
         let Ok(label) = made else {
@@ -185,15 +267,25 @@ pub fn fetch_label(
 
 /// A disc picture, cut to the disc: what is not see-through around it, which must be round
 /// and large enough to print on a disc on the shelf.
-pub fn disc_from_photo(png: &[u8]) -> Result<Vec<u8>, &'static str> {
+pub fn disc_from_photo(png: &[u8], spec: &CartPhoto) -> Result<Vec<u8>, &'static str> {
     let (rgba, w, h) = decode_rgba(png).ok_or("not a readable PNG")?;
     let (x0, y0, x1, y1) = outline(&rgba, w, h).ok_or("an empty picture")?;
     let (dw, dh) = (x1 - x0, y1 - y0);
-    let (lo, hi) = PS1_DISC_PHOTO.aspect;
+    let (lo, hi) = spec.aspect;
     if dw < 120 || !(lo..=hi).contains(&(dh as f32 / dw as f32)) {
         return Err("not a disc");
     }
-    cut_out(&rgba, w, h, Frame { x: x0, y: y0, w: dw, h: dh })
+    cut_out(
+        &rgba,
+        w,
+        h,
+        Frame {
+            x: x0,
+            y: y0,
+            w: dw,
+            h: dh,
+        },
+    )
 }
 
 /// The label on a picture of the standard cart; any other cart or a box is refused.
@@ -397,7 +489,10 @@ mod tests {
         let index = PhotoIndex::parse(
             "# list\nSuper Metroid (USA)\ta.png\nSuper Metroid Redesign (USA)\tb.png\n",
         );
-        assert_eq!(index.files_for("Super Metroid (Europe)").map(|(n, _)| n), Some("Super Metroid (USA)"));
+        assert_eq!(
+            index.files_for("Super Metroid (Europe)").map(|(n, _)| n),
+            Some("Super Metroid (USA)")
+        );
         assert!(index.files_for("Super Mario World (USA)").is_none());
         assert!(photo_file_ok("r2_15bf93fc-54bc-4c8e.png"));
         assert!(!photo_file_ok("../etc/passwd.png"));

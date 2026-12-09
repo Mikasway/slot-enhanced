@@ -315,9 +315,24 @@ fn the_core_list_has_the_handheld_cores_and_the_console_cores() {
             Core::Snes9x,
             Core::Fceumm,
             Core::Ppsspp,
-            Core::Snes9x2005
+            Core::Snes9x2005,
+            Core::GenesisPlusGx
         ]
     );
+}
+
+#[test]
+fn the_sega_games_run_on_genesis_plus_gx() {
+    let d = root_with(None);
+    for platform in [Platform::Md, Platform::Sms, Platform::Gg] {
+        assert_eq!(
+            core_for_platform(d.path(), "Sonic", platform, Core::Mgba),
+            Core::GenesisPlusGx
+        );
+        assert!(Core::GenesisPlusGx.runs(platform));
+        assert!(!Core::Mgba.runs(platform));
+    }
+    assert_eq!(Core::parse("genesis_plus_gx"), Some(Core::GenesisPlusGx));
 }
 
 #[test]

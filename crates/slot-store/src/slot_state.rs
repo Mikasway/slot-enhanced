@@ -431,7 +431,12 @@ impl Blending {
     pub fn choices(core: Core) -> &'static [Blending] {
         match core {
             Core::Mgba | Core::Gpsp | Core::Gambatte => &Blending::ALL,
-            Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => {
+            Core::Pcsx
+            | Core::Snes9x
+            | Core::Snes9x2005
+            | Core::Fceumm
+            | Core::Ppsspp
+            | Core::GenesisPlusGx => {
                 &[Blending::Off]
             }
             #[cfg(feature = "nds")]

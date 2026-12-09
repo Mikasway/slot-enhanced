@@ -19,6 +19,7 @@ slot-gfx = { path = "../slot-gfx", default-features = false }
 slot-input = { path = "../slot-input" }
 slot-power = { path = "../slot-power" }
 slot-store = { path = "../slot-store" }
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 rqrr = { version = "0.11.0", default-features = false }
