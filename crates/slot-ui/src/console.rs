@@ -334,6 +334,127 @@ pub fn snes_paint(shell: SnesShell) -> &'static [u8] {
     }
 }
 
+/// A rounded rectangle with its own radius on the top and the bottom corners.
+fn rounded(x: f32, y: f32, rect: (f32, f32, f32, f32), radii: (f32, f32)) -> bool {
+    let (x0, y0, x1, y1) = rect;
+    if x < x0 || x >= x1 || y < y0 || y >= y1 {
+        return false;
+    }
+    let (r, cy) = if y < y0 + radii.0 {
+        (radii.0, y0 + radii.0)
+    } else if y > y1 - radii.1 {
+        (radii.1, y1 - radii.1)
+    } else {
+        return true;
+    };
+    let dx = if x < x0 + r {
+        x0 + r - x
+    } else if x > x1 - r {
+        x - (x1 - r)
+    } else {
+        return true;
+    };
+    dx * dx + (y - cy) * (y - cy) <= r * r
+}
+
+/// The PSP's UMD, drawn from `assets/umd.png` (224x224, its body filled in).
+const UMD_PNG: &[u8] = include_bytes!("../assets/umd.png");
+pub const UMD_W: u32 = 224;
+pub const UMD_H: u32 = 224;
+/// Where a game's cover art is stuck on: over the round window in the middle of the front.
+pub const UMD_LABEL_X: u32 = 34;
+pub const UMD_LABEL_Y: u32 = 46;
+pub const UMD_LABEL_W: u32 = 156;
+pub const UMD_LABEL_H: u32 = 104;
+const UMD_LABEL_CORNER: f32 = 8.0;
+
+pub fn umd_paint() -> &'static [u8] {
+    static PAINT: OnceLock<Vec<u8>> = OnceLock::new();
+    PAINT.get_or_init(|| {
+        crate::art::decode_png_bytes(UMD_PNG)
+            .filter(|(rgba, w, h)| (*w, *h) == (UMD_W, UMD_H) && rgba.len() == (w * h * 4) as usize)
+            .map(|(rgba, _, _)| rgba)
+            .unwrap_or_else(|| {
+                // Without the asset, a plain rounded square keeps the shelf drawing.
+                let mut rgba = Vec::with_capacity((UMD_W * UMD_H * 4) as usize);
+                for y in 0..UMD_H {
+                    for x in 0..UMD_W {
+                        let inside = rounded(
+                            x as f32 + 0.5,
+                            y as f32 + 0.5,
+                            (8.0, 8.0, UMD_W as f32 - 8.0, UMD_H as f32 - 8.0),
+                            (40.0, 24.0),
+                        );
+                        rgba.extend_from_slice(&[0xf4, 0xf4, 0xf6, if inside { 255 } else { 0 }]);
+                    }
+                }
+                rgba
+            })
+    })
+}
+
+pub fn umd_mask() -> &'static [u8] {
+    static MASK: OnceLock<Vec<u8>> = OnceLock::new();
+    MASK.get_or_init(|| umd_paint().iter().skip(3).step_by(4).copied().collect())
+}
+
+/// A UMD with the game's cover art stuck on its front, or, with none, the bare UMD with the
+/// game's title printed above its window.
+pub fn umd_face(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
+    let (w, h) = (UMD_W, UMD_H);
+    let mut rgba = umd_paint().to_vec();
+    let (lx, ly, lw, lh) = (UMD_LABEL_X, UMD_LABEL_Y, UMD_LABEL_W, UMD_LABEL_H);
+    let title = label_text(cart);
+    match art {
+        Some(label) if label.len() == (lw * lh * 4) as usize => {
+            let rect = (0.0, 0.0, lw as f32, lh as f32);
+            let radii = (UMD_LABEL_CORNER, UMD_LABEL_CORNER);
+            for y in 0..lh {
+                for x in 0..lw {
+                    let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
+                    if !rounded(fx, fy, rect, radii) {
+                        continue;
+                    }
+                    let edge = !rounded(fx - 1.2, fy, rect, radii)
+                        || !rounded(fx + 1.2, fy, rect, radii)
+                        || !rounded(fx, fy - 1.2, rect, radii)
+                        || !rounded(fx, fy + 1.2, rect, radii);
+                    let s = ((y * lw + x) * 4) as usize;
+                    let d = (((ly + y) * w + lx + x) * 4) as usize;
+                    let a = label[s + 3] as u32;
+                    for c in 0..3 {
+                        let v = (label[s + c] as u32 * a + rgba[d + c] as u32 * (255 - a)) / 255;
+                        rgba[d + c] = if edge { (v * 3 / 4) as u8 } else { v as u8 };
+                    }
+                }
+            }
+        }
+        _ => {
+            if let Some(font) = text::label_font() {
+                let (bw, bh) = (w * 64 / 100, h * 13 / 100);
+                let layout = text::fit_box(font, &title, bw as f32, bh as f32, 2, 18.0, MIN_PX);
+                let cov = text::coverage(bw, bh, &layout);
+                let (x0, y0) = ((w - bw) / 2, h * 9 / 100);
+                let inkc = [0x4a, 0x48, 0x5c];
+                for y in 0..bh {
+                    for x in 0..bw {
+                        let a = cov[(y * bw + x) as usize] as u32;
+                        if a == 0 {
+                            continue;
+                        }
+                        let d = (((y0 + y) * w + x0 + x) * 4) as usize;
+                        for c in 0..3 {
+                            rgba[d + c] =
+                                ((inkc[c] as u32 * a + rgba[d + c] as u32 * (255 - a)) / 255) as u8;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    CartFace { rgba, w, h }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,6 +487,13 @@ mod tests {
         assert_eq!(m[mid], 255, "the middle of the NES cart is solid");
         let m = snes_mask(SnesShell::Pal);
         assert_eq!(m[0], 0, "the PAL cart's corner is round");
+    }
+
+    #[test]
+    fn the_umd_asset_decodes_to_its_size_with_a_see_through_corner() {
+        assert_eq!(umd_paint().len(), (UMD_W * UMD_H * 4) as usize);
+        assert_eq!(umd_mask()[0], 0);
+        assert_eq!(umd_mask()[((UMD_H / 2) * UMD_W + UMD_W / 2) as usize], 255);
     }
 
     #[test]

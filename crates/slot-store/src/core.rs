@@ -14,21 +14,13 @@ pub enum Core {
     Pcsx,
     Snes9x,
     Fceumm,
+    Ppsspp,
     #[cfg(feature = "nds")]
     Dsperate,
 }
 
 impl Core {
     #[cfg(not(feature = "nds"))]
-    pub const ALL: [Core; 6] = [
-        Core::Mgba,
-        Core::Gpsp,
-        Core::Gambatte,
-        Core::Pcsx,
-        Core::Snes9x,
-        Core::Fceumm,
-    ];
-    #[cfg(feature = "nds")]
     pub const ALL: [Core; 7] = [
         Core::Mgba,
         Core::Gpsp,
@@ -36,6 +28,17 @@ impl Core {
         Core::Pcsx,
         Core::Snes9x,
         Core::Fceumm,
+        Core::Ppsspp,
+    ];
+    #[cfg(feature = "nds")]
+    pub const ALL: [Core; 8] = [
+        Core::Mgba,
+        Core::Gpsp,
+        Core::Gambatte,
+        Core::Pcsx,
+        Core::Snes9x,
+        Core::Fceumm,
+        Core::Ppsspp,
         Core::Dsperate,
     ];
 
@@ -47,6 +50,7 @@ impl Core {
             Core::Pcsx => "pcsx_rearmed",
             Core::Snes9x => "snes9x",
             Core::Fceumm => "fceumm",
+            Core::Ppsspp => "ppsspp",
             #[cfg(feature = "nds")]
             Core::Dsperate => "dsperate",
         }
@@ -64,6 +68,7 @@ impl Core {
             Core::Pcsx => "PCSX",
             Core::Snes9x => "Snes9x",
             Core::Fceumm => "FCEUmm",
+            Core::Ppsspp => "PPSSPP",
             #[cfg(feature = "nds")]
             Core::Dsperate => "DSperate",
         }
@@ -77,6 +82,7 @@ impl Core {
             "pcsx_rearmed" | "pcsx" => Some(Core::Pcsx),
             "snes9x" => Some(Core::Snes9x),
             "fceumm" => Some(Core::Fceumm),
+            "ppsspp" => Some(Core::Ppsspp),
             #[cfg(feature = "nds")]
             "dsperate" => Some(Core::Dsperate),
             _ => None,
@@ -93,6 +99,7 @@ impl Core {
             Core::Pcsx => platform == Platform::Ps1,
             Core::Snes9x => platform == Platform::Snes,
             Core::Fceumm => platform == Platform::Nes,
+            Core::Ppsspp => platform == Platform::Psp,
             #[cfg(feature = "nds")]
             Core::Dsperate => false,
         }
@@ -105,6 +112,7 @@ impl Core {
             Platform::Ps1 => [Core::Pcsx, Core::Pcsx],
             Platform::Snes => [Core::Snes9x, Core::Snes9x],
             Platform::Nes => [Core::Fceumm, Core::Fceumm],
+            Platform::Psp => [Core::Ppsspp, Core::Ppsspp],
             #[cfg(feature = "nds")]
             Platform::Nds => [Core::Dsperate, Core::Dsperate],
         }
@@ -131,6 +139,7 @@ pub fn core_for_platform(root: &Path, stem: &str, platform: Platform, gb_core: C
             Platform::Ps1 => Core::Pcsx,
             Platform::Snes => Core::Snes9x,
             Platform::Nes => Core::Fceumm,
+            Platform::Psp => Core::Ppsspp,
             #[cfg(feature = "nds")]
             Platform::Nds => Core::Dsperate,
             _ => Core::Mgba,

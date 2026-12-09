@@ -4,7 +4,7 @@ use slot_store::Platform;
 #[test]
 fn every_platform_has_a_directory() {
     let names: Vec<&str> = Platform::ALL.iter().map(|p| p.dir_name()).collect();
-    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "NES", "SNES", "PS1"]);
+    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "NES", "SNES", "PS1", "PSP"]);
 }
 
 #[cfg(not(feature = "nds"))]
@@ -19,7 +19,8 @@ fn every_platform_is_a_shelf_of_its_own() {
             Platform::Gb,
             Platform::Nes,
             Platform::Snes,
-            Platform::Ps1
+            Platform::Ps1,
+            Platform::Psp
         ]
     );
     for (i, p) in Platform::ALL.iter().enumerate() {
@@ -72,7 +73,8 @@ fn nds_is_a_platform_with_its_own_folder() {
             Platform::Gb,
             Platform::Nes,
             Platform::Snes,
-            Platform::Ps1
+            Platform::Ps1,
+            Platform::Psp
         ]
     );
 }
@@ -145,4 +147,19 @@ fn the_nes_takes_its_rom_extensions_and_runs_on_fceumm() {
     assert!(!Core::Mgba.runs(Platform::Nes));
     assert_eq!(Core::Fceumm.as_str(), "fceumm");
     assert_eq!(Platform::Nes.dir_name(), "NES");
+}
+
+#[test]
+fn the_psp_takes_umd_images_from_its_own_folder_and_runs_on_ppsspp() {
+    use slot_store::Core;
+    for name in ["Crisis Core.iso", "Patapon.CSO", "EBOOT.PBP", "Lumines.chd"] {
+        assert!(Platform::Psp.accepts(std::path::Path::new(name)), "{name}");
+    }
+    assert!(!Platform::Psp.accepts(std::path::Path::new("Crash.cue")));
+    assert_eq!(Platform::Psp.dir_name(), "PSP");
+    assert!(Platform::Psp.is_console());
+    assert!(Core::Ppsspp.runs(Platform::Psp));
+    assert!(!Core::Ppsspp.runs(Platform::Ps1));
+    assert!(!Core::Pcsx.runs(Platform::Psp));
+    assert_eq!(Core::Ppsspp.as_str(), "ppsspp");
 }

@@ -14,7 +14,8 @@ mod box_screen;
 mod cart;
 mod console;
 pub use console::{
-    snes_shell, SnesShell, DISC_H, DISC_W, NES_CART_H, NES_CART_W, NES_LABEL_H, NES_LABEL_W,
+    snes_shell, SnesShell, DISC_H, DISC_W, UMD_H, UMD_LABEL_H, UMD_LABEL_W, UMD_LABEL_X,
+    UMD_LABEL_Y, UMD_W, NES_CART_H, NES_CART_W, NES_LABEL_H, NES_LABEL_W,
     NES_LABEL_X, NES_LABEL_Y, SNES_CART_H, SNES_CART_W, SNES_LABEL_H, SNES_LABEL_W, SNES_LABEL_X,
     SNES_LABEL_Y,
 };

@@ -84,7 +84,7 @@ pub fn shell_for(cart: &Cart) -> Shell {
         Platform::Gba | Platform::Gbav => gba_shell_for(&gba_code(cart)),
         #[cfg(feature = "nds")]
         Platform::Nds => gba_shell_for(""),
-        Platform::Ps1 => gba_shell_for(""),
+        Platform::Ps1 | Platform::Psp => gba_shell_for(""),
         Platform::Nes => NES_SHELL,
         Platform::Snes => match crate::console::snes_shell(&cart.stem) {
             crate::console::SnesShell::Us => SNES_SHELL,
@@ -111,7 +111,7 @@ pub fn indexed_shell(cart: &Cart) -> Option<Shell> {
         },
         #[cfg(feature = "nds")]
         Platform::Nds => None,
-        Platform::Ps1 | Platform::Snes | Platform::Nes => None,
+        Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => None,
         Platform::Gb | Platform::Gbc => slot_store::header_index::peek_gb_header(&cart.rom)
             .map(|h| gb_shell_from(h.as_ref(), &cart.rom)),
     }

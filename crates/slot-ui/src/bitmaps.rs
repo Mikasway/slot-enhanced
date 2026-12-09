@@ -10,6 +10,7 @@ pub enum Mould {
     Notched,
     Rounded,
     Disc,
+    Umd,
     Nes,
     Snes,
     SnesPal,
@@ -401,6 +402,7 @@ pub fn shell_asset(mould: Mould, clear: bool) -> &'static [u8] {
         (Mould::Notched, true) => (GB_CLEAR_PNG, GB_CART_W, GB_CART_H, &GB_CLEAR),
         (Mould::Rounded, true) => (GBC_CLEAR_PNG, GB_CART_W, GB_CART_H, &GBC_CLEAR),
         (Mould::Disc, _) => return crate::console::disc_paint(),
+        (Mould::Umd, _) => return crate::console::umd_paint(),
         (Mould::Nes, _) => return crate::console::nes_paint(),
         (Mould::Snes, _) => return crate::console::snes_paint(crate::console::SnesShell::Us),
         (Mould::SnesPal, _) => {

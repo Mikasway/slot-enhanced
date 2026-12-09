@@ -313,7 +313,8 @@ fn the_core_list_has_the_handheld_cores_and_the_console_cores() {
             Core::Gambatte,
             Core::Pcsx,
             Core::Snes9x,
-            Core::Fceumm
+            Core::Fceumm,
+            Core::Ppsspp
         ]
     );
 }

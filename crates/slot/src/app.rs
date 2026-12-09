@@ -2743,7 +2743,7 @@ impl App {
                     hidden.push(row);
                 }
             }
-            if self.playing_platform() == Platform::Ps1 {
+            if matches!(self.playing_platform(), Platform::Ps1 | Platform::Psp) {
                 hidden.push(QuickRow::Rewind);
             }
         }
@@ -3347,7 +3347,7 @@ impl App {
 
     fn bezel_pick(&mut self, platform: Platform) -> &mut BezelPick {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => {
                 &mut self.state.bezel_gba
             }
             #[cfg(feature = "nds")]
@@ -3363,7 +3363,7 @@ impl App {
             return BezelPick::None;
         }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => &self.state.bezel_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => &self.state.bezel_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.bezel_gba,
             Platform::Gb => &self.state.bezel_gb,
@@ -3419,7 +3419,7 @@ impl App {
 
     fn overlay_pick(&mut self, platform: Platform) -> &mut Option<String> {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => {
                 &mut self.state.overlay_gba
             }
             #[cfg(feature = "nds")]
@@ -3434,7 +3434,7 @@ impl App {
             return None;
         }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => &self.state.overlay_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => &self.state.overlay_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.overlay_nds,
             Platform::Gb => &self.state.overlay_gb,
@@ -4196,7 +4196,7 @@ impl App {
 
     fn scale_of(&self, platform: Platform) -> Scale {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => self.state.scale_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => self.state.scale_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => self.state.scale_gba,
             Platform::Gb => self.state.scale_gb,
@@ -4208,7 +4208,7 @@ impl App {
         match platform {
             Platform::Gb => self.state.stretch_gb,
             Platform::Gbc => self.state.stretch_gbc,
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => Stretch::Classic,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => Stretch::Classic,
             #[cfg(feature = "nds")]
             Platform::Nds => Stretch::Classic,
         }
@@ -4349,7 +4349,7 @@ impl App {
             (at + n - 1) % n
         }];
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => {
                 self.state.scale_gba = to
             }
             #[cfg(feature = "nds")]
@@ -4803,12 +4803,14 @@ impl App {
     }
 
     pub fn may_rewind(&self) -> bool {
-        self.state.rewind && self.playing_platform() != Platform::Ps1 && !self.link_active()
+        self.state.rewind
+            && !matches!(self.playing_platform(), Platform::Ps1 | Platform::Psp)
+            && !self.link_active()
     }
 
     pub fn records_rewind(&self) -> bool {
         // A PlayStation state is megabytes: a ring of them every few frames is too much to keep.
-        if self.playing_platform() == Platform::Ps1 {
+        if matches!(self.playing_platform(), Platform::Ps1 | Platform::Psp) {
             return false;
         }
         #[cfg(feature = "nds")]
@@ -5029,7 +5031,7 @@ impl App {
             Platform::Nds => Shader::Off,
             Platform::Gb => self.state.shader_gb,
             Platform::Gbc => self.state.shader_gbc,
-            Platform::Ps1 | Platform::Snes | Platform::Nes => self.state.shader_ps1,
+            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => self.state.shader_ps1,
         }
     }
 
@@ -5054,9 +5056,12 @@ impl App {
         self.playing_platform().is_console()
     }
 
-    /// The shape of a home console's picture: both the PlayStation and the Super Nintendo are 4:3.
+    /// The shape of a console's picture: the PSP's screen is 16:9, the home consoles' 4:3.
     pub fn video_aspect(&self) -> f32 {
-        4.0 / 3.0
+        match self.playing_platform() {
+            Platform::Psp => 16.0 / 9.0,
+            _ => 4.0 / 3.0,
+        }
     }
 
     /// Whether a home console's picture is stretched over the whole screen instead of kept at 4:3.
@@ -5090,7 +5095,7 @@ impl App {
             Platform::Nds => false,
             Platform::Gb => self.state.colour_correction_gb,
             Platform::Gbc => self.state.colour_correction_gbc,
-            Platform::Ps1 | Platform::Snes | Platform::Nes => false,
+            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => false,
         }
     }
 
@@ -5101,7 +5106,7 @@ impl App {
             Platform::Nds => Blending::Off,
             Platform::Gb => self.state.blending_gb,
             Platform::Gbc => self.state.blending_gbc,
-            Platform::Ps1 | Platform::Snes | Platform::Nes => Blending::Off,
+            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => Blending::Off,
         }
     }
 
@@ -7129,7 +7134,7 @@ impl App {
             Platform::Nds => (&mut self.state.shader_gba, gba_shaders),
             Platform::Gb => (&mut self.state.shader_gb, &Shader::GB[..]),
             Platform::Gbc => (&mut self.state.shader_gbc, &Shader::GB[..]),
-            Platform::Ps1 | Platform::Snes | Platform::Nes => (&mut self.state.shader_ps1, &Shader::CONSOLE[..]),
+            Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => (&mut self.state.shader_ps1, &Shader::CONSOLE[..]),
         };
         *shader = shader.step(choices, right);
         let said = match *shader {
@@ -7205,7 +7210,7 @@ impl App {
                 Platform::Nds => QuickRow::GbaColourCorrection,
                 Platform::Gb => QuickRow::GbColourCorrection,
                 Platform::Gbc => QuickRow::GbcColourCorrection,
-                Platform::Ps1 | Platform::Snes | Platform::Nes => QuickRow::GbaColourCorrection,
+                Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => QuickRow::GbaColourCorrection,
             };
             self.change_setting(row, true);
             let said = match self.colour_correction() {
@@ -13267,6 +13272,15 @@ impl App {
                     slot_ui::SNES_LABEL_H,
                 ],
             ),
+            Platform::Psp => (
+                1.0,
+                [
+                    slot_ui::UMD_LABEL_X,
+                    slot_ui::UMD_LABEL_Y,
+                    slot_ui::UMD_LABEL_W,
+                    slot_ui::UMD_LABEL_H,
+                ],
+            ),
             Platform::Nes => (
                 0.72,
                 [
@@ -16430,7 +16444,7 @@ struct OverlayScan {
 
 pub fn overlay_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => 0,
         Platform::Gb => 1,
         Platform::Gbc => 2,
         #[cfg(feature = "nds")]
@@ -16440,7 +16454,7 @@ pub fn overlay_slot(platform: Platform) -> usize {
 
 fn bezel_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes | Platform::Psp => 0,
         #[cfg(feature = "nds")]
         Platform::Nds => 0,
         Platform::Gb => 1,

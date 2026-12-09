@@ -149,7 +149,7 @@ fn open_named(
                     palette,
                 );
                 apply_blending_off(&mut opened, core);
-                opened.set_takes_xy(matches!(core, Core::Pcsx | Core::Snes9x));
+                opened.set_takes_xy(matches!(core, Core::Pcsx | Core::Snes9x | Core::Ppsspp));
                 if let Some(player) = link {
                     apply_link_options(&mut opened, core, player);
                 }
@@ -203,7 +203,7 @@ pub fn colour_option(
     match which {
         #[cfg(feature = "nds")]
         Core::Dsperate => None,
-        Core::Pcsx | Core::Snes9x | Core::Fceumm => None,
+        Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp => None,
         Core::Mgba => Some((
             "mgba_color_correction",
             if on && platform == Platform::Gb {
@@ -259,14 +259,14 @@ pub fn blending_off(which: Core) -> (&'static str, &'static str) {
         Core::Gpsp => ("gpsp_frame_mixing", "disabled"),
         Core::Gambatte => ("gambatte_mix_frames", "disabled"),
         // Never set: `apply_blending_off` leaves the home console cores as they are.
-        Core::Pcsx | Core::Snes9x | Core::Fceumm => ("", ""),
+        Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp => ("", ""),
         #[cfg(feature = "nds")]
         Core::Dsperate => ("dsperate_blending", "off"),
     }
 }
 
 pub fn apply_blending_off(core: &mut LibretroCore, which: Core) {
-    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Fceumm) {
+    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp) {
         return;
     }
     let (key, value) = blending_off(which);
@@ -309,6 +309,18 @@ fn init_options(core: Core) -> &'static [(&'static str, &'static str)] {
             ("pcsx_rearmed_frameskip_type", "auto"),
             ("pcsx_rearmed_vibration", "enabled"),
         ],
+        // No GL context is handed to cores, so PPSSPP draws in software: these keep that path
+        // as light as it can be, at the PSP's own 480x272.
+        Core::Ppsspp => &[
+            ("ppsspp_software_rendering", "enabled"),
+            ("ppsspp_cpu_core", "JIT"),
+            ("ppsspp_fast_memory", "enabled"),
+            ("ppsspp_internal_resolution", "480x272"),
+            ("ppsspp_auto_frameskip", "enabled"),
+            ("ppsspp_frameskip", "1"),
+            ("ppsspp_frameskiptype", "Number of frames"),
+            ("ppsspp_button_preference", "Cross"),
+        ],
         // The 8 lines a TV hid top and bottom, cropped as Slot. for the TrimUI Brick does.
         Core::Fceumm => &[
             ("fceumm_overscan_v_top", "8"),
@@ -335,7 +347,7 @@ pub fn apply_core_options(
 ) {
     if !matches!(
         which,
-        Core::Gambatte | Core::Pcsx | Core::Snes9x | Core::Fceumm
+        Core::Gambatte | Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp
     ) {
         core.set_option(&format!("{}_frameskip", which.as_str()), "auto");
     }

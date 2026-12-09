@@ -53,6 +53,7 @@ fn label_band(c: &Cart) -> (f32, f32) {
         ),
         Platform::Ps1 => (0.0, slot_ui::DISC_H as f32),
         Platform::Nes => (slot_ui::NES_LABEL_Y as f32, slot_ui::NES_LABEL_H as f32),
+        Platform::Psp => (slot_ui::UMD_LABEL_Y as f32, slot_ui::UMD_LABEL_H as f32),
     };
     let k = seated_box(c.platform).1 as f32 / cart_box(c.platform).1 as f32;
     (y * k, h * k)
