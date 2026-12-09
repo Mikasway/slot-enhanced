@@ -10,12 +10,10 @@
 #
 # The official slot v1.16.0 release gives every file of slot's own (mGBA, gpSP, Gambatte, the
 # web server...): an update replaces System/ with the zip's, so the zip must hold all of it.
-# Writes target-release/slot-enhanced-vVERSION-h700.zip and target-release/versions.json;
-# publish both on a release tagged vVERSION:
-#
-#   git tag vVERSION && git push enhanced vVERSION
-#   gh release create vVERSION target-release/slot-enhanced-vVERSION-h700.zip \
-#       target-release/versions.json -R Mikasway/slot-enhanced
+# Writes target-release/slot-enhanced-vVERSION-h700.zip and target-release/versions.json.
+# To publish them, push a branch release-vVERSION holding those two files and a
+# release-notes.md: .github/workflows/publish-release.yml makes the release vVERSION on main
+# from them and deletes the branch.
 #
 # Needs cargo-zigbuild, aarch64-linux-gnu-strip, curl, unzip, zip and sha256sum.
 set -eu
