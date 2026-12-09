@@ -41,6 +41,7 @@ pub fn box_size(platform: Platform) -> (u32, u32) {
         Platform::Gba | Platform::Gbav => (318, 282),
         #[cfg(feature = "nds")]
         Platform::Nds => (318, 282),
+        Platform::Ps1 | Platform::Snes => (318, 282),
         Platform::Gb | Platform::Gbc => (312, 277),
     }
 }
@@ -722,7 +723,7 @@ impl Shelf {
                 turn_about(&mut out[start..], centre, deg);
                 continue;
             }
-            if alpha < 1.0 && !is_ds(cart.platform) {
+            if alpha < 1.0 && !is_ds(cart.platform) && !cart.platform.is_console() {
                 let backing = match self.shell(i) {
                     None => self.shadow,
                     Some(GbShell::Notched) => self.gb_shadow,

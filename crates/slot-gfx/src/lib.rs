@@ -30,6 +30,7 @@ mod power;
 mod quad;
 mod shaders;
 mod surface;
+mod video;
 
 pub use bezel::{bezel_column, framed, game_rect, hole_on_top, lifted_rect, screen_rect};
 pub use draw::{paper_bounds, paper_flap_shows, Draw, TexId};
@@ -58,6 +59,7 @@ pub use layout::{canvas_scale, fills, panel_pixels, Canvas};
 pub use lcd3x::{lcd3x_factors, lcd3x_mask, ScreenEffect};
 pub use overlay::{Overlay, OverlayPass};
 pub use pipeline::{SCALE, SRC_H, SRC_W, WHOLE_TEXTURE};
+pub use video::VideoFilter;
 pub use placement::{game_layout, table_placement, GameLayout, Sizing};
 pub use power::{screen_brightness, screen_rect_above, screen_scale, screen_width};
 pub use surface::{

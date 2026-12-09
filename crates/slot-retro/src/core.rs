@@ -23,6 +23,9 @@ impl ButtonMask {
     pub const X: u16 = 1 << 9;
     pub const L: u16 = 1 << 10;
     pub const R: u16 = 1 << 11;
+    /// The PlayStation's second shoulder buttons. Their bits are libretro's own ids.
+    pub const L2: u16 = 1 << 12;
+    pub const R2: u16 = 1 << 13;
 
     pub fn without_turbo(self) -> ButtonMask {
         ButtonMask(self.0 & !(Self::X | Self::Y))
@@ -115,6 +118,68 @@ pub trait RetroCore: Send {
     fn start_link(&mut self, _client_id: u16) {}
     fn pump_link(&mut self) {}
     fn stop_link(&mut self) {}
+}
+
+/// The newest frame of a game too big for the 240x160 buffer (a home console's), kept at its own
+/// size as BGRA. The 240x160 buffer still gets a fitted copy for thumbnails and stills.
+pub struct HiresFrame {
+    pub w: u32,
+    pub h: u32,
+    pub seq: u64,
+    pub bgra: Vec<u8>,
+}
+
+static HIRES: std::sync::Mutex<HiresFrame> = std::sync::Mutex::new(HiresFrame {
+    w: 0,
+    h: 0,
+    seq: 0,
+    bgra: Vec::new(),
+});
+
+pub fn hires_publish(w: u32, h: u32, fill: impl FnOnce(&mut [u8])) {
+    let Ok(mut f) = HIRES.lock() else {
+        return;
+    };
+    f.bgra.resize((w * h * 4) as usize, 0);
+    fill(&mut f.bgra);
+    f.w = w;
+    f.h = h;
+    f.seq += 1;
+}
+
+pub fn hires_clear() {
+    if let Ok(mut f) = HIRES.lock() {
+        f.w = 0;
+        f.h = 0;
+        f.seq += 1;
+        f.bgra = Vec::new();
+    }
+}
+
+pub fn hires_active() -> bool {
+    HIRES.lock().map(|f| f.w > 0).unwrap_or(false)
+}
+
+/// Hands the newest frame to `take` when it is newer than the one `seen` names.
+pub fn hires_latest<R>(seen: &mut u64, take: impl FnOnce(u32, u32, &[u8]) -> R) -> Option<R> {
+    let f = HIRES.lock().ok()?;
+    if f.w == 0 || f.seq == *seen {
+        return None;
+    }
+    *seen = f.seq;
+    Some(take(f.w, f.h, &f.bgra))
+}
+
+static HIRES_USED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The renderer says whether it is drawing the native-size frame. While it is, the fitted
+/// 240x160 copy is only needed for thumbnails and stills, so the core wrapper refreshes it rarely.
+pub fn hires_set_used(on: bool) {
+    HIRES_USED.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn hires_used() -> bool {
+    HIRES_USED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 #[cfg(test)]

@@ -26,6 +26,8 @@ impl Cart {
                     self.code = code;
                 }
             }
+            // A disc image or a console ROM has no Game Boy header to read a title from.
+            Platform::Ps1 | Platform::Snes => {}
             _ => {
                 if let Some(title) = crate::gb::title(&self.rom) {
                     self.title = title;

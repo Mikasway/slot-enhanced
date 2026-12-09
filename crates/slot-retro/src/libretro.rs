@@ -31,6 +31,8 @@ struct Host {
     save_dir: CString,
     rumble: Rumble,
     asked_for_rumble: bool,
+    aspect: f32,
+    fit_tick: u32,
     netpacket: Option<NetpacketCallback>,
     net: Link,
     net_peer: Option<u16>,
@@ -318,6 +320,16 @@ unsafe extern "C" fn video_refresh(
         return;
     }
     with_host(|h| {
+        if width > GBA_W || height > GBA_H {
+            // A home console: kept whole for the video pass, and fitted into the 240x160 buffer
+            // (rarely, while the video pass draws) for thumbnails, stills and the rewind strip.
+            h.fit_tick = h.fit_tick.wrapping_add(1);
+            if !crate::core::hires_used() || h.fit_tick.is_multiple_of(6) {
+                video_fit(h, data as *const u8, width as usize, height as usize, pitch);
+            }
+            video_publish(h, data as *const u8, width as usize, height as usize, pitch);
+            return;
+        }
         let cols = width.min(GBA_W) as usize;
         let rows = height.min(GBA_H) as usize;
         let ox = (GBA_W as usize - cols) / 2;
@@ -348,6 +360,89 @@ unsafe extern "C" fn video_refresh(
             }
         }
     });
+}
+
+/// Keeps the frame at its own size for the renderer, as BGRA, next to the fitted copy.
+unsafe fn video_publish(h: &Host, data: *const u8, width: usize, height: usize, pitch: usize) {
+    if width == 0 || height == 0 || width > 1024 || height > 1024 {
+        return;
+    }
+    crate::core::hires_publish(width as u32, height as u32, |out| {
+        for y in 0..height {
+            let row = data.add(y * pitch);
+            let dst = &mut out[y * width * 4..(y + 1) * width * 4];
+            match h.format {
+                PixelFormat::Xrgb8888 => {
+                    ptr::copy_nonoverlapping(row, dst.as_mut_ptr(), width * 4);
+                }
+                PixelFormat::Rgb565 => {
+                    for x in 0..width {
+                        let p = ptr::read_unaligned((row as *const u16).add(x)) as u32;
+                        let (r5, g6, b5) = ((p >> 11) & 0x1f, (p >> 5) & 0x3f, p & 0x1f);
+                        dst[x * 4] = ((b5 << 3) | (b5 >> 2)) as u8;
+                        dst[x * 4 + 1] = ((g6 << 2) | (g6 >> 4)) as u8;
+                        dst[x * 4 + 2] = ((r5 << 3) | (r5 >> 2)) as u8;
+                        dst[x * 4 + 3] = 255;
+                    }
+                }
+            }
+        }
+    });
+}
+
+/// Fits a frame larger than the 240x160 buffer (a home console's) into it at its shape,
+/// averaging the source pixels that land on each output pixel, with black bars either side.
+unsafe fn video_fit(h: &mut Host, data: *const u8, width: usize, height: usize, pitch: usize) {
+    let (dw, dh) = (GBA_W as usize, GBA_H as usize);
+    let aspect = if (1.2..=2.0).contains(&h.aspect) {
+        h.aspect
+    } else {
+        4.0 / 3.0
+    };
+    let (ow, oh) = if aspect >= dw as f32 / dh as f32 {
+        (dw, ((dw as f32 / aspect) as usize).clamp(1, dh))
+    } else {
+        (((dh as f32 * aspect) as usize).clamp(1, dw), dh)
+    };
+    let (ox, oy) = ((dw - ow) / 2, (dh - oh) / 2);
+    h.video.fill(0);
+    if width == 0 || height == 0 {
+        return;
+    }
+    for y in 0..oh {
+        let y0 = y * height / oh;
+        let y1 = ((y + 1) * height).div_ceil(oh).clamp(y0 + 1, height);
+        for x in 0..ow {
+            let x0 = x * width / ow;
+            let x1 = ((x + 1) * width).div_ceil(ow).clamp(x0 + 1, width);
+            let (mut b, mut g, mut r) = (0u32, 0u32, 0u32);
+            for sy in y0..y1 {
+                let row = data.add(sy * pitch);
+                for sx in x0..x1 {
+                    let (pb, pg, pr) = match h.format {
+                        PixelFormat::Xrgb8888 => {
+                            let p = ptr::read_unaligned((row as *const u32).add(sx));
+                            (p & 0xff, (p >> 8) & 0xff, (p >> 16) & 0xff)
+                        }
+                        PixelFormat::Rgb565 => {
+                            let p = ptr::read_unaligned((row as *const u16).add(sx)) as u32;
+                            let (r5, g6, b5) = ((p >> 11) & 0x1f, (p >> 5) & 0x3f, p & 0x1f);
+                            ((b5 << 3) | (b5 >> 2), (g6 << 2) | (g6 >> 4), (r5 << 3) | (r5 >> 2))
+                        }
+                    };
+                    b += pb;
+                    g += pg;
+                    r += pr;
+                }
+            }
+            let n = ((y1 - y0) * (x1 - x0)) as u32;
+            let o = ((y + oy) * dw + ox + x) * 4;
+            h.video[o] = (b / n) as u8;
+            h.video[o + 1] = (g / n) as u8;
+            h.video[o + 2] = (r / n) as u8;
+            h.video[o + 3] = 0;
+        }
+    }
 }
 
 unsafe extern "C" fn audio_sample(left: i16, right: i16) {
@@ -391,7 +486,18 @@ pub struct LibretroCore {
     av: AvInfo,
     loaded: bool,
     state_size: Option<(usize, usize)>,
+    takes_xy: bool,
     _lib: Library,
+}
+
+/// Disc images are far too big to read into memory and the core opens its own tracks (a .cue
+/// names its .bin files), so a core gets the path alone, as libretro's `need_fullpath` says.
+fn is_disc_image(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+        ["cue", "chd", "m3u", "pbp", "iso", "cso"]
+            .iter()
+            .any(|d| ext.eq_ignore_ascii_case(d))
+    })
 }
 
 fn cdir(path: &Path) -> Result<CString, CoreError> {
@@ -492,6 +598,8 @@ impl LibretroCore {
             save_dir: cdir(save_dir)?,
             rumble: Rumble::default(),
             asked_for_rumble: false,
+            aspect: 4.0 / 3.0,
+            fit_tick: 0,
             netpacket: None,
             net: Link::default(),
             net_peer: None,
@@ -524,6 +632,7 @@ impl LibretroCore {
             },
             loaded: false,
             state_size: None,
+            takes_xy: false,
             _lib: lib,
         })
     }
@@ -535,6 +644,12 @@ impl LibretroCore {
         let _a = Active::bind(&mut self.host);
         unsafe { (self.api.unload_game)() };
         self.loaded = false;
+        crate::core::hires_clear();
+    }
+
+    /// A home console core takes X and Y as its own buttons instead of turbo A and B.
+    pub fn set_takes_xy(&mut self, on: bool) {
+        self.takes_xy = on;
     }
 
     fn serialize_at(&mut self, size: usize) -> Option<Vec<u8>> {
@@ -581,18 +696,32 @@ impl RetroCore for LibretroCore {
         LibretroCore::set_option(self, key, value);
     }
 
+    fn takes_xy(&self) -> bool {
+        self.takes_xy
+    }
+
     fn load(&mut self, rom: &Path) -> Result<(), CoreError> {
         self.unload();
         self.state_size = None;
-        self.rom = std::fs::read(rom)?;
+        crate::core::hires_clear();
+        let by_path = is_disc_image(rom);
+        self.rom = if by_path {
+            Vec::new()
+        } else {
+            std::fs::read(rom)?
+        };
         self.rom_path = Some(
             CString::new(rom.as_os_str().as_encoded_bytes())
                 .map_err(|_| CoreError::Load("rom path contains a nul".into()))?,
         );
         let info = GameInfo {
             path: self.rom_path.as_ref().map_or(ptr::null(), |p| p.as_ptr()),
-            data: self.rom.as_ptr() as *const c_void,
-            size: self.rom.len(),
+            data: if by_path {
+                ptr::null()
+            } else {
+                self.rom.as_ptr() as *const c_void
+            },
+            size: if by_path { 0 } else { self.rom.len() },
             meta: ptr::null(),
         };
         let ok = {
@@ -611,6 +740,7 @@ impl RetroCore for LibretroCore {
             fps: av.timing.fps,
             sample_rate: av.timing.sample_rate,
         };
+        self.host.aspect = av.geometry.aspect_ratio;
         unsafe { (self.api.set_controller_port_device)(0, DEVICE_JOYPAD) };
         Ok(())
     }
@@ -756,6 +886,8 @@ mod tests {
             save_dir: CString::new(".").unwrap(),
             rumble: Rumble::default(),
             asked_for_rumble: false,
+            aspect: 4.0 / 3.0,
+            fit_tick: 0,
             netpacket: None,
             net: Link::default(),
             net_peer: None,

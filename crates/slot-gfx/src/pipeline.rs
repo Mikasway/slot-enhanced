@@ -4,6 +4,7 @@ use crate::power::{screen_brightness, screen_rect_above};
 use crate::quad::Quad;
 use crate::shaders::{GAME_FRAG, RECT_VERT};
 use crate::surface::{GfxError, OUT_H, OUT_W};
+use crate::video::{VideoFilter, VideoPass, VideoPlace};
 
 pub const SCALE: u32 = 3;
 pub const SRC_W: u32 = OUT_W / SCALE;
@@ -41,6 +42,13 @@ pub struct GamePass {
     bottom: f32,
     src: [f32; 4],
     layout: [f32; 4],
+    /// A home console's frame at its own size, drawn in place of the 240x160 picture.
+    video: Option<VideoPass>,
+    video_failed: bool,
+    video_live: bool,
+    video_filter: VideoFilter,
+    video_fill: bool,
+    video_aspect: f32,
 }
 
 impl GamePass {
@@ -108,7 +116,55 @@ impl GamePass {
             bottom: 0.0,
             src: WHOLE_TEXTURE,
             layout: FULL,
+            video: None,
+            video_failed: false,
+            video_live: false,
+            video_filter: VideoFilter::Sharp,
+            video_fill: true,
+            video_aspect: 4.0 / 3.0,
         })
+    }
+
+    /// Uploads a frame at its own size. False when this GPU cannot run the video pass, in which
+    /// case the fitted 240x160 picture keeps being drawn.
+    pub fn upload_video(&mut self, w: u32, h: u32, bgra: &[u8]) -> bool {
+        if self.video_failed {
+            return false;
+        }
+        if self.video.is_none() {
+            match VideoPass::new() {
+                Ok(v) => self.video = Some(v),
+                Err(e) => {
+                    eprintln!("slot: gfx: video pass unavailable: {e}");
+                    self.video_failed = true;
+                    return false;
+                }
+            }
+        }
+        if let Some(v) = &mut self.video {
+            v.upload(w, h, bgra);
+        }
+        true
+    }
+
+    pub fn set_video_live(&mut self, on: bool) {
+        self.video_live = on && self.video.as_ref().is_some_and(|v| v.has_frame());
+    }
+
+    pub fn video_is_live(&self) -> bool {
+        self.video_live
+    }
+
+    pub fn set_video_look(&mut self, filter: VideoFilter, fill: bool, aspect: f32) {
+        self.video_filter = filter;
+        self.video_fill = fill;
+        self.video_aspect = aspect;
+    }
+
+    /// Frees the video pass's texture when no home console is being played.
+    pub fn drop_video(&mut self) {
+        self.video_live = false;
+        self.video = None;
     }
 
     pub fn set_power(&mut self, t: f32) {
@@ -255,6 +311,29 @@ impl GamePass {
     }
 
     pub fn draw(&self, quad: &Quad) {
+        if self.video_live {
+            if let Some(v) = &self.video {
+                let bright = if self.fills {
+                    1.0
+                } else {
+                    screen_brightness(self.power)
+                };
+                // `frame` already leaves out a footer along the bottom.
+                let rect = placed_in(self.frame(), self.layout);
+                v.draw(
+                    quad,
+                    &VideoPlace {
+                        rect,
+                        fbo: self.fbo_scale,
+                        bright,
+                        filter: self.video_filter,
+                        fill: self.video_fill,
+                        aspect: self.video_aspect,
+                    },
+                );
+                return;
+            }
+        }
         let src = match self.effect {
             ScreenEffect::Grid if self.layout == FULL => {
                 whole_scale_source(self.src, self.fbo_scale)

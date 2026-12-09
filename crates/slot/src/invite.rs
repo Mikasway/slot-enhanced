@@ -41,6 +41,8 @@ fn core_byte(core: Core) -> u8 {
         Core::Mgba => 1,
         Core::Gpsp => 2,
         Core::Gambatte => 3,
+        // No link play on a home console: 0 is no core a friend can match.
+        Core::Pcsx | Core::Snes9x => 0,
         #[cfg(feature = "nds")]
         Core::Dsperate => 0,
     }
@@ -60,6 +62,7 @@ fn platform_byte(platform: Platform) -> u8 {
         Platform::Gb => 1,
         Platform::Gbc => 2,
         Platform::Gba | Platform::Gbav => 3,
+        Platform::Ps1 | Platform::Snes => 0,
         #[cfg(feature = "nds")]
         Platform::Nds => 0,
     }

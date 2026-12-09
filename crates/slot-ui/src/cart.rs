@@ -4,6 +4,7 @@ use slot_store::{Cart, Outline, Platform};
 
 use crate::art;
 use crate::bitmaps::{self, Mould};
+use crate::console;
 use crate::board::{BOARD_H, BOARD_W};
 use crate::shell::{shell_for, Finish, Shell};
 use crate::silhouette::{cart_mask, gb_cart_mask, GbShell};
@@ -69,6 +70,8 @@ struct Spec {
 enum Shape {
     Gba,
     Gb(GbShell),
+    Disc,
+    Snes,
     #[cfg(feature = "nds")]
     Ds,
 }
@@ -86,7 +89,7 @@ const DS_LABEL: (u32, u32, u32, u32) = (DS_LABEL_X, DS_LABEL_Y, DS_LABEL_W, DS_L
 
 pub fn folder_gb_shell(cart: &Cart) -> Option<GbShell> {
     match cart.platform {
-        Platform::Gba | Platform::Gbav => None,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => None,
         #[cfg(feature = "nds")]
         Platform::Nds => None,
         Platform::Gb | Platform::Gbc => Some(match cart.shell.map(|c| c.outline) {
@@ -111,7 +114,7 @@ pub fn shelf_shape(cart: &Cart) -> (Option<GbShell>, bool) {
     let shell = crate::shell::indexed_shell(cart);
     let outline = cart.shell.map(|c| c.outline);
     let shape = match (cart.platform, outline) {
-        (Platform::Gba | Platform::Gbav, _) => None,
+        (Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes, _) => None,
         #[cfg(feature = "nds")]
         (Platform::Nds, _) => None,
         (_, Some(Outline::Notched)) => Some(GbShell::Notched),
@@ -127,7 +130,7 @@ pub fn shelf_shape(cart: &Cart) -> (Option<GbShell>, bool) {
 
 pub fn gb_shell_of(cart: &Cart) -> Option<GbShell> {
     match cart.platform {
-        Platform::Gba | Platform::Gbav => None,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => None,
         #[cfg(feature = "nds")]
         Platform::Nds => None,
         Platform::Gb | Platform::Gbc => Some(match cart.shell.map(|c| c.outline) {
@@ -156,6 +159,11 @@ pub fn label_rect(shell: Option<GbShell>) -> (f32, f32, f32, f32) {
 }
 
 fn shape_of(cart: &Cart) -> Shape {
+    match cart.platform {
+        Platform::Ps1 => return Shape::Disc,
+        Platform::Snes => return Shape::Snes,
+        _ => {}
+    }
     #[cfg(feature = "nds")]
     if cart.platform == Platform::Nds {
         return Shape::Ds;
@@ -193,6 +201,27 @@ fn spec(shape: Shape) -> Spec {
                 GbShell::Rounded => bitmaps::gbc_cart(),
             },
         },
+        Shape::Disc => Spec {
+            w: console::DISC_W,
+            h: console::DISC_H,
+            label: (0, 0, console::DISC_W, console::DISC_H),
+            mask: console::disc_mask(),
+            mould: Mould::Disc,
+            paint: console::disc_paint(),
+        },
+        Shape::Snes => Spec {
+            w: console::SNES_W,
+            h: console::SNES_H,
+            label: (
+                console::SNES_LABEL_X,
+                console::SNES_LABEL_Y,
+                console::SNES_LABEL_W,
+                console::SNES_LABEL_H,
+            ),
+            mask: console::snes_mask(),
+            mould: Mould::Snes,
+            paint: console::snes_paint(),
+        },
         #[cfg(feature = "nds")]
         Shape::Ds => Spec {
             w: bitmaps::DS_CART_W,
@@ -208,6 +237,13 @@ fn spec(shape: Shape) -> Spec {
 pub const SEATED_W: u32 = 240;
 const SEATED_H: u32 = 141;
 const GB_SEATED_H: u32 = 259;
+/// A console's cart seats at the GBA cart's scale: two thirds of its size.
+const fn seated_like_gba(w: u32, h: u32) -> (u32, u32) {
+    (
+        (w * SEATED_H + CART_H / 2) / CART_H,
+        (h * SEATED_H + CART_H / 2) / CART_H,
+    )
+}
 
 pub fn seated_box(platform: Platform) -> (u32, u32) {
     match platform {
@@ -218,6 +254,8 @@ pub fn seated_box(platform: Platform) -> (u32, u32) {
             SEATED_H,
         ),
         Platform::Gb | Platform::Gbc => (SEATED_W, GB_SEATED_H),
+        Platform::Ps1 => seated_like_gba(console::DISC_W, console::DISC_H),
+        Platform::Snes => seated_like_gba(console::SNES_W, console::SNES_H),
     }
 }
 
@@ -227,6 +265,8 @@ pub fn cart_box(platform: Platform) -> (u32, u32) {
         #[cfg(feature = "nds")]
         Platform::Nds => Shape::Ds,
         Platform::Gb | Platform::Gbc => Shape::Gb(GbShell::Notched),
+        Platform::Ps1 => Shape::Disc,
+        Platform::Snes => Shape::Snes,
     });
     (s.w, s.h)
 }
@@ -254,7 +294,8 @@ pub fn cart_face(cart: &Cart) -> CartFace {
 }
 
 pub fn is_clear(cart: &Cart) -> bool {
-    shell_for(cart).finish != Finish::Solid
+    // A disc or a Super Nintendo cart has no see-through shell to draw a board behind.
+    !cart.platform.is_console() && shell_for(cart).finish != Finish::Solid
 }
 
 /// Whether the shelf draws this cart's coloured interior under its plastic: any clear cart.
@@ -354,6 +395,9 @@ fn ink_rgba(colour: [u8; 3], coverage: &[u8]) -> Vec<u8> {
 }
 
 fn handwritten(s: &Spec, cart: &Cart) -> Option<CartFace> {
+    if cart.platform.is_console() {
+        return None;
+    }
     #[cfg(feature = "nds")]
     if cart.platform == Platform::Nds {
         return None;
@@ -365,6 +409,9 @@ fn handwritten(s: &Spec, cart: &Cart) -> Option<CartFace> {
 }
 
 pub fn writes_by_hand(cart: &Cart) -> bool {
+    if cart.platform.is_console() {
+        return false;
+    }
     #[cfg(feature = "nds")]
     if cart.platform == Platform::Nds {
         return false;
@@ -382,6 +429,9 @@ pub struct HandReveal {
 
 pub fn hand_reveal(cart: &Cart, frames: u32) -> Option<HandReveal> {
     let s = spec(shape_of(cart));
+    if cart.platform.is_console() {
+        return None;
+    }
     #[cfg(feature = "nds")]
     if cart.platform == Platform::Nds {
         return None;
@@ -402,6 +452,11 @@ pub fn hand_reveal(cart: &Cart, frames: u32) -> Option<HandReveal> {
 }
 
 pub fn cart_face_with(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
+    match cart.platform {
+        Platform::Ps1 => return console::disc_face(cart, art),
+        Platform::Snes => return console::snes_face(cart, art),
+        _ => {}
+    }
     let s = spec(shape_of(cart));
     if art.is_none() {
         if let Some(face) = handwritten(&s, cart) {
@@ -479,10 +534,16 @@ pub fn neutral_shell(mould: Mould, clear: bool) -> Vec<u8> {
         Mould::Gba => Shape::Gba,
         Mould::Notched => Shape::Gb(GbShell::Notched),
         Mould::Rounded => Shape::Gb(GbShell::Rounded),
+        Mould::Disc => Shape::Disc,
+        Mould::Snes => Shape::Snes,
         #[cfg(feature = "nds")]
         Mould::Ds => Shape::Ds,
     };
     let s = spec(shape);
+    if matches!(mould, Mould::Disc | Mould::Snes) {
+        // Drawn whole by `console`: there is no embossed name or label well to add.
+        return s.paint.to_vec();
+    }
     assert_eq!(
         s.paint.len(),
         (s.w * s.h * 4) as usize,
@@ -544,6 +605,8 @@ fn dress(s: &Spec, rgba: &mut [u8]) {
         Mould::Gba => "GAME BOY ADVANCE",
         Mould::Notched => "GAME BOY",
         Mould::Rounded => "GAME BOY COLOR",
+        Mould::Disc => "PLAYSTATION",
+        Mould::Snes => "SUPER NINTENDO",
         #[cfg(feature = "nds")]
         Mould::Ds => "NINTENDO DS",
     };

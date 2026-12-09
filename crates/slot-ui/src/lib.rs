@@ -12,6 +12,8 @@ mod board;
 #[cfg(feature = "nds")]
 mod box_screen;
 mod cart;
+mod console;
+pub use console::{DISC_H, DISC_W, SNES_LABEL_H, SNES_LABEL_W, SNES_LABEL_X, SNES_LABEL_Y};
 mod checkbox;
 mod clock;
 mod draw;

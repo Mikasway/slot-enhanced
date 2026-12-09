@@ -40,12 +40,19 @@ pub enum Toast {
     TintLow,
     TintMedium,
     TintHigh,
+    FilterCrisp,
+    FilterSharp,
+    FilterSmooth,
+    FilterScanlines,
+    FilterCrt,
+    PictureFit,
+    PictureFill,
     Palette(GbColors),
     Duplicate(QuickRow),
 }
 
 impl Toast {
-    const FIXED: [Toast; 32] = [
+    const FIXED: [Toast; 39] = [
         Toast::StateSaved,
         Toast::StateLoaded,
         Toast::GameReset,
@@ -78,6 +85,13 @@ impl Toast {
         Toast::TintLow,
         Toast::TintMedium,
         Toast::TintHigh,
+        Toast::FilterCrisp,
+        Toast::FilterSharp,
+        Toast::FilterSmooth,
+        Toast::FilterScanlines,
+        Toast::FilterCrt,
+        Toast::PictureFit,
+        Toast::PictureFill,
     ];
 
     pub fn all() -> Vec<Toast> {
@@ -176,6 +190,13 @@ impl Toast {
             Toast::TintLow => "Wallpaper Tint: 25%",
             Toast::TintMedium => "Wallpaper Tint: 45%",
             Toast::TintHigh => "Wallpaper Tint: 65%",
+            Toast::FilterCrisp => "Filter: Crisp",
+            Toast::FilterSharp => "Filter: Sharp",
+            Toast::FilterSmooth => "Filter: Smooth",
+            Toast::FilterScanlines => "Filter: Scanlines",
+            Toast::FilterCrt => "Filter: CRT",
+            Toast::PictureFit => "Picture: 4:3",
+            Toast::PictureFill => "Picture: Fill",
             Toast::Palette(p) => p.label(),
             Toast::Duplicate(_) => "",
         }

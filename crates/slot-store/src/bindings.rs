@@ -246,6 +246,8 @@ impl GameButton {
     pub fn of(platform: Platform) -> &'static [GameButton] {
         match platform {
             Platform::Gba | Platform::Gbav => &GameButton::ALL,
+            // X and Y (Turbo A and B on a handheld) are the console's own X and Y buttons.
+            Platform::Ps1 | Platform::Snes => &GameButton::ALL,
             Platform::Gb | Platform::Gbc => &GameButton::GAME_BOY,
             #[cfg(feature = "nds")]
             Platform::Nds => &GameButton::ALL,

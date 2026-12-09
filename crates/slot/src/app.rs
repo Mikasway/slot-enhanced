@@ -2721,8 +2721,31 @@ impl App {
         if self.single_cart() {
             hidden.push(QuickRow::ExitGame);
         }
-        if self.playing_platform().hardware() != Platform::Gba {
+        if self.playing_platform().hardware() != Platform::Gba
+            && !self.playing_platform().is_console()
+        {
             hidden.extend([QuickRow::GameL, QuickRow::GameR]);
+        }
+        if self.playing_platform().is_console() {
+            // The picture is drawn at the core's own size: its filter (SELECT with A or B) and
+            // its shape (SELECT with Y) have shortcuts, and the handheld screen rows do not apply.
+            for row in [
+                QuickRow::Shader,
+                QuickRow::Overlay,
+                QuickRow::Bezel,
+                QuickRow::Scale,
+                QuickRow::Stretch,
+                QuickRow::Palette,
+                QuickRow::ColourCorrection,
+                QuickRow::Blending,
+            ] {
+                if !hidden.contains(&row) {
+                    hidden.push(row);
+                }
+            }
+            if self.playing_platform() == Platform::Ps1 {
+                hidden.push(QuickRow::Rewind);
+            }
         }
         #[cfg(feature = "nds")]
         if self.playing_platform() == Platform::Nds {
@@ -3324,7 +3347,9 @@ impl App {
 
     fn bezel_pick(&mut self, platform: Platform) -> &mut BezelPick {
         match platform {
-            Platform::Gba | Platform::Gbav => &mut self.state.bezel_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+                &mut self.state.bezel_gba
+            }
             #[cfg(feature = "nds")]
             Platform::Nds => &mut self.state.bezel_gba,
             Platform::Gb => &mut self.state.bezel_gb,
@@ -3333,8 +3358,12 @@ impl App {
     }
 
     pub fn resolved_bezel(&self, platform: Platform) -> BezelPick {
+        // A home console's picture is drawn at its own size by the video pass, with no bezel.
+        if platform.is_console() {
+            return BezelPick::None;
+        }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav => &self.state.bezel_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => &self.state.bezel_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.bezel_gba,
             Platform::Gb => &self.state.bezel_gb,
@@ -3390,7 +3419,9 @@ impl App {
 
     fn overlay_pick(&mut self, platform: Platform) -> &mut Option<String> {
         match platform {
-            Platform::Gba | Platform::Gbav => &mut self.state.overlay_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+                &mut self.state.overlay_gba
+            }
             #[cfg(feature = "nds")]
             Platform::Nds => &mut self.state.overlay_nds,
             Platform::Gb => &mut self.state.overlay_gb,
@@ -3399,8 +3430,11 @@ impl App {
     }
 
     pub fn resolved_overlay(&self, platform: Platform) -> Option<slot_store::OverlayEntry> {
+        if platform.is_console() {
+            return None;
+        }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav => &self.state.overlay_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => &self.state.overlay_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.overlay_nds,
             Platform::Gb => &self.state.overlay_gb,
@@ -4162,7 +4196,7 @@ impl App {
 
     fn scale_of(&self, platform: Platform) -> Scale {
         match platform {
-            Platform::Gba | Platform::Gbav => self.state.scale_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => self.state.scale_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => self.state.scale_gba,
             Platform::Gb => self.state.scale_gb,
@@ -4174,7 +4208,7 @@ impl App {
         match platform {
             Platform::Gb => self.state.stretch_gb,
             Platform::Gbc => self.state.stretch_gbc,
-            Platform::Gba | Platform::Gbav => Stretch::Classic,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => Stretch::Classic,
             #[cfg(feature = "nds")]
             Platform::Nds => Stretch::Classic,
         }
@@ -4186,6 +4220,10 @@ impl App {
     }
 
     fn layout_of(&self, platform: Platform, sizing: Sizing, source: [f32; 4]) -> GameLayout {
+        // The video pass fits a home console's own picture into the whole panel itself.
+        if platform.is_console() {
+            return slot_gfx::game_layout(self.panel, (320, 240), Sizing::Panel);
+        }
         #[cfg(feature = "nds")]
         if platform == Platform::Nds {
             return slot_gfx::game_layout(self.panel, platform.picture(), sizing);
@@ -4311,7 +4349,9 @@ impl App {
             (at + n - 1) % n
         }];
         match platform {
-            Platform::Gba | Platform::Gbav => self.state.scale_gba = to,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+                self.state.scale_gba = to
+            }
             #[cfg(feature = "nds")]
             Platform::Nds => self.state.scale_gba = to,
             Platform::Gb => self.state.scale_gb = to,
@@ -4340,6 +4380,10 @@ impl App {
     }
 
     pub fn picture_fills(&self) -> bool {
+        // A home console's picture is placed by the video pass, with no bezel around it.
+        if self.playing_platform().is_console() {
+            return true;
+        }
         match self.playing_platform().hardware() {
             Platform::Gba => self.picture().0 == Sizing::Panel && self.game_layout().panel,
             _ => self.video_mode == VideoMode::Stretch,
@@ -4347,7 +4391,9 @@ impl App {
     }
 
     fn slot_owns_the_shoulders(&self) -> bool {
-        matches!(self.phase, Phase::Playing { .. }) && self.platform.hardware() != Platform::Gba
+        matches!(self.phase, Phase::Playing { .. })
+            && self.platform.hardware() != Platform::Gba
+            && !self.platform.is_console()
     }
 
     pub fn taken_buttons(&self) -> Vec<Btn> {
@@ -4751,11 +4797,20 @@ impl App {
         }
     }
 
+    /// While a PlayStation game plays, L2 and R2 are its own buttons.
+    pub fn console_triggers(&self) -> bool {
+        matches!(self.phase, Phase::Playing { .. }) && self.playing_platform() == Platform::Ps1
+    }
+
     pub fn may_rewind(&self) -> bool {
-        self.state.rewind && !self.link_active()
+        self.state.rewind && self.playing_platform() != Platform::Ps1 && !self.link_active()
     }
 
     pub fn records_rewind(&self) -> bool {
+        // A PlayStation state is megabytes: a ring of them every few frames is too much to keep.
+        if self.playing_platform() == Platform::Ps1 {
+            return false;
+        }
         #[cfg(feature = "nds")]
         if self.playing_platform() == Platform::Nds {
             return false;
@@ -4974,6 +5029,7 @@ impl App {
             Platform::Nds => Shader::Off,
             Platform::Gb => self.state.shader_gb,
             Platform::Gbc => self.state.shader_gbc,
+            Platform::Ps1 | Platform::Snes => self.state.shader_ps1,
         }
     }
 
@@ -4986,6 +5042,36 @@ impl App {
             Shader::Dot => ScreenEffect::Dot,
             Shader::Simpletex => ScreenEffect::Simpletex,
             Shader::Shimmerless => ScreenEffect::Shimmerless,
+            // The console filters run in the video pass, not on the 240x160 picture.
+            Shader::Crisp | Shader::Sharp | Shader::Smooth | Shader::Scanlines | Shader::Crt => {
+                ScreenEffect::None
+            }
+        }
+    }
+
+    /// A home console is drawn at the size its core renders, not in the 240x160 buffer.
+    pub fn wants_hires(&self) -> bool {
+        self.playing_platform().is_console()
+    }
+
+    /// The shape of a home console's picture: both the PlayStation and the Super Nintendo are 4:3.
+    pub fn video_aspect(&self) -> f32 {
+        4.0 / 3.0
+    }
+
+    /// Whether a home console's picture is stretched over the whole screen instead of kept at 4:3.
+    pub fn ps1_fill(&self) -> bool {
+        self.state.ps1_fill
+    }
+
+    pub fn video_filter(&self) -> slot_gfx::VideoFilter {
+        use slot_gfx::VideoFilter;
+        match self.screen_shader() {
+            Shader::Crisp => VideoFilter::Crisp,
+            Shader::Smooth => VideoFilter::Smooth,
+            Shader::Scanlines => VideoFilter::Scanlines,
+            Shader::Crt => VideoFilter::Crt,
+            _ => VideoFilter::Sharp,
         }
     }
 
@@ -5004,6 +5090,7 @@ impl App {
             Platform::Nds => false,
             Platform::Gb => self.state.colour_correction_gb,
             Platform::Gbc => self.state.colour_correction_gbc,
+            Platform::Ps1 | Platform::Snes => false,
         }
     }
 
@@ -5014,6 +5101,7 @@ impl App {
             Platform::Nds => Blending::Off,
             Platform::Gb => self.state.blending_gb,
             Platform::Gbc => self.state.blending_gbc,
+            Platform::Ps1 | Platform::Snes => Blending::Off,
         }
     }
 
@@ -5460,6 +5548,11 @@ impl App {
         let (Some(root), Some(cart)) = (self.root.clone(), self.seated_cart()) else {
             return;
         };
+        // Facts are for link play, which a home console has none of; hashing a disc would also
+        // read hundreds of megabytes off the card while the game streams from it.
+        if cart.platform.is_console() {
+            return;
+        }
         if self.facts.as_ref().is_some_and(|f| f.rom == cart.rom) {
             return;
         }
@@ -7036,6 +7129,7 @@ impl App {
             Platform::Nds => (&mut self.state.shader_gba, gba_shaders),
             Platform::Gb => (&mut self.state.shader_gb, &Shader::GB[..]),
             Platform::Gbc => (&mut self.state.shader_gbc, &Shader::GB[..]),
+            Platform::Ps1 | Platform::Snes => (&mut self.state.shader_ps1, &Shader::CONSOLE[..]),
         };
         *shader = shader.step(choices, right);
         let said = match *shader {
@@ -7045,6 +7139,11 @@ impl App {
             Shader::Dot => Toast::ShaderDot,
             Shader::Simpletex => Toast::ShaderSimpletex,
             Shader::Shimmerless => Toast::ShaderShimmerless,
+            Shader::Crisp => Toast::FilterCrisp,
+            Shader::Sharp => Toast::FilterSharp,
+            Shader::Smooth => Toast::FilterSmooth,
+            Shader::Scanlines => Toast::FilterScanlines,
+            Shader::Crt => Toast::FilterCrt,
         };
         self.persist();
         self.hud.toast(said, self.now());
@@ -7084,6 +7183,21 @@ impl App {
             }
             return true;
         }
+        if action == Action::ColourCorrectionToggle && self.playing_platform().is_console() {
+            // A home console has no colour correction: the same shortcut switches its picture
+            // between the whole screen and a true 4:3 picture with bars at the sides.
+            if !matches!(self.phase, Phase::Inserting { .. } | Phase::Playing { .. }) {
+                return true;
+            }
+            self.state.ps1_fill = !self.state.ps1_fill;
+            self.persist();
+            let said = match self.state.ps1_fill {
+                true => Toast::PictureFill,
+                false => Toast::PictureFit,
+            };
+            self.hud.toast(said, self.now());
+            return true;
+        }
         if action == Action::ColourCorrectionToggle {
             let row = match self.playing_platform() {
                 Platform::Gba | Platform::Gbav => QuickRow::GbaColourCorrection,
@@ -7091,6 +7205,7 @@ impl App {
                 Platform::Nds => QuickRow::GbaColourCorrection,
                 Platform::Gb => QuickRow::GbColourCorrection,
                 Platform::Gbc => QuickRow::GbcColourCorrection,
+                Platform::Ps1 | Platform::Snes => QuickRow::GbaColourCorrection,
             };
             self.change_setting(row, true);
             let said = match self.colour_correction() {
@@ -11019,6 +11134,10 @@ impl App {
         let Some(cart) = self.shelf().carts.get(self.shelf().index) else {
             return;
         };
+        // A home console runs on its one core: there is no board to choose a socket on.
+        if cart.platform.is_console() {
+            return;
+        }
         let seat =
             slot_store::core_for_platform(&root, &cart.stem, cart.platform, self.state.gb_core);
         let now = self.now();
@@ -11158,6 +11277,11 @@ impl App {
         let wifi = self.wifi_up();
         let shelf = self.shelf();
         let picked = shelf.carts.get(shelf.index).cloned();
+        // The label studio prints on cartridge stickers; a disc or a console cart takes its
+        // cover art from Labels/ instead.
+        if picked.as_ref().is_some_and(|c| c.platform.is_console()) {
+            return;
+        }
         if picked
             .as_ref()
             .is_some_and(|c| self.studio_saving.as_deref() == Some(c.stem.as_str()))
@@ -13131,6 +13255,16 @@ impl App {
                     slot_ui::GBC_LABEL_Y,
                     slot_ui::GBC_LABEL_W,
                     slot_ui::GBC_LABEL_H,
+                ],
+            ),
+            Platform::Ps1 => (1.0, [0, 0, slot_ui::DISC_W, slot_ui::DISC_H]),
+            Platform::Snes => (
+                1.0,
+                [
+                    slot_ui::SNES_LABEL_X,
+                    slot_ui::SNES_LABEL_Y,
+                    slot_ui::SNES_LABEL_W,
+                    slot_ui::SNES_LABEL_H,
                 ],
             ),
         };
@@ -16201,6 +16335,10 @@ fn shader_value(shader: Shader) -> QuickValue {
         Shader::Dot => QuickValue::Dot,
         Shader::Simpletex => QuickValue::Simpletex,
         Shader::Shimmerless => QuickValue::Shimmerless,
+        // A console filter is changed with its shortcut and named by its banner, not in the menu.
+        Shader::Crisp | Shader::Sharp | Shader::Smooth | Shader::Scanlines | Shader::Crt => {
+            QuickValue::Off
+        }
     }
 }
 
@@ -16283,7 +16421,7 @@ struct OverlayScan {
 
 pub fn overlay_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => 0,
         Platform::Gb => 1,
         Platform::Gbc => 2,
         #[cfg(feature = "nds")]
@@ -16293,7 +16431,7 @@ pub fn overlay_slot(platform: Platform) -> usize {
 
 fn bezel_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => 0,
         #[cfg(feature = "nds")]
         Platform::Nds => 0,
         Platform::Gb => 1,

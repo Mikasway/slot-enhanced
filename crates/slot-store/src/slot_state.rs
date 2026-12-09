@@ -402,6 +402,7 @@ impl Blending {
     pub fn choices(core: Core) -> &'static [Blending] {
         match core {
             Core::Mgba | Core::Gpsp | Core::Gambatte => &Blending::ALL,
+            Core::Pcsx | Core::Snes9x => &[Blending::Off],
             #[cfg(feature = "nds")]
             Core::Dsperate => &[Blending::Off],
         }
@@ -456,6 +457,10 @@ pub struct SlotState {
     pub shader_gba: Shader,
     pub shader_gb: Shader,
     pub shader_gbc: Shader,
+    /// The scaling filter for a home console (PlayStation, Super Nintendo).
+    pub shader_ps1: Shader,
+    /// A home console picture stretched over the whole screen instead of kept at its shape.
+    pub ps1_fill: bool,
     pub resume_insert: bool,
     pub resume_power_on: bool,
     pub rewind: bool,
@@ -564,6 +569,11 @@ pub enum Shader {
     Dot,
     Simpletex,
     Shimmerless,
+    Crisp,
+    Sharp,
+    Smooth,
+    Scanlines,
+    Crt,
 }
 
 impl Shader {
@@ -583,6 +593,15 @@ impl Shader {
         Shader::Shimmerless,
     ];
 
+    /// The scaling filters for a home console, whose picture is drawn at the core's own size.
+    pub const CONSOLE: [Shader; 5] = [
+        Shader::Sharp,
+        Shader::Crisp,
+        Shader::Smooth,
+        Shader::Scanlines,
+        Shader::Crt,
+    ];
+
     pub fn name(self) -> &'static str {
         match self {
             Shader::Off => "off",
@@ -591,6 +610,11 @@ impl Shader {
             Shader::Dot => "dot",
             Shader::Simpletex => "simpletex",
             Shader::Shimmerless => "shimmerless",
+            Shader::Crisp => "crisp",
+            Shader::Sharp => "sharp",
+            Shader::Smooth => "smooth",
+            Shader::Scanlines => "scanlines",
+            Shader::Crt => "crt",
         }
     }
 
@@ -602,6 +626,11 @@ impl Shader {
             Shader::Dot,
             Shader::Simpletex,
             Shader::Shimmerless,
+            Shader::Crisp,
+            Shader::Sharp,
+            Shader::Smooth,
+            Shader::Scanlines,
+            Shader::Crt,
         ]
         .into_iter()
         .find(|s| s.name() == name)
@@ -645,6 +674,8 @@ impl Default for SlotState {
             shader_gba: Shader::Grid,
             shader_gb: Shader::Simpletex,
             shader_gbc: Shader::Simpletex,
+            shader_ps1: Shader::Sharp,
+            ps1_fill: true,
             resume_insert: true,
             resume_power_on: true,
             rewind: true,
@@ -778,6 +809,8 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
         s.colour_correction_gbc as u8
     ));
     text.push_str(&format!("shader_gbc={}\n", s.shader_gbc.name()));
+    text.push_str(&format!("shader_ps1={}\n", s.shader_ps1.name()));
+    text.push_str(&format!("ps1_fill={}\n", s.ps1_fill as u8));
     text.push_str(&format!("dim={}\n", s.dim));
     text.push_str(&format!("saturation={}\n", s.saturation));
     text.push_str(&format!("contrast={}\n", s.contrast));
@@ -885,6 +918,8 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut shader_gba = None;
     let mut shader_gb = None;
     let mut shader_gbc = None;
+    let mut shader_ps1 = None;
+    let mut ps1_fill = None;
     let mut auto_load = None;
     let mut resume_insert = None;
     let mut resume_power_on = None;
@@ -998,6 +1033,10 @@ fn parse(text: &str) -> Option<SlotState> {
             "gba_video" => gba_video = flag(value),
             "shader_gb" => shader_gb = Shader::parse(value).filter(|s| Shader::GB.contains(s)),
             "shader_gbc" => shader_gbc = Shader::parse(value).filter(|s| Shader::GB.contains(s)),
+            "shader_ps1" => {
+                shader_ps1 = Shader::parse(value).filter(|s| Shader::CONSOLE.contains(s))
+            }
+            "ps1_fill" => ps1_fill = flag(value),
             _ => {}
         }
     }
@@ -1035,6 +1074,8 @@ fn parse(text: &str) -> Option<SlotState> {
         shader_gba: shader_gba.unwrap_or(fallback.shader_gba),
         shader_gb: shader_gb.unwrap_or(fallback.shader_gb),
         shader_gbc: shader_gbc.or(shader_gb).unwrap_or(fallback.shader_gbc),
+        shader_ps1: shader_ps1.unwrap_or(fallback.shader_ps1),
+        ps1_fill: ps1_fill.unwrap_or(fallback.ps1_fill),
         resume_insert: resume_insert
             .or(auto_load.map(|(insert, _)| insert))
             .unwrap_or(fallback.resume_insert),

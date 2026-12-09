@@ -254,6 +254,13 @@ impl Session {
                 },
             );
         }
+        if self.app.console_triggers() {
+            // The PlayStation has L2 and R2 of its own: plain presses go to the game instead of
+            // rewinding or fast-forwarding. Chords with SELECT or MENU still reach slot.
+            entries.retain(|e| {
+                e.chord.modifier.is_some() || !matches!(e.chord.button, Btn::L2 | Btn::R2)
+            });
+        }
         if self.entries != entries {
             self.gestures.set_entries(entries.clone());
             self.entries = entries;
@@ -292,7 +299,10 @@ impl Session {
             self.pad.apply(Action::GbaUp(btn));
         }
         if let Some(emu) = &self.emu {
-            let mask = self.pad.mask(&self.app.controls());
+            let mut mask = self.pad.mask(&self.app.controls());
+            if self.app.console_triggers() {
+                mask.0 |= self.pad.triggers();
+            }
             if trace() && mask.0 != self.sent {
                 eprintln!("slot: pad {:#06x}", mask.0);
             }

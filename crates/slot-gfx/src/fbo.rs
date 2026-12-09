@@ -135,6 +135,26 @@ impl Compositor {
         self.game.upload(xrgb8888, &self.quad);
     }
 
+    pub fn upload_video(&mut self, w: u32, h: u32, bgra: &[u8]) -> bool {
+        self.game.upload_video(w, h, bgra)
+    }
+
+    pub fn set_video_live(&mut self, on: bool) {
+        self.game.set_video_live(on);
+    }
+
+    pub fn video_is_live(&self) -> bool {
+        self.game.video_is_live()
+    }
+
+    pub fn set_video_look(&mut self, filter: crate::VideoFilter, fill: bool, aspect: f32) {
+        self.game.set_video_look(filter, fill, aspect);
+    }
+
+    pub fn drop_video(&mut self) {
+        self.game.drop_video();
+    }
+
     pub fn draw_game(&mut self) {
         self.in_game_rect(|c| c.game.draw(&c.quad));
     }

@@ -23,6 +23,8 @@ pub fn size(platform: Platform) -> (u32, u32) {
         Platform::Gba | Platform::Gbav => (W, H),
         #[cfg(feature = "nds")]
         Platform::Nds => (DS_W, DS_H),
+        Platform::Ps1 => (GB_W, GB_W),
+        Platform::Snes => (W, H),
         Platform::Gb | Platform::Gbc => (GB_W, GB_H),
     }
 }

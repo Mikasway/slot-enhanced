@@ -4,7 +4,7 @@ use slot_store::Platform;
 #[test]
 fn every_platform_has_a_directory() {
     let names: Vec<&str> = Platform::ALL.iter().map(|p| p.dir_name()).collect();
-    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB"]);
+    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "SNES", "PS1"]);
 }
 
 #[cfg(not(feature = "nds"))]
@@ -12,7 +12,14 @@ fn every_platform_has_a_directory() {
 fn every_platform_is_a_shelf_of_its_own() {
     assert_eq!(
         Platform::ALL,
-        [Platform::Gba, Platform::Gbav, Platform::Gbc, Platform::Gb]
+        [
+            Platform::Gba,
+            Platform::Gbav,
+            Platform::Gbc,
+            Platform::Gb,
+            Platform::Snes,
+            Platform::Ps1
+        ]
     );
     for (i, p) in Platform::ALL.iter().enumerate() {
         assert!(
@@ -61,7 +68,9 @@ fn nds_is_a_platform_with_its_own_folder() {
             Platform::Gba,
             Platform::Gbav,
             Platform::Gbc,
-            Platform::Gb
+            Platform::Gb,
+            Platform::Snes,
+            Platform::Ps1
         ]
     );
 }
@@ -70,4 +79,52 @@ fn nds_is_a_platform_with_its_own_folder() {
 #[test]
 fn an_sp_build_has_no_nds_platform() {
     assert!(Platform::ALL.iter().all(|p| p.dir_name() != "NDS"));
+}
+
+#[test]
+fn the_playstation_takes_disc_images_and_nothing_else() {
+    for name in ["Crash.cue", "Crash.CHD", "Final Fantasy VII.m3u", "Game.pbp", "Game.iso"] {
+        assert!(Platform::Ps1.accepts(std::path::Path::new(name)), "{name}");
+    }
+    for name in ["Crash.bin", "Metroid Fusion.gba", "Tetris.gb"] {
+        assert!(!Platform::Ps1.accepts(std::path::Path::new(name)), "{name}");
+    }
+    assert!(!Platform::Gba.accepts(std::path::Path::new("Crash.cue")));
+    assert!(Platform::Ps1.is_console());
+    assert_eq!(Platform::Ps1.hardware(), Platform::Ps1);
+}
+
+#[test]
+fn the_playstation_runs_on_pcsx_and_no_game_boy_core_runs_it() {
+    use slot_store::Core;
+    assert!(Core::Pcsx.runs(Platform::Ps1));
+    assert!(!Core::Pcsx.runs(Platform::Gba));
+    assert!(!Core::Mgba.runs(Platform::Ps1));
+    assert!(!Core::Gpsp.runs(Platform::Ps1));
+    assert!(!Core::Gambatte.runs(Platform::Ps1));
+    assert_eq!(Core::pair(Platform::Ps1), [Core::Pcsx, Core::Pcsx]);
+    assert_eq!(Core::Pcsx.as_str(), "pcsx_rearmed");
+    assert_eq!(Core::parse("pcsx_rearmed"), Some(Core::Pcsx));
+}
+
+#[test]
+fn the_super_nintendo_takes_its_rom_extensions_and_runs_on_snes9x() {
+    use slot_store::Core;
+    for name in ["Zelda.sfc", "Mario World.SMC", "Game.swc", "Game.fig"] {
+        assert!(Platform::Snes.accepts(std::path::Path::new(name)), "{name}");
+    }
+    assert!(!Platform::Snes.accepts(std::path::Path::new("Zelda.gba")));
+    assert!(Core::Snes9x.runs(Platform::Snes));
+    assert!(!Core::Snes9x.runs(Platform::Gba));
+    assert!(!Core::Mgba.runs(Platform::Snes));
+    assert_eq!(Core::Snes9x.as_str(), "snes9x");
+}
+
+#[test]
+fn the_game_boy_cores_still_run_every_handheld() {
+    use slot_store::Core;
+    for p in [Platform::Gba, Platform::Gbav, Platform::Gb, Platform::Gbc] {
+        assert!(Core::Mgba.runs(p), "{p:?}");
+        assert!(!p.is_console(), "{p:?}");
+    }
 }

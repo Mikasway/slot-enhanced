@@ -304,8 +304,30 @@ fn writing_a_core_moves_a_line_without_a_system_onto_one_with() {
 
 #[cfg(not(feature = "nds"))]
 #[test]
-fn the_core_list_has_three_entries() {
-    assert_eq!(Core::ALL.len(), 3);
+fn the_core_list_has_the_handheld_cores_and_the_console_cores() {
+    assert_eq!(
+        Core::ALL,
+        [
+            Core::Mgba,
+            Core::Gpsp,
+            Core::Gambatte,
+            Core::Pcsx,
+            Core::Snes9x
+        ]
+    );
+}
+
+#[test]
+fn a_console_game_runs_on_its_own_core_whatever_the_card_says() {
+    let d = root_with(Some("PS1/Crash = mgba\nSNES/Zelda = gambatte\n"));
+    assert_eq!(
+        core_for_platform(d.path(), "Crash", Platform::Ps1, Core::Gambatte),
+        Core::Pcsx
+    );
+    assert_eq!(
+        core_for_platform(d.path(), "Zelda", Platform::Snes, Core::Gambatte),
+        Core::Snes9x
+    );
 }
 
 #[cfg(feature = "nds")]

@@ -40,6 +40,8 @@ const ALERT_INK: [u8; 3] = [0xf0, 0xb4, 0x3c];
 
 pub struct Frontend {
     session: Session,
+    /// The last home console frame handed to the video pass.
+    hires_seen: u64,
     write_gaps: Option<(Instant, Vec<f32>)>,
     grounds: Option<(TexId, Option<TexId>, (u32, u32))>,
     start: Instant,
@@ -624,6 +626,7 @@ impl Frontend {
             .set_power(Power::new(platform, DOZE_TIMEOUT));
         Frontend {
             session,
+            hires_seen: 0,
             write_gaps: None,
             start: now,
             last: now,
@@ -1243,6 +1246,28 @@ impl Frontend {
         }
     }
 
+    /// A home console's frame goes to the video pass at its own size, in place of the 240x160
+    /// picture, while it plays.
+    fn sync_hires(&mut self, compositor: &mut Compositor) {
+        let app = self.session.app();
+        if !app.wants_hires() {
+            compositor.drop_video();
+            slot_retro::hires_set_used(false);
+            return;
+        }
+        if app.blank_panel().is_some() {
+            compositor.set_video_live(false);
+            slot_retro::hires_set_used(false);
+            return;
+        }
+        compositor.set_video_look(app.video_filter(), app.ps1_fill(), app.video_aspect());
+        slot_retro::hires_latest(&mut self.hires_seen, |w, h, bgra| {
+            compositor.upload_video(w, h, bgra);
+        });
+        compositor.set_video_live(slot_retro::hires_active());
+        slot_retro::hires_set_used(compositor.video_is_live());
+    }
+
     fn picture_is(&mut self, picture: Picture, compositor: &mut Compositor) {
         if self.picture.replace(picture) != Some(picture) {
             compositor.cut_frame_blend();
@@ -1283,6 +1308,7 @@ impl Frontend {
             compositor.upload_game(&frame);
             crate::latency::taken();
         }
+        self.sync_hires(compositor);
         self.cart_faces.sync(self.session.app_mut(), compositor);
         sync_clock(self.session.app_mut(), compositor, &mut self.clocks);
         sync_box_art(self.session.app_mut(), compositor, &mut self.box_art);

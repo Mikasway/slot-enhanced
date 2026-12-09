@@ -27,10 +27,13 @@ pub(super) fn ok() -> Reply {
 }
 
 fn served() -> impl Iterator<Item = Platform> {
+    // The web manager knows the handhelds' carts; the home consoles are managed on the card.
     #[cfg(feature = "nds")]
-    return Platform::ALL.into_iter().filter(|p| *p != Platform::Nds);
+    return Platform::ALL
+        .into_iter()
+        .filter(|p| *p != Platform::Nds && !p.is_console());
     #[cfg(not(feature = "nds"))]
-    Platform::ALL.into_iter()
+    Platform::ALL.into_iter().filter(|p| !p.is_console())
 }
 
 fn platform_for(tag: &str) -> Option<Platform> {
@@ -521,7 +524,8 @@ fn needs_sweep(root: &Path, platform: Platform) -> bool {
 }
 
 pub fn sweep_names(root: &Path) {
-    for platform in Platform::ALL {
+    // A disc's .cue and .m3u name their other files: renaming one would lose the rest.
+    for platform in Platform::ALL.into_iter().filter(|p| !p.is_console()) {
         if !needs_sweep(root, platform) {
             continue;
         }

@@ -149,6 +149,7 @@ fn open_named(
                     palette,
                 );
                 apply_blending_off(&mut opened, core);
+                opened.set_takes_xy(matches!(core, Core::Pcsx | Core::Snes9x));
                 if let Some(player) = link {
                     apply_link_options(&mut opened, core, player);
                 }
@@ -167,7 +168,11 @@ pub fn palette_for(
     rom: &Path,
     link: Option<u8>,
 ) -> Option<GbColors> {
-    (link.is_none() && platform.hardware() != Platform::Gba && dmg_only(rom)).then_some(chosen)
+    (link.is_none()
+        && platform.hardware() != Platform::Gba
+        && !platform.is_console()
+        && dmg_only(rom))
+    .then_some(chosen)
 }
 
 pub fn dmg_only(rom: &Path) -> bool {
@@ -198,6 +203,7 @@ pub fn colour_option(
     match which {
         #[cfg(feature = "nds")]
         Core::Dsperate => None,
+        Core::Pcsx | Core::Snes9x => None,
         Core::Mgba => Some((
             "mgba_color_correction",
             if on && platform == Platform::Gb {
@@ -252,12 +258,17 @@ pub fn blending_off(which: Core) -> (&'static str, &'static str) {
         Core::Mgba => ("mgba_interframe_blending", "OFF"),
         Core::Gpsp => ("gpsp_frame_mixing", "disabled"),
         Core::Gambatte => ("gambatte_mix_frames", "disabled"),
+        // Never set: `apply_blending_off` leaves the home console cores as they are.
+        Core::Pcsx | Core::Snes9x => ("", ""),
         #[cfg(feature = "nds")]
         Core::Dsperate => ("dsperate_blending", "off"),
     }
 }
 
 pub fn apply_blending_off(core: &mut LibretroCore, which: Core) {
+    if matches!(which, Core::Pcsx | Core::Snes9x) {
+        return;
+    }
     let (key, value) = blending_off(which);
     core.set_option(key, value);
 }

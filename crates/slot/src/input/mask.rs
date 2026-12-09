@@ -42,6 +42,18 @@ impl Pad {
         ButtonMask(bits)
     }
 
+    /// L2 and R2 held down, as the PlayStation's own buttons.
+    pub fn triggers(&self) -> u16 {
+        let mut bits = 0;
+        if self.held.contains(&Btn::L2) {
+            bits |= ButtonMask::L2;
+        }
+        if self.held.contains(&Btn::R2) {
+            bits |= ButtonMask::R2;
+        }
+        bits
+    }
+
     pub fn clear(&mut self) {
         self.held.clear();
         self.chorded.clear();
