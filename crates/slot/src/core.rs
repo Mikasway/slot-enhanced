@@ -150,6 +150,10 @@ fn open_named(
                 );
                 apply_blending_off(&mut opened, core);
                 opened.set_takes_xy(matches!(core, Core::Pcsx | Core::Snes9x | Core::Ppsspp));
+                opened.set_answers_av(matches!(
+                    core,
+                    Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp
+                ));
                 if let Some(player) = link {
                     apply_link_options(&mut opened, core, player);
                 }
@@ -347,7 +351,7 @@ pub fn apply_core_options(
 ) {
     if !matches!(
         which,
-        Core::Gambatte | Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp
+        Core::Gambatte | Core::Pcsx | Core::Ppsspp
     ) {
         core.set_option(&format!("{}_frameskip", which.as_str()), "auto");
     }

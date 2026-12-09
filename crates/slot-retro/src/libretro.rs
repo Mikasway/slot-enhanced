@@ -33,6 +33,8 @@ struct Host {
     asked_for_rumble: bool,
     aspect: f32,
     fit_tick: u32,
+    skipping: bool,
+    answers_av: bool,
     netpacket: Option<NetpacketCallback>,
     net: Link,
     net_peer: Option<u16>,
@@ -203,6 +205,18 @@ unsafe extern "C" fn environment(cmd: c_uint, data: *mut c_void) -> bool {
             let cb = std::ptr::read(data as *const AudioBufferStatusCallback);
             with_host(|h| h.audio_status = cb.callback).is_some()
         }
+        // The console cores draw every frame unless asked not to: told the frames fast forward
+        // runs past go unseen, they skip drawing them, which is most of what fast forward gains.
+        GET_AUDIO_VIDEO_ENABLE => {
+            let Some(Some(skipping)) = with_host(|h| h.answers_av.then_some(h.skipping)) else {
+                return false;
+            };
+            if !data.is_null() {
+                let video = if skipping { 0 } else { AV_ENABLE_VIDEO };
+                *(data as *mut c_int) = video | AV_ENABLE_AUDIO;
+            }
+            true
+        }
         SET_NETPACKET_INTERFACE => {
             if data.is_null() {
                 return with_host(|h| h.netpacket = None).is_some();
@@ -321,6 +335,11 @@ unsafe extern "C" fn video_refresh(
     }
     with_host(|h| {
         if width > GBA_W || height > GBA_H {
+            // A frame fast forward runs past is never shown: copying it would cost as much as
+            // the core took to draw it, so fast forward would gain nothing.
+            if h.skipping {
+                return;
+            }
             // A home console: kept whole for the video pass, and fitted into the 240x160 buffer
             // (rarely, while the video pass draws) for thumbnails, stills and the rewind strip.
             h.fit_tick = h.fit_tick.wrapping_add(1);
@@ -604,6 +623,8 @@ impl LibretroCore {
             asked_for_rumble: false,
             aspect: 4.0 / 3.0,
             fit_tick: 0,
+            skipping: false,
+            answers_av: false,
             netpacket: None,
             net: Link::default(),
             net_peer: None,
@@ -656,6 +677,12 @@ impl LibretroCore {
     }
 
     /// A home console core takes X and Y as its own buttons instead of turbo A and B.
+    /// Answers the core's question whether a frame will be seen, so it can skip drawing the
+    /// frames fast forward runs past.
+    pub fn set_answers_av(&mut self, on: bool) {
+        self.host.answers_av = on;
+    }
+
     pub fn set_takes_xy(&mut self, on: bool) {
         self.takes_xy = on;
     }
@@ -779,6 +806,7 @@ impl RetroCore for LibretroCore {
     }
 
     fn set_frame_skip(&mut self, skip: bool) {
+        self.host.skipping = skip;
         let _a = Active::bind(&mut self.host);
         unsafe { report_audio_status(skip) };
     }
@@ -900,6 +928,8 @@ mod tests {
             asked_for_rumble: false,
             aspect: 4.0 / 3.0,
             fit_tick: 0,
+            skipping: false,
+            answers_av: false,
             netpacket: None,
             net: Link::default(),
             net_peer: None,
@@ -1108,6 +1138,24 @@ mod tests {
                 "the skip and the draw did not read as an underrun and a healthy buffer"
             );
         });
+    }
+
+    #[test]
+    fn a_console_core_hears_a_skipped_frame_will_go_unseen() {
+        let mut host = host_with(HashMap::new(), false);
+        let ask = |host: &mut Host| {
+            let mut av: c_int = -1;
+            let ok = {
+                let _active = Active::bind(host);
+                unsafe { environment(GET_AUDIO_VIDEO_ENABLE, &mut av as *mut c_int as *mut c_void) }
+            };
+            (ok, av)
+        };
+        assert!(!ask(&mut host).0, "a handheld core was answered, which it never was before");
+        host.answers_av = true;
+        assert_eq!(ask(&mut host), (true, AV_ENABLE_VIDEO | AV_ENABLE_AUDIO));
+        host.skipping = true;
+        assert_eq!(ask(&mut host), (true, AV_ENABLE_AUDIO), "a skipped frame still asked to be drawn");
     }
 
     #[test]
