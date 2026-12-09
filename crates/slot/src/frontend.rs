@@ -42,6 +42,9 @@ pub struct Frontend {
     session: Session,
     /// The last home console frame handed to the video pass.
     hires_seen: u64,
+    /// `Config/no-video-pass` on the card: draw a console's picture in the 240x160 buffer, as a
+    /// way to tell whether the video pass is at fault.
+    no_video_pass: bool,
     write_gaps: Option<(Instant, Vec<f32>)>,
     grounds: Option<(TexId, Option<TexId>, (u32, u32))>,
     start: Instant,
@@ -627,6 +630,7 @@ impl Frontend {
         Frontend {
             session,
             hires_seen: 0,
+            no_video_pass: lid_root.join("Config/no-video-pass").exists(),
             write_gaps: None,
             start: now,
             last: now,
@@ -1250,7 +1254,7 @@ impl Frontend {
     /// picture, while it plays.
     fn sync_hires(&mut self, compositor: &mut Compositor) {
         let app = self.session.app();
-        if !app.wants_hires() {
+        if !app.wants_hires() || self.no_video_pass {
             compositor.drop_video();
             slot_retro::hires_set_used(false);
             return;

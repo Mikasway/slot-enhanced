@@ -6,6 +6,8 @@ macro_rules! eprintln {
 }
 
 pub mod app;
+#[cfg(target_os = "linux")]
+pub mod watchdog;
 pub mod art;
 pub mod audio;
 pub mod baseos;
