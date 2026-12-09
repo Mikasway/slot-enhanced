@@ -59,8 +59,16 @@ const MONTHS: [&str; 12] = [
     "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
 ];
 
+const MONTHS_FR: [&str; 12] = [
+    "JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC",
+];
+
 fn month_name(month: i64) -> &'static str {
-    MONTHS
+    let names = match crate::i18n::lang() {
+        crate::i18n::Lang::Fr => &MONTHS_FR,
+        crate::i18n::Lang::En => &MONTHS,
+    };
+    names
         .get((month - 1) as usize)
         .copied()
         .unwrap_or_default()
@@ -68,7 +76,10 @@ fn month_name(month: i64) -> &'static str {
 
 pub fn date_time_text(secs: i64, clock_24h: bool) -> String {
     let (_, month, day) = civil_from_days(secs.div_euclid(DAY));
-    format!("{} {day} {}", month_name(month), time_text(secs, clock_24h))
+    match crate::i18n::lang() {
+        crate::i18n::Lang::Fr => format!("{day} {} {}", month_name(month), time_text(secs, clock_24h)),
+        crate::i18n::Lang::En => format!("{} {day} {}", month_name(month), time_text(secs, clock_24h)),
+    }
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]

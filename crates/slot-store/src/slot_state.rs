@@ -431,7 +431,9 @@ impl Blending {
     pub fn choices(core: Core) -> &'static [Blending] {
         match core {
             Core::Mgba | Core::Gpsp | Core::Gambatte => &Blending::ALL,
-            Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp => &[Blending::Off],
+            Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => {
+                &[Blending::Off]
+            }
             #[cfg(feature = "nds")]
             Core::Dsperate => &[Blending::Off],
         }
@@ -493,6 +495,9 @@ pub struct SlotState {
     pub resume_insert: bool,
     pub resume_power_on: bool,
     pub rewind: bool,
+    /// Rewind on the home consoles, off unless asked: their states are large, and keeping a
+    /// ring of them costs a SNES frame much of its time.
+    pub rewind_console: bool,
     pub gb_palettes: bool,
     pub gb_palette: GbPalette,
     pub appearance: Appearance,
@@ -506,6 +511,7 @@ pub struct SlotState {
     pub wifi_off: bool,
     pub nickname: String,
     pub gb_core: Core,
+    pub snes_core: Core,
     pub left_stick_dpad: bool,
     pub lid_off_min: Option<u8>,
     pub bezel_gba: BezelPick,
@@ -717,6 +723,7 @@ impl Default for SlotState {
             resume_insert: true,
             resume_power_on: true,
             rewind: true,
+            rewind_console: false,
             gb_palettes: false,
             gb_palette: GbPalette::DEFAULT,
             appearance: Appearance::Dark,
@@ -730,6 +737,7 @@ impl Default for SlotState {
             wifi_off: false,
             nickname: String::new(),
             gb_core: Core::Gambatte,
+            snes_core: Core::Snes9x2005,
             left_stick_dpad: true,
             lid_off_min: None,
             bezel_gba: BezelPick::Ags102,
@@ -859,6 +867,7 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("show_titles={}\n", s.show_titles as u8));
     text.push_str(&format!("battery_display={}\n", s.battery_display.key()));
     text.push_str(&format!("language={}\n", s.language.key()));
+    text.push_str(&format!("rewind_console={}\n", s.rewind_console as u8));
     if s.wifi_off {
         text.push_str("wifi_off=1\n");
     }
@@ -866,6 +875,7 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
         text.push_str(&format!("nickname={}\n", s.nickname));
     }
     text.push_str(&format!("gb_core={}\n", s.gb_core.as_str()));
+    text.push_str(&format!("snes_core={}\n", s.snes_core.as_str()));
     text.push_str(&format!("left_stick_dpad={}\n", s.left_stick_dpad as u8));
     text.push_str(&format!("resume_insert={}\n", s.resume_insert as u8));
     text.push_str(&format!("resume_power_on={}\n", s.resume_power_on as u8));
@@ -965,6 +975,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut resume_power_on = None;
     let mut wallpapers_given = None;
     let mut rewind = None;
+    let mut rewind_console = None;
     let mut gb_palettes = None;
     let mut gb_palette = None;
     let mut appearance = None;
@@ -977,6 +988,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut wifi_off = None;
     let mut nickname = None;
     let mut gb_core = None;
+    let mut snes_core = None;
     let mut left_stick_dpad = None;
     let mut lid_off_min = None;
     let mut bezel_gba = None;
@@ -1036,6 +1048,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "resume_power_on" => resume_power_on = flag(value),
             "wallpapers_given" => wallpapers_given = flag(value),
             "rewind" => rewind = flag(value),
+            "rewind_console" => rewind_console = flag(value),
             "gb_palettes" => gb_palettes = flag(value),
             "gb_palette" => gb_palette = GbPalette::parse(value),
             "appearance" => appearance = Appearance::parse(value),
@@ -1048,6 +1061,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "wifi_off" => wifi_off = flag(value),
             "nickname" => nickname = Some(value.to_string()),
             "gb_core" => gb_core = Core::parse(value).filter(|c| c.runs(Platform::Gb)),
+            "snes_core" => snes_core = Core::parse(value).filter(|c| c.runs(Platform::Snes)),
             "left_stick_dpad" => left_stick_dpad = flag(value),
             "lid_off_min" => lid_off_min = value.parse().ok().filter(|m| LID_OFF_MIN.contains(m)),
             "bezel_gba" => bezel_gba = Some(BezelPick::parse(value)),
@@ -1125,6 +1139,7 @@ fn parse(text: &str) -> Option<SlotState> {
             .or(auto_load.map(|(_, power_on)| power_on))
             .unwrap_or(fallback.resume_power_on),
         rewind: rewind.unwrap_or(fallback.rewind),
+        rewind_console: rewind_console.unwrap_or(fallback.rewind_console),
         gb_palettes: gb_palettes.unwrap_or(fallback.gb_palettes),
         gb_palette: gb_palette.unwrap_or(fallback.gb_palette),
         appearance: appearance.unwrap_or(fallback.appearance),
@@ -1138,6 +1153,7 @@ fn parse(text: &str) -> Option<SlotState> {
         wifi_off: wifi_off.unwrap_or(fallback.wifi_off),
         nickname: nickname.unwrap_or_default(),
         gb_core: gb_core.unwrap_or(Core::Mgba),
+        snes_core: snes_core.unwrap_or(fallback.snes_core),
         left_stick_dpad: left_stick_dpad.unwrap_or(fallback.left_stick_dpad),
         lid_off_min,
         bezel_gba: bezel_gba.unwrap_or(fallback.bezel_gba),

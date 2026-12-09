@@ -407,6 +407,15 @@ impl Session {
                 emu.refresh();
             }
         }
+        if let Some(emu) = &self.emu {
+            if let Some(at) = self.app.take_disc_wanted() {
+                emu.set_disc(at);
+            } else {
+                self.app.set_discs(emu.discs());
+            }
+        } else {
+            self.app.set_discs(None);
+        }
         if let Some((stem, serial)) = self.app.take_link_reload() {
             self.reload_for_link(&stem, serial);
         }

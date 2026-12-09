@@ -149,10 +149,16 @@ fn open_named(
                     palette,
                 );
                 apply_blending_off(&mut opened, core);
-                opened.set_takes_xy(matches!(core, Core::Pcsx | Core::Snes9x | Core::Ppsspp));
+                opened.set_takes_xy(matches!(
+                    core,
+                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Ppsspp
+                ));
+                if core == Core::Pcsx {
+                    opened.set_port_device(slot_retro::DEVICE_DUALSHOCK);
+                }
                 opened.set_answers_av(matches!(
                     core,
-                    Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp
+                    Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp
                 ));
                 if let Some(player) = link {
                     apply_link_options(&mut opened, core, player);
@@ -207,7 +213,7 @@ pub fn colour_option(
     match which {
         #[cfg(feature = "nds")]
         Core::Dsperate => None,
-        Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp => None,
+        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => None,
         Core::Mgba => Some((
             "mgba_color_correction",
             if on && platform == Platform::Gb {
@@ -263,14 +269,14 @@ pub fn blending_off(which: Core) -> (&'static str, &'static str) {
         Core::Gpsp => ("gpsp_frame_mixing", "disabled"),
         Core::Gambatte => ("gambatte_mix_frames", "disabled"),
         // Never set: `apply_blending_off` leaves the home console cores as they are.
-        Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp => ("", ""),
+        Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp => ("", ""),
         #[cfg(feature = "nds")]
         Core::Dsperate => ("dsperate_blending", "off"),
     }
 }
 
 pub fn apply_blending_off(core: &mut LibretroCore, which: Core) {
-    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Fceumm | Core::Ppsspp) {
+    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp) {
         return;
     }
     let (key, value) = blending_off(which);
@@ -311,6 +317,9 @@ fn init_options(core: Core) -> &'static [(&'static str, &'static str)] {
             ("pcsx_rearmed_bios", "auto"),
             ("pcsx_rearmed_show_bios_bootlogo", "disabled"),
             ("pcsx_rearmed_frameskip_type", "auto"),
+            // The GPU's drawing on a second of the H700's four cores, where the core would only
+            // guess at it.
+            ("pcsx_rearmed_gpu_thread_rendering", "enabled"),
             ("pcsx_rearmed_vibration", "enabled"),
         ],
         // No GL context is handed to cores, so PPSSPP draws in software: these keep that path
@@ -325,6 +334,9 @@ fn init_options(core: Core) -> &'static [(&'static str, &'static str)] {
             ("ppsspp_frameskiptype", "Number of frames"),
             ("ppsspp_button_preference", "Cross"),
         ],
+        // Snes9x 2005 names its options snes9x_2005_*: skipping the frames fast forward runs
+        // past, at the 256x224 it draws anyway.
+        Core::Snes9x2005 => &[("snes9x_2005_frameskip", "auto")],
         // The 8 lines a TV hid top and bottom, cropped as Slot. for the TrimUI Brick does.
         Core::Fceumm => &[
             ("fceumm_overscan_v_top", "8"),
@@ -351,7 +363,7 @@ pub fn apply_core_options(
 ) {
     if !matches!(
         which,
-        Core::Gambatte | Core::Pcsx | Core::Ppsspp
+        Core::Gambatte | Core::Pcsx | Core::Ppsspp | Core::Snes9x2005
     ) {
         core.set_option(&format!("{}_frameskip", which.as_str()), "auto");
     }

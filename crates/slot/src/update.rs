@@ -302,6 +302,9 @@ impl<R: Read> Read for Stoppable<R> {
     }
 }
 
+/// Whether the official slot release is offered as an update (see `check_with`).
+pub const OFFERS_SLOT: bool = false;
+
 pub const WIFI_CONF: &str = "Config/wifi.conf";
 pub const LATEST: &str = "https://slot-cfw.fyi/versions.json";
 const RELEASES: &str = "https://github.com/slot-cfw/slot/releases/download";
@@ -374,7 +377,12 @@ pub fn check_with(
     let baseos = running
         .baseos
         .and_then(|(target, version)| parse_baseos(&body, target, version));
-    let offers: Vec<Release> = std::iter::once(slot)
+    // slot-enhanced is not the slot that versions.json describes: its release would put the
+    // official build in this one's place and delete the cores slot-enhanced added to System/.
+    // Only BaseOS, which leaves System/ alone, is offered.
+    let slot = Some(slot).filter(|_| OFFERS_SLOT);
+    let offers: Vec<Release> = slot
+        .into_iter()
         .chain(baseos)
         .filter(|r| newer(&r.version, &r.running))
         .collect();

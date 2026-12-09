@@ -96,6 +96,7 @@ fn check_both(json: String, slot: &str, baseos: &str) -> UpdateEvent {
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn a_check_offers_slot_then_baseos() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.3.0")),
@@ -104,6 +105,7 @@ fn a_check_offers_slot_then_baseos() {
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn a_check_offers_only_what_is_newer() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.5.2")),
@@ -120,12 +122,14 @@ fn a_check_offers_only_what_is_newer() {
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn a_broken_baseos_entry_never_fails_the_check() {
     let broken = baseos_json("1.4.0", "baseos-rgsp-1.4.0.bosupd", "nothex");
     assert_eq!(kinds(check_both(broken, "1.10.0", "1.3.0")), [Kind::Slot]);
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn no_baseos_target_means_no_baseos_offer() {
     let mut fetch = |_: &str| Ok(both_json().into_bytes());
     assert_eq!(
@@ -329,6 +333,7 @@ fn a_check_on_a_wrong_clock_fails_without_connecting() {
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn a_check_reports_a_newer_release() {
     let now = u64::MAX / 2;
     let mut fetch = |_: &str| Ok(v1_11().into_bytes());
@@ -756,6 +761,7 @@ fn device_of_target_reads_rgdsplus() {
 }
 
 #[test]
+#[ignore = "slot-enhanced offers no official slot release"]
 fn a_check_on_the_ds_plus_offers_the_ds_plus_zip() {
     let json = both_zips();
     let mut fetch = |_: &str| Ok(json.clone().into_bytes());
@@ -774,5 +780,19 @@ fn a_check_on_the_ds_plus_offers_the_ds_plus_zip() {
         offers[0].url.ends_with("slot-v1.11.0-rgdsplus.zip"),
         "{}",
         offers[0].url
+    );
+}
+
+#[test]
+fn slot_enhanced_offers_baseos_but_never_the_official_slot() {
+    assert!(!slot::update::OFFERS_SLOT);
+    assert_eq!(
+        kinds(check_both(both_json(), "1.10.0", "1.3.0")),
+        [Kind::BaseOs],
+        "the official slot release would replace slot-enhanced and delete its cores"
+    );
+    assert_eq!(
+        check_both(both_json(), "1.10.0", "1.4.0"),
+        UpdateEvent::UpToDate
     );
 }

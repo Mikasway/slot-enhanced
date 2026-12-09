@@ -35,6 +35,9 @@ struct Host {
     fit_tick: u32,
     skipping: bool,
     answers_av: bool,
+    disk: Option<DiskControl>,
+    /// Left stick x, y, right stick x, y, in libretro's -32768..32767.
+    sticks: [i16; 4],
     netpacket: Option<NetpacketCallback>,
     net: Link,
     net_peer: Option<u16>,
@@ -216,6 +219,21 @@ unsafe extern "C" fn environment(cmd: c_uint, data: *mut c_void) -> bool {
                 *(data as *mut c_int) = video | AV_ENABLE_AUDIO;
             }
             true
+        }
+        GET_DISK_CONTROL_INTERFACE_VERSION => {
+            if data.is_null() {
+                return false;
+            }
+            *(data as *mut c_uint) = 1;
+            true
+        }
+        // The extended interface starts with the plain one, which is all slot uses.
+        SET_DISK_CONTROL_INTERFACE | SET_DISK_CONTROL_EXT_INTERFACE => {
+            if data.is_null() {
+                return with_host(|h| h.disk = None).is_some();
+            }
+            let control = std::ptr::read(data as *const DiskControl);
+            with_host(|h| h.disk = Some(control)).is_some()
         }
         SET_NETPACKET_INTERFACE => {
             if data.is_null() {
@@ -480,7 +498,14 @@ unsafe extern "C" fn audio_batch(data: *const i16, frames: usize) -> usize {
 
 unsafe extern "C" fn input_poll() {}
 
-unsafe extern "C" fn input_state(port: c_uint, device: c_uint, _index: c_uint, id: c_uint) -> i16 {
+unsafe extern "C" fn input_state(port: c_uint, device: c_uint, index: c_uint, id: c_uint) -> i16 {
+    let device = device & DEVICE_MASK;
+    if device == DEVICE_ANALOG {
+        if port != 0 || index > 1 || id > 1 {
+            return 0;
+        }
+        return with_host(|h| h.sticks[(index * 2 + id) as usize]).unwrap_or(0);
+    }
     if device != DEVICE_JOYPAD {
         return 0;
     }
@@ -506,6 +531,7 @@ pub struct LibretroCore {
     loaded: bool,
     state_size: Option<(usize, usize)>,
     takes_xy: bool,
+    port_device: c_uint,
     lib: std::mem::ManuallyDrop<Library>,
     /// PPSSPP leaves thread-exit hooks pointing into its library, so unmapping it makes the
     /// thread that ran it crash when that thread ends. It stays mapped after its last use, and
@@ -625,6 +651,8 @@ impl LibretroCore {
             fit_tick: 0,
             skipping: false,
             answers_av: false,
+            disk: None,
+            sticks: [0; 4],
             netpacket: None,
             net: Link::default(),
             net_peer: None,
@@ -658,6 +686,7 @@ impl LibretroCore {
             loaded: false,
             state_size: None,
             takes_xy: false,
+            port_device: DEVICE_JOYPAD,
             lib: std::mem::ManuallyDrop::new(lib),
             keep_mapped: dylib
                 .file_name()
@@ -681,6 +710,12 @@ impl LibretroCore {
     /// frames fast forward runs past.
     pub fn set_answers_av(&mut self, on: bool) {
         self.host.answers_av = on;
+    }
+
+    /// The pad the core is told is plugged into port 1, before the game loads: a DualShock for
+    /// the PlayStation, so games that read the sticks find them.
+    pub fn set_port_device(&mut self, device: c_uint) {
+        self.port_device = device;
     }
 
     pub fn set_takes_xy(&mut self, on: bool) {
@@ -780,7 +815,7 @@ impl RetroCore for LibretroCore {
             sample_rate: av.timing.sample_rate,
         };
         self.host.aspect = av.geometry.aspect_ratio;
-        unsafe { (self.api.set_controller_port_device)(0, DEVICE_JOYPAD) };
+        unsafe { (self.api.set_controller_port_device)(0, self.port_device) };
         Ok(())
     }
 
@@ -813,6 +848,29 @@ impl RetroCore for LibretroCore {
 
     fn video_xrgb8888(&self) -> &[u8] {
         &self.host.video
+    }
+
+    fn set_sticks(&mut self, sticks: [i16; 4]) {
+        self.host.sticks = sticks;
+    }
+
+    fn discs(&self) -> Option<(u32, u32)> {
+        let disk = self.host.disk?;
+        let (index, count) = (disk.get_image_index?, disk.get_num_images?);
+        let (at, of) = unsafe { (index(), count()) };
+        (of > 1).then_some((at.min(of - 1), of))
+    }
+
+    fn set_disc(&mut self, at: u32) -> bool {
+        let Some(disk) = self.host.disk else {
+            return false;
+        };
+        let (Some(eject), Some(set)) = (disk.set_eject_state, disk.set_image_index) else {
+            return false;
+        };
+        let _a = Active::bind(&mut self.host);
+        // As a player would: open the lid, change the disc, close it.
+        unsafe { eject(true) && set(at) && eject(false) }
     }
 
     fn take_audio(&mut self) -> Vec<i16> {
@@ -930,6 +988,8 @@ mod tests {
             fit_tick: 0,
             skipping: false,
             answers_av: false,
+            disk: None,
+            sticks: [0; 4],
             netpacket: None,
             net: Link::default(),
             net_peer: None,

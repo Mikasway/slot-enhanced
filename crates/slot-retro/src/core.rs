@@ -99,6 +99,14 @@ pub trait RetroCore: Send {
     }
     fn set_touch(&mut self, _at: Option<(u8, u8)>) {}
     fn set_lid(&mut self, _shut: bool) {}
+    fn set_sticks(&mut self, _sticks: [i16; 4]) {}
+    /// The disc in the drive and how many the game has, when it has more than one.
+    fn discs(&self) -> Option<(u32, u32)> {
+        None
+    }
+    fn set_disc(&mut self, _at: u32) -> bool {
+        false
+    }
     fn takes_xy(&self) -> bool {
         false
     }

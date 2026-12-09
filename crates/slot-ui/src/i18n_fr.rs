@@ -349,6 +349,9 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
     ("Game Boy black", "Game Boy noir"),
     ("Game Boy Color clear", "Game Boy Color transparent"),
     ("Boktai clear", "Boktai transparent"),
+    ("Disc", "Disque"),
+    ("BIOS does not match", "BIOS différent"),
+    ("SNES Core", "Cœur SNES"),
 ];
 
 pub(crate) const TEMPLATES: &[(&str, &str)] = &[

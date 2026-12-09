@@ -1578,6 +1578,12 @@ impl Frontend {
         self.session.frames_published()
     }
 
+    pub fn set_sticks(&self, sticks: [i16; 4]) {
+        if let Some(emu) = self.session.emu() {
+            emu.set_sticks(sticks);
+        }
+    }
+
     pub fn set_ds_touch(&self, at: Option<(u8, u8)>) {
         crate::ds_view::set_touch(&self.session, at);
     }

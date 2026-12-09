@@ -8,6 +8,7 @@ mod keys;
 mod mask;
 #[cfg(feature = "host")]
 mod pad;
+pub mod sticks;
 mod table;
 pub mod touch;
 pub mod trace;

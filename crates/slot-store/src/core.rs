@@ -15,22 +15,28 @@ pub enum Core {
     Snes9x,
     Fceumm,
     Ppsspp,
+    Snes9x2005,
     #[cfg(feature = "nds")]
     Dsperate,
 }
 
+static SNES_DEFAULT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// The core a SNES game runs on when none was chosen for it: the light Snes9x 2005 unless the
+/// player asked for the full Snes9x.
+pub fn set_default_snes_core(core: Core) {
+    SNES_DEFAULT.store(core != Core::Snes9x, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn default_snes_core() -> Core {
+    match SNES_DEFAULT.load(std::sync::atomic::Ordering::Relaxed) {
+        true => Core::Snes9x2005,
+        false => Core::Snes9x,
+    }
+}
+
 impl Core {
     #[cfg(not(feature = "nds"))]
-    pub const ALL: [Core; 7] = [
-        Core::Mgba,
-        Core::Gpsp,
-        Core::Gambatte,
-        Core::Pcsx,
-        Core::Snes9x,
-        Core::Fceumm,
-        Core::Ppsspp,
-    ];
-    #[cfg(feature = "nds")]
     pub const ALL: [Core; 8] = [
         Core::Mgba,
         Core::Gpsp,
@@ -39,6 +45,18 @@ impl Core {
         Core::Snes9x,
         Core::Fceumm,
         Core::Ppsspp,
+        Core::Snes9x2005,
+    ];
+    #[cfg(feature = "nds")]
+    pub const ALL: [Core; 9] = [
+        Core::Mgba,
+        Core::Gpsp,
+        Core::Gambatte,
+        Core::Pcsx,
+        Core::Snes9x,
+        Core::Fceumm,
+        Core::Ppsspp,
+        Core::Snes9x2005,
         Core::Dsperate,
     ];
 
@@ -51,6 +69,7 @@ impl Core {
             Core::Snes9x => "snes9x",
             Core::Fceumm => "fceumm",
             Core::Ppsspp => "ppsspp",
+            Core::Snes9x2005 => "snes9x2005_plus",
             #[cfg(feature = "nds")]
             Core::Dsperate => "dsperate",
         }
@@ -69,6 +88,7 @@ impl Core {
             Core::Snes9x => "Snes9x",
             Core::Fceumm => "FCEUmm",
             Core::Ppsspp => "PPSSPP",
+            Core::Snes9x2005 => "Snes9x 2005",
             #[cfg(feature = "nds")]
             Core::Dsperate => "DSperate",
         }
@@ -83,6 +103,7 @@ impl Core {
             "snes9x" => Some(Core::Snes9x),
             "fceumm" => Some(Core::Fceumm),
             "ppsspp" => Some(Core::Ppsspp),
+            "snes9x2005_plus" | "snes9x2005" => Some(Core::Snes9x2005),
             #[cfg(feature = "nds")]
             "dsperate" => Some(Core::Dsperate),
             _ => None,
@@ -97,7 +118,7 @@ impl Core {
             Core::Gpsp => platform.hardware() == Platform::Gba,
             Core::Gambatte => matches!(platform, Platform::Gb | Platform::Gbc),
             Core::Pcsx => platform == Platform::Ps1,
-            Core::Snes9x => platform == Platform::Snes,
+            Core::Snes9x | Core::Snes9x2005 => platform == Platform::Snes,
             Core::Fceumm => platform == Platform::Nes,
             Core::Ppsspp => platform == Platform::Psp,
             #[cfg(feature = "nds")]
@@ -110,7 +131,7 @@ impl Core {
             Platform::Gba | Platform::Gbav => [Core::Mgba, Core::Gpsp],
             Platform::Gb | Platform::Gbc => [Core::Mgba, Core::Gambatte],
             Platform::Ps1 => [Core::Pcsx, Core::Pcsx],
-            Platform::Snes => [Core::Snes9x, Core::Snes9x],
+            Platform::Snes => [Core::Snes9x2005, Core::Snes9x],
             Platform::Nes => [Core::Fceumm, Core::Fceumm],
             Platform::Psp => [Core::Ppsspp, Core::Ppsspp],
             #[cfg(feature = "nds")]
@@ -137,13 +158,32 @@ pub fn core_for_platform(root: &Path, stem: &str, platform: Platform, gb_core: C
         .unwrap_or_else(|| match platform {
             Platform::Gb | Platform::Gbc if gb_core.runs(platform) => gb_core,
             Platform::Ps1 => Core::Pcsx,
-            Platform::Snes => Core::Snes9x,
+            Platform::Snes => snes_core_for(root, stem),
             Platform::Nes => Core::Fceumm,
             Platform::Psp => Core::Ppsspp,
             #[cfg(feature = "nds")]
             Platform::Nds => Core::Dsperate,
             _ => Core::Mgba,
         })
+}
+
+/// A game left mid-play on the full Snes9x stays on it, so its resume state still opens; the
+/// light core is for everything else.
+fn snes_core_for(root: &Path, stem: &str) -> Core {
+    let default = default_snes_core();
+    if default == Core::Snes9x {
+        return default;
+    }
+    let left = root
+        .join("States")
+        .join(Platform::Snes.dir_name())
+        .join(Core::Snes9x.as_str())
+        .join(stem)
+        .join("resume.state");
+    match left.is_file() {
+        true => Core::Snes9x,
+        false => default,
+    }
 }
 
 pub fn write_selected_core(

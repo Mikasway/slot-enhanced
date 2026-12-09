@@ -34,6 +34,7 @@ pub enum QuickRow {
     GbcShader,
     GbcColourCorrection,
     Resume,
+    Disc,
     States,
     Screenshots,
     Settings,
@@ -146,11 +147,12 @@ pub enum QuickRow {
     Overlay,
     BatteryDisplay,
     Language,
+    SnesCore,
     System,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 136 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 138 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -176,6 +178,7 @@ impl QuickRow {
         QuickRow::GbcShader,
         QuickRow::GbcColourCorrection,
         QuickRow::Resume,
+        QuickRow::Disc,
         QuickRow::States,
         QuickRow::Screenshots,
         QuickRow::Settings,
@@ -288,6 +291,7 @@ impl QuickRow {
         QuickRow::Overlay,
         QuickRow::BatteryDisplay,
         QuickRow::Language,
+        QuickRow::SnesCore,
         QuickRow::System,
     ];
 
@@ -454,18 +458,20 @@ impl QuickRow {
         QuickRow::GbStretch,
     ];
 
-    pub const GAME: [QuickRow; 7] = [
+    pub const GAME: [QuickRow; 8] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Rewind,
+        QuickRow::SnesCore,
         QuickRow::Rumble,
         QuickRow::LeftStick,
         QuickRow::ResumeInsert,
         QuickRow::ResumePowerOn,
     ];
 
-    pub const PLAY: [QuickRow; 9] = [
+    pub const PLAY: [QuickRow; 10] = [
         QuickRow::Resume,
+        QuickRow::Disc,
         QuickRow::UndoSave,
         QuickRow::UndoLoad,
         QuickRow::UndoReset,
@@ -539,6 +545,7 @@ impl QuickRow {
             QuickRow::FastForward
             | QuickRow::FastForwardSound
             | QuickRow::Rewind
+            | QuickRow::SnesCore
             | QuickRow::Rumble
             | QuickRow::LeftStick
             | QuickRow::ResumeInsert
@@ -576,6 +583,7 @@ impl QuickRow {
             | QuickRow::Shortcuts
             | QuickRow::ControlsInGame => &QuickRow::CONTROL_PAGES,
             QuickRow::Resume
+            | QuickRow::Disc
             | QuickRow::UndoSave
             | QuickRow::UndoLoad
             | QuickRow::UndoReset
@@ -721,6 +729,7 @@ impl QuickRow {
             QuickRow::ShowTitles => "Game Titles",
             QuickRow::WallpaperTint => "Wallpaper Tint",
             QuickRow::Resume => "Resume",
+            QuickRow::Disc => "Disc",
             QuickRow::UndoSave => "Undo Save",
             QuickRow::UndoLoad => "Undo Load",
             QuickRow::UndoReset => "Undo Reset",
@@ -733,6 +742,7 @@ impl QuickRow {
             QuickRow::System => "System",
             QuickRow::BatteryDisplay => "Battery Display",
             QuickRow::Language => "Language",
+            QuickRow::SnesCore => "SNES Core",
             QuickRow::LidOff => "Lid Power Off",
             QuickRow::KidMode => "Kid Mode",
             QuickRow::KidShelf => "Kid Shelf",
@@ -1012,10 +1022,12 @@ pub enum QuickValue {
     Lcd1xPsp,
     French,
     English,
+    Snes9x2005,
+    Snes9x,
 }
 
 impl QuickValue {
-    pub const ALL: [QuickValue; 66] = [
+    pub const ALL: [QuickValue; 68] = [
         QuickValue::Speed1_5,
         QuickValue::Speed2,
         QuickValue::Speed3,
@@ -1082,6 +1094,8 @@ impl QuickValue {
         QuickValue::Lcd1xPsp,
         QuickValue::French,
         QuickValue::English,
+        QuickValue::Snes9x2005,
+        QuickValue::Snes9x,
     ];
 
     pub const LEVELS: [QuickValue; 16] = [
@@ -1139,6 +1153,8 @@ impl QuickValue {
             QuickValue::Lcd1xPsp => "LCD PSP",
             QuickValue::French => "Français",
             QuickValue::English => "English",
+            QuickValue::Snes9x2005 => "Snes9x 2005",
+            QuickValue::Snes9x => "Snes9x",
             QuickValue::Dark => "Dark",
             QuickValue::Light => "Light",
             QuickValue::Show => "Show",

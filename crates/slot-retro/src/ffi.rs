@@ -18,6 +18,26 @@ pub const GET_SAVE_DIRECTORY: c_uint = 31;
 pub const SET_AUDIO_BUFFER_STATUS_CALLBACK: c_uint = 62;
 pub const SET_NETPACKET_INTERFACE: c_uint = 78;
 pub const GET_AUDIO_VIDEO_ENABLE: c_uint = 47 | 0x10000;
+pub const SET_DISK_CONTROL_INTERFACE: c_uint = 13;
+pub const GET_DISK_CONTROL_INTERFACE_VERSION: c_uint = 57;
+pub const SET_DISK_CONTROL_EXT_INTERFACE: c_uint = 58;
+pub const DEVICE_ANALOG: c_uint = 5;
+pub const DEVICE_MASK: c_uint = 0xff;
+/// pcsx_rearmed's DualShock: RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1).
+pub const DEVICE_DUALSHOCK: c_uint = (2 << 8) | DEVICE_ANALOG;
+
+/// retro_disk_control_callback: how a disc-based core lets the frontend swap discs.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct DiskControl {
+    pub set_eject_state: Option<unsafe extern "C" fn(bool) -> bool>,
+    pub get_eject_state: Option<unsafe extern "C" fn() -> bool>,
+    pub get_image_index: Option<unsafe extern "C" fn() -> c_uint>,
+    pub set_image_index: Option<unsafe extern "C" fn(c_uint) -> bool>,
+    pub get_num_images: Option<unsafe extern "C" fn() -> c_uint>,
+    pub replace_image_index: Option<unsafe extern "C" fn(c_uint, *const c_void) -> bool>,
+    pub add_image_index: Option<unsafe extern "C" fn() -> bool>,
+}
 pub const AV_ENABLE_VIDEO: c_int = 1;
 pub const AV_ENABLE_AUDIO: c_int = 2;
 

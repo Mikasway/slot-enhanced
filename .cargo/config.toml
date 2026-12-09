@@ -1,2 +1,3 @@
 [env]
 SLOT_SILENT = "1"
+SLOT_LANG = "en"

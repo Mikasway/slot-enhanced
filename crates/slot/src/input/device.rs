@@ -1,7 +1,7 @@
 use std::fs::File;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -20,6 +20,7 @@ pub struct DeviceInput {
     held: Vec<Btn>,
     pending: Arc<Mutex<Vec<RawEvent>>>,
     stick: Arc<AtomicBool>,
+    sticks: Arc<AtomicU64>,
     hall: Option<PathBuf>,
     lid_shut: Option<bool>,
     next_lid_poll: Millis,
@@ -47,6 +48,7 @@ impl DeviceInput {
     fn open_traced(keymap: Keymap, dev: &Path, sys: &Path, trace: Option<Arc<Trace>>) -> Self {
         let pending: Arc<Mutex<Vec<RawEvent>>> = Arc::new(Mutex::new(Vec::new()));
         let stick = Arc::new(AtomicBool::new(false));
+        let sticks = Arc::new(AtomicU64::new(0));
         let mut held = Vec::new();
         for node in keymap.pick_devices(dev, sys) {
             for b in keymap.held_keys(&node) {
@@ -62,11 +64,14 @@ impl DeviceInput {
             quicken_poll(sys, &node);
             let queue = pending.clone();
             let steers = stick.clone();
+            let analog = sticks.clone();
             let name = node.display().to_string();
             let trace = trace.clone();
             let spawned = std::thread::Builder::new()
                 .name(format!("slot-input-{name}"))
-                .spawn(move || read_node(keymap, &node, &queue, &steers, trace.as_deref()));
+                .spawn(move || {
+                    read_node(keymap, &node, &queue, &steers, &analog, trace.as_deref())
+                });
             if let Err(e) = spawned {
                 eprintln!("slot: input {name}: {e}");
             }
@@ -75,6 +80,7 @@ impl DeviceInput {
             held,
             pending,
             stick,
+            sticks,
             hall: find_hall(Path::new(PSY)),
             lid_shut: None,
             next_lid_poll: 0,
@@ -122,6 +128,7 @@ fn read_node(
     node: &Path,
     queue: &Mutex<Vec<RawEvent>>,
     steers: &AtomicBool,
+    analog: &AtomicU64,
     trace: Option<&Trace>,
 ) {
     let label = node
@@ -136,6 +143,7 @@ fn read_node(
             return;
         }
     };
+    let axes = super::sticks::Axes::of(keymap, &file);
     let mut buf = [0u8; EVENT_BYTES * 16];
     loop {
         let read = match file.read(&mut buf) {
@@ -154,6 +162,9 @@ fn read_node(
             }
             if (ev.kind == EV_KEY && ev.value == 1) || (ev.kind == EV_ABS && ev.value != 0) {
                 crate::latency::read();
+            }
+            if ev.kind == EV_ABS {
+                axes.feed(ev.code, ev.value, analog);
             }
             match hat.takes(ev) {
                 true => {
@@ -217,6 +228,11 @@ impl Trace {
 impl DeviceInput {
     pub fn steer_with_stick(&self, on: bool) {
         self.stick.store(on, Ordering::Relaxed);
+    }
+
+    /// Left x, y and right x, y, in libretro's -32768..32767; 0 for a stick the device lacks.
+    pub fn sticks(&self) -> [i16; 4] {
+        super::sticks::unpack(self.sticks.load(Ordering::Relaxed))
     }
 
     fn read_lid(&self) -> Option<bool> {

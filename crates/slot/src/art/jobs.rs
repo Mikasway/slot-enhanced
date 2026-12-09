@@ -8,6 +8,7 @@ use slot_store::{Cart, Platform};
 
 use super::index::{ArtIndex, Entry, Look};
 use super::make::{self, Kind};
+use super::covers;
 use super::rom;
 use crate::update::{self, UpdateFail};
 use slot_ui::house_label::{glance, logo_tag, looks_same};
@@ -657,6 +658,10 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
         return;
     }
     let agent = update::agent(update::DOWNLOAD_TIMEOUT);
+    let consoles = covers::missing(root);
+    // The handheld run's own end is held back: the console covers follow it, and the run ends
+    // once both are done, with both counted.
+    let mut ended: Option<(usize, Vec<String>)> = None;
     match load_index(root, &mut get_index) {
         Ok(index) => fetch_missing_with(
             root,
@@ -664,14 +669,67 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
             &index,
             &|url| fetch_art(&agent, url),
             &|| cancel.load(Ordering::SeqCst),
-            &mut |e| {
-                let _ = tx.send(e);
+            &mut |e| match e {
+                ArtEvent::Counted(n) => {
+                    let _ = tx.send(ArtEvent::Counted(n + consoles.len()));
+                }
+                ArtEvent::Done { landed, missed } => ended = Some((landed, missed)),
+                e => {
+                    let _ = tx.send(e);
+                }
             },
         ),
-        Err(e) => {
+        Err(e) if consoles.is_empty() => {
             let _ = tx.send(ArtEvent::Failed(e));
         }
+        Err(_) => {
+            let _ = tx.send(ArtEvent::Counted(consoles.len()));
+            ended = Some((0, Vec::new()));
+        }
     }
+    let Some((mut landed, mut missed)) = ended else {
+        return;
+    };
+    let fetch = |url: &str| fetch_art(&agent, url);
+    let mut lists: Vec<(Platform, Option<Vec<String>>)> = Vec::new();
+    for cart in &consoles {
+        if cancel.load(Ordering::SeqCst) {
+            break;
+        }
+        if !lists.iter().any(|(p, _)| *p == cart.platform) {
+            let names = covers::names(root, cart.platform, &fetch).ok();
+            lists.push((cart.platform, names));
+        }
+        let names = lists
+            .iter()
+            .find(|(p, _)| *p == cart.platform)
+            .and_then(|(_, n)| n.as_deref());
+        let got = match names {
+            Some(names) => covers::fetch_one(root, cart, names, &fetch),
+            None => covers::Got::Missed,
+        };
+        match got {
+            covers::Got::Landed(path) => {
+                landed += 1;
+                let _ = tx.send(ArtEvent::Landed {
+                    stem: cart.stem.clone(),
+                    platform: cart.platform,
+                    path,
+                });
+            }
+            covers::Got::Missed => {
+                missed.push(cart.stem.clone());
+                let _ = tx.send(ArtEvent::Missed {
+                    stem: cart.stem.clone(),
+                });
+            }
+            covers::Got::Lost(e) => {
+                let _ = tx.send(ArtEvent::Failed(e));
+                return;
+            }
+        }
+    }
+    let _ = tx.send(ArtEvent::Done { landed, missed });
 }
 
 fn run_boxes(root: &Path, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {

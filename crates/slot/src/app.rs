@@ -708,6 +708,8 @@ pub struct App {
     core: Core,
     colour_pending: Option<bool>,
     palette_live: bool,
+    discs: Option<(u32, u32)>,
+    disc_wanted: Option<u32>,
     palette_pending: Option<GbColors>,
     sunlight_manual: Option<u8>,
     link_player: Option<u8>,
@@ -1243,6 +1245,8 @@ impl App {
             core: Core::default(),
             colour_pending: None,
             palette_live: false,
+            discs: None,
+            disc_wanted: None,
             palette_pending: None,
             sunlight_manual: None,
             link_player: None,
@@ -1380,6 +1384,7 @@ impl App {
         app.loading = loading;
         app.state = read_slot_state(root);
         slot_ui::i18n::set_lang(ui_lang(app.state.language));
+        slot_store::set_default_snes_core(app.state.snes_core);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -2705,6 +2710,11 @@ impl App {
     pub fn in_game_hidden(&self) -> Vec<QuickRow> {
         let no_bezel = self.playing_platform().hardware() == Platform::Gba && !self.framed_panel();
         let mut hidden = Vec::new();
+        if self.discs.is_none() {
+            hidden.push(QuickRow::Disc);
+        }
+        // The core is chosen before a game starts, not under it.
+        hidden.push(QuickRow::SnesCore);
         if !self.palette_live {
             hidden.push(QuickRow::Palette);
         }
@@ -2952,7 +2962,7 @@ impl App {
             QuickRow::LeftStick => Some(QuickValue::flag(self.state.left_stick_dpad)),
             QuickRow::ResumeInsert => Some(QuickValue::flag(self.state.resume_insert)),
             QuickRow::ResumePowerOn => Some(QuickValue::flag(self.state.resume_power_on)),
-            QuickRow::Rewind => Some(QuickValue::flag(self.state.rewind)),
+            QuickRow::Rewind => Some(QuickValue::flag(self.rewind_row_value())),
             QuickRow::Recents => Some(if self.state.show_recents {
                 QuickValue::Show
             } else {
@@ -2971,6 +2981,13 @@ impl App {
                 QuickValue::Show
             } else {
                 QuickValue::Hide
+            }),
+            QuickRow::Disc => self
+                .discs
+                .map(|(at, _)| QuickValue::LEVELS[(at as usize + 1).min(15)]),
+            QuickRow::SnesCore => Some(match self.state.snes_core {
+                Core::Snes9x => QuickValue::Snes9x,
+                _ => QuickValue::Snes9x2005,
             }),
             QuickRow::Language => Some(match self.state.language {
                 Language::French => QuickValue::French,
@@ -4826,8 +4843,28 @@ impl App {
         matches!(self.phase, Phase::Playing { .. }) && self.playing_platform() == Platform::Ps1
     }
 
+    /// The rewind setting for what is playing: the home consoles keep their own.
+    fn rewind_on(&self) -> bool {
+        match self.playing_platform().is_console() {
+            true => self.state.rewind_console,
+            false => self.state.rewind,
+        }
+    }
+
+    /// The Rewind row speaks for the home consoles while one plays.
+    fn console_rewind_row(&self) -> bool {
+        matches!(self.phase, Phase::Playing { .. }) && self.playing_platform().is_console()
+    }
+
+    fn rewind_row_value(&self) -> bool {
+        match self.console_rewind_row() {
+            true => self.state.rewind_console,
+            false => self.state.rewind,
+        }
+    }
+
     pub fn may_rewind(&self) -> bool {
-        self.state.rewind
+        self.rewind_on()
             && !matches!(self.playing_platform(), Platform::Ps1 | Platform::Psp)
             && !self.link_active()
     }
@@ -4841,7 +4878,7 @@ impl App {
         if self.playing_platform() == Platform::Nds {
             return false;
         }
-        self.state.rewind
+        self.rewind_on()
     }
 
     pub fn picture_rect(&self) -> [f32; 4] {
@@ -5114,6 +5151,11 @@ impl App {
         self.colour_correction_for(self.playing_platform())
     }
 
+    /// A home console game is playing: the CPU should hold its top speed.
+    pub fn wants_cpu_boost(&self) -> bool {
+        matches!(self.phase, Phase::Playing { .. }) && self.playing_platform().is_console()
+    }
+
     pub fn playing_platform(&self) -> Platform {
         self.seated_cart().map_or(self.platform, |c| c.platform)
     }
@@ -5317,6 +5359,27 @@ impl App {
 
     pub fn set_resume_unread(&mut self, unread: bool) {
         self.resume_unread = unread;
+    }
+
+    /// The disc in the drive and how many the playing game has, when it has more than one.
+    pub fn set_discs(&mut self, discs: Option<(u32, u32)>) {
+        self.discs = discs;
+    }
+
+    pub fn take_disc_wanted(&mut self) -> Option<u32> {
+        self.disc_wanted.take()
+    }
+
+    fn step_disc(&mut self, right: bool) {
+        let Some((at, of)) = self.discs else {
+            return;
+        };
+        let to = match right {
+            true => (at + 1) % of,
+            false => (at + of - 1) % of,
+        };
+        self.discs = Some((to, of));
+        self.disc_wanted = Some(to);
     }
 
     pub fn set_palette_live(&mut self, live: bool) {
@@ -6732,6 +6795,8 @@ impl App {
             | QuickRow::ShowTitles
             | QuickRow::BatteryDisplay
             | QuickRow::Language
+            | QuickRow::Disc
+            | QuickRow::SnesCore
             | QuickRow::KidMode
             | QuickRow::KidShelf
             | QuickRow::Wallpaper
@@ -6812,6 +6877,10 @@ impl App {
     }
 
     fn change_setting(&mut self, row: QuickRow, right: bool) {
+        if row == QuickRow::Disc {
+            self.step_disc(right);
+            return;
+        }
         match row {
             QuickRow::RommProtocol => {
                 self.romm.protocol = match self.romm.protocol {
@@ -6982,6 +7051,7 @@ impl App {
             return;
         }
         let gba_shaders = self.gba_shaders();
+        let console_rewind = self.console_rewind_row();
         let s = &mut self.state;
         match row {
             QuickRow::FastForward => {
@@ -7029,6 +7099,7 @@ impl App {
             QuickRow::LeftStick => s.left_stick_dpad = !s.left_stick_dpad,
             QuickRow::ResumeInsert => s.resume_insert = !s.resume_insert,
             QuickRow::ResumePowerOn => s.resume_power_on = !s.resume_power_on,
+            QuickRow::Rewind if console_rewind => s.rewind_console = !s.rewind_console,
             QuickRow::Rewind => s.rewind = !s.rewind,
             QuickRow::GbaBlending => {
                 s.blending_gba = s.blending_gba.step(&Blending::ALL, right);
@@ -7042,6 +7113,13 @@ impl App {
             QuickRow::Theme => s.appearance = s.appearance.toggle(),
             QuickRow::BatteryDisplay => s.battery_display = s.battery_display.step(right),
             QuickRow::Language => s.language = s.language.toggle(),
+            QuickRow::SnesCore => {
+                s.snes_core = match s.snes_core {
+                    Core::Snes9x => Core::Snes9x2005,
+                    _ => Core::Snes9x,
+                };
+                slot_store::set_default_snes_core(s.snes_core);
+            }
             QuickRow::WallpaperTint => s.wallpaper_tint = s.wallpaper_tint.step(right),
             QuickRow::ScreenGeneral
             | QuickRow::Brightness
@@ -7158,6 +7236,7 @@ impl App {
             | QuickRow::RommPairedServer
             | QuickRow::RommDisconnect
             | QuickRow::Nickname
+            | QuickRow::Disc
             | QuickRow::Server => return,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => return,
@@ -12877,7 +12956,9 @@ impl App {
         let missing = self
             .root
             .as_deref()
-            .map_or(0, |r| crate::art::rom::missing_art(r).len());
+            .map_or(0, |r| {
+                crate::art::rom::missing_art(r).len() + crate::art::covers::missing(r).len()
+            });
         self.fetch_art = Some(FetchArt::Choice {
             pick: ArtKind::Real,
             missing,

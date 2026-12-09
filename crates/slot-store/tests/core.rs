@@ -314,7 +314,8 @@ fn the_core_list_has_the_handheld_cores_and_the_console_cores() {
             Core::Pcsx,
             Core::Snes9x,
             Core::Fceumm,
-            Core::Ppsspp
+            Core::Ppsspp,
+            Core::Snes9x2005
         ]
     );
 }
@@ -328,7 +329,7 @@ fn a_console_game_runs_on_its_own_core_whatever_the_card_says() {
     );
     assert_eq!(
         core_for_platform(d.path(), "Zelda", Platform::Snes, Core::Gambatte),
-        Core::Snes9x
+        slot_store::default_snes_core()
     );
 }
 
@@ -348,4 +349,23 @@ fn nds_games_always_run_dsperate() {
     assert!(!Core::Dsperate.runs(Platform::Gba));
     assert!(!Core::Mgba.runs(Platform::Nds));
     assert_eq!(Core::parse("dsperate"), Some(Core::Dsperate));
+}
+
+#[test]
+fn a_snes_game_left_mid_play_on_snes9x_stays_on_it() {
+    let root = tempfile::tempdir().unwrap();
+    let r = root.path();
+    slot_store::set_default_snes_core(Core::Snes9x2005);
+    assert_eq!(
+        core_for_platform(r, "Fresh Game", Platform::Snes, Core::Mgba),
+        Core::Snes9x2005
+    );
+    let left = r.join("States/SNES/snes9x/Old Game");
+    std::fs::create_dir_all(&left).unwrap();
+    std::fs::write(left.join("resume.state"), b"state").unwrap();
+    assert_eq!(
+        core_for_platform(r, "Old Game", Platform::Snes, Core::Mgba),
+        Core::Snes9x,
+        "a game with a Snes9x resume state was moved to a core that cannot open it"
+    );
 }

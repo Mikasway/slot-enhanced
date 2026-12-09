@@ -172,6 +172,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Fast Forward",
             "Fast Forward Sound",
             "Rewind",
+            "SNES Core",
             "Rumble",
             "Left Stick as D-Pad",
             "Resume on Insert",
@@ -334,6 +335,8 @@ fn the_values_read_as_the_menu_prints_them() {
             "LCD PSP",
             "Français",
             "English",
+            "Snes9x 2005",
+            "Snes9x",
         ]
     );
     assert_eq!(QuickValue::flag(true), QuickValue::On);
@@ -413,6 +416,7 @@ fn the_in_game_pages_hold_their_rows_in_order() {
         QuickRow::PLAY,
         [
             QuickRow::Resume,
+            QuickRow::Disc,
             QuickRow::UndoSave,
             QuickRow::UndoLoad,
             QuickRow::UndoReset,

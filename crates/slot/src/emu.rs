@@ -95,6 +95,7 @@ enum Cmd {
     EndLink,
     BeginCable(u8, Box<dyn LinkChannel>),
     SetOption(String, String),
+    SetDisc(u32),
     Refresh,
     Reset,
 }
@@ -103,6 +104,9 @@ struct Shared {
     input: AtomicU16,
     touch: AtomicU32,
     lid: AtomicBool,
+    sticks: AtomicU64,
+    /// The disc in the drive (low half) and how many there are (high half); 0 for one disc.
+    discs: AtomicU64,
     speed: AtomicU8,
     observed: AtomicU8,
     state: AtomicU8,
@@ -207,6 +211,8 @@ impl EmuHandle {
             input: AtomicU16::new(0),
             touch: AtomicU32::new(NO_TOUCH),
             lid: AtomicBool::new(false),
+            sticks: AtomicU64::new(0),
+            discs: AtomicU64::new(0),
             speed: AtomicU8::new(Speed::Paused as u8),
             observed: AtomicU8::new(Speed::Paused as u8),
             state: AtomicU8::new(CoreState::Loading as u8),
@@ -368,6 +374,25 @@ impl EmuHandle {
 
     pub fn set_lid(&self, shut: bool) {
         self.shared.lid.store(shut, Ordering::Relaxed);
+    }
+
+    pub fn set_sticks(&self, sticks: [i16; 4]) {
+        let packed = sticks
+            .iter()
+            .enumerate()
+            .fold(0u64, |p, (i, v)| p | (u64::from(*v as u16) << (16 * i)));
+        self.shared.sticks.store(packed, Ordering::Relaxed);
+    }
+
+    /// The disc in the drive and how many the game has, for a game on more than one.
+    pub fn discs(&self) -> Option<(u32, u32)> {
+        let d = self.shared.discs.load(Ordering::Relaxed);
+        let (at, of) = (d as u32, (d >> 32) as u32);
+        (of > 1).then_some((at, of))
+    }
+
+    pub fn set_disc(&self, at: u32) {
+        request(&self.cmds, &self.shared, Cmd::SetDisc(at));
     }
 
     pub fn input(&self) -> ButtonMask {
@@ -631,6 +656,7 @@ impl Worker {
                 self.shared.resume_refused.store(true, Ordering::Release);
             }
         }
+        self.publish_discs(&*core);
         let av = core.av_info();
         let device_hz = match ring.sample_rate() {
             0 => av.sample_rate,
@@ -744,6 +770,8 @@ impl Worker {
             let input = ButtonMask(self.shared.input.load(Ordering::Relaxed));
             core.set_touch(unpack_touch(self.shared.touch.load(Ordering::Relaxed)));
             core.set_lid(self.shared.lid.load(Ordering::Relaxed));
+            let sticks = self.shared.sticks.load(Ordering::Relaxed);
+            core.set_sticks(std::array::from_fn(|i| (sticks >> (16 * i)) as u16 as i16));
             crate::latency::emu_frame(input.0);
             let mut span = 1u32;
             let ceiling = match speed {
@@ -999,6 +1027,13 @@ impl Worker {
         }
     }
 
+    fn publish_discs(&self, core: &dyn RetroCore) {
+        let packed = core
+            .discs()
+            .map_or(0, |(at, of)| u64::from(at) | (u64::from(of) << 32));
+        self.shared.discs.store(packed, Ordering::Relaxed);
+    }
+
     fn apply(
         &self,
         cmd: Cmd,
@@ -1073,6 +1108,12 @@ impl Worker {
             }
             Cmd::SetOption(key, value) => {
                 core.set_option(&key, &value);
+            }
+            Cmd::SetDisc(at) => {
+                if !core.set_disc(at) {
+                    eprintln!("slot: the core would not take disc {}", at + 1);
+                }
+                self.publish_discs(&*core);
             }
             Cmd::Reset => {
                 core.reset();

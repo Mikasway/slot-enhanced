@@ -20,6 +20,12 @@ pub enum Lang {
 static LANG: AtomicU8 = AtomicU8::new(1);
 
 pub fn set_lang(lang: Lang) {
+    // SLOT_LANG pins the language over the saved setting: the host tests read English.
+    let lang = match std::env::var("SLOT_LANG").as_deref() {
+        Ok("en") => Lang::En,
+        Ok("fr") => Lang::Fr,
+        _ => lang,
+    };
     LANG.store(
         match lang {
             Lang::Fr => 0,

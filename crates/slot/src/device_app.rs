@@ -136,8 +136,10 @@ pub fn run() {
     let mut stages = Stages::default();
     let mut bottom_blank = false;
     slot::watchdog::start();
+    let mut cpu = slot::cpu_boost::CpuBoost::new();
     loop {
         pacer.wait();
+        cpu.set(frontend.app().wants_cpu_boost());
         slot::watchdog::beat(
             frontend.frames_published(),
             matches!(frontend.app().phase(), slot::app::Phase::Playing { .. }),
@@ -146,6 +148,7 @@ pub fn run() {
         input.steer_with_stick(frontend.app().left_stick_dpad());
         frontend.advance(&mut input);
         frontend.set_ds_touch(input.touch());
+        frontend.set_sticks(input.sticks());
         if frontend.restarting() {
             frontend.restart();
         }
