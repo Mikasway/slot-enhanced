@@ -156,6 +156,7 @@ fn open_named(
                 if core == Core::Pcsx {
                     opened.set_port_device(slot_retro::DEVICE_DUALSHOCK);
                 }
+                opened.set_whole_frames(core == Core::GenesisPlusGx);
                 opened.set_answers_av(matches!(
                     core,
                     Core::Pcsx | Core::Snes9x | Core::Snes9x2005 | Core::Fceumm | Core::Ppsspp | Core::GenesisPlusGx

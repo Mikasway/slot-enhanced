@@ -35,6 +35,9 @@ struct Host {
     fit_tick: u32,
     skipping: bool,
     answers_av: bool,
+    /// Every frame goes to the video pass at its own size, even one that fits the 240x160
+    /// buffer (the Game Gear's 160x144 on a console's screen).
+    whole_frames: bool,
     disk: Option<DiskControl>,
     /// Left stick x, y, right stick x, y, in libretro's -32768..32767.
     sticks: [i16; 4],
@@ -352,7 +355,7 @@ unsafe extern "C" fn video_refresh(
         return;
     }
     with_host(|h| {
-        if width > GBA_W || height > GBA_H {
+        if width > GBA_W || height > GBA_H || h.whole_frames {
             // A frame fast forward runs past is never shown: copying it would cost as much as
             // the core took to draw it, so fast forward would gain nothing.
             if h.skipping {
@@ -651,6 +654,7 @@ impl LibretroCore {
             fit_tick: 0,
             skipping: false,
             answers_av: false,
+            whole_frames: false,
             disk: None,
             sticks: [0; 4],
             netpacket: None,
@@ -710,6 +714,12 @@ impl LibretroCore {
     /// frames fast forward runs past.
     pub fn set_answers_av(&mut self, on: bool) {
         self.host.answers_av = on;
+    }
+
+    /// A console core whose pictures can be smaller than 240x160 (Genesis Plus GX's Game Gear)
+    /// still has them drawn by the video pass, scaled as a console's.
+    pub fn set_whole_frames(&mut self, on: bool) {
+        self.host.whole_frames = on;
     }
 
     /// The pad the core is told is plugged into port 1, before the game loads: a DualShock for
@@ -988,6 +998,7 @@ mod tests {
             fit_tick: 0,
             skipping: false,
             answers_av: false,
+            whole_frames: false,
             disk: None,
             sticks: [0; 4],
             netpacket: None,
