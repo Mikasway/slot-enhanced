@@ -93,6 +93,7 @@ pub enum QuickRow {
     ScReset,
     LidOff,
     FetchArt,
+    ReplaceArt,
     #[cfg(feature = "nds")]
     FetchBoxArt,
     Controls,
@@ -152,7 +153,7 @@ pub enum QuickRow {
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 138 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 139 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -237,6 +238,7 @@ impl QuickRow {
         QuickRow::ScReset,
         QuickRow::LidOff,
         QuickRow::FetchArt,
+        QuickRow::ReplaceArt,
         #[cfg(feature = "nds")]
         QuickRow::FetchBoxArt,
         QuickRow::Controls,
@@ -328,10 +330,11 @@ impl QuickRow {
 
     pub const WIFI: [QuickRow; 2] = [QuickRow::WifiPower, QuickRow::Networks];
 
-    pub const NETWORK: [QuickRow; 3 + cfg!(feature = "nds") as usize] = [
+    pub const NETWORK: [QuickRow; 4 + cfg!(feature = "nds") as usize] = [
         QuickRow::Server,
         QuickRow::Romm,
         QuickRow::FetchArt,
+        QuickRow::ReplaceArt,
         #[cfg(feature = "nds")]
         QuickRow::FetchBoxArt,
     ];
@@ -567,7 +570,9 @@ impl QuickRow {
             | QuickRow::About
             | QuickRow::Nickname => &QuickRow::SYSTEM,
             QuickRow::WifiPower | QuickRow::Networks => &QuickRow::WIFI,
-            QuickRow::FetchArt | QuickRow::Romm | QuickRow::Server => &QuickRow::NETWORK,
+            QuickRow::FetchArt | QuickRow::ReplaceArt | QuickRow::Romm | QuickRow::Server => {
+                &QuickRow::NETWORK
+            }
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => &QuickRow::NETWORK,
             QuickRow::RommProtocol
@@ -747,6 +752,7 @@ impl QuickRow {
             QuickRow::KidMode => "Kid Mode",
             QuickRow::KidShelf => "Kid Shelf",
             QuickRow::FetchArt => "Fetch Missing Art",
+            QuickRow::ReplaceArt => "Replace All Art",
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => "Fetch Box Art",
             QuickRow::Network => "Tools",
@@ -842,6 +848,7 @@ impl QuickRow {
             self,
             QuickRow::DateTime
                 | QuickRow::FetchArt
+                | QuickRow::ReplaceArt
                 | QuickRow::About
                 | QuickRow::Screen
                 | QuickRow::Game

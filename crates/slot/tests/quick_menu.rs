@@ -624,6 +624,7 @@ fn tools_holds_the_online_tools() {
             QuickRow::Server,
             QuickRow::Romm,
             QuickRow::FetchArt,
+            QuickRow::ReplaceArt,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt,
         ]
@@ -634,6 +635,7 @@ fn tools_holds_the_online_tools() {
             "Gamebit",
             "RomM",
             "Fetch Missing Art",
+            "Replace All Art",
             #[cfg(feature = "nds")]
             "Fetch Box Art",
         ]

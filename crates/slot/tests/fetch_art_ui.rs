@@ -780,3 +780,17 @@ fn the_faces_of_a_cart_with_no_label_say_they_are_handwritten() {
     };
     assert!(slot::fetch_faces::faces_for(&cart).inked);
 }
+
+#[test]
+fn replace_all_art_counts_every_game_and_writes_over_on_a() {
+    let (_d, mut a, art) = choosing();
+    a.open_fetch_art_for(true);
+    let Some(FetchArt::Choice { replace, missing, .. }) = a.fetch_art() else {
+        panic!("no choice");
+    };
+    assert!(*replace);
+    assert!(*missing > 0);
+    assert_eq!(a.fetch_art_lines()[0], "Replace All Art");
+    press(&mut a, Btn::A);
+    assert_eq!(art.asked().last(), Some(&ArtJob::ReplaceAll(Kind::Real)));
+}

@@ -101,3 +101,23 @@ fn the_cache_keeps_other_roms() {
     let text = std::fs::read_to_string(d.path().join("Cache/art/crc.txt")).unwrap();
     assert_eq!(text.lines().count(), 2, "{text}");
 }
+
+#[test]
+fn replacing_takes_every_cart_and_keeps_the_picture_it_writes_over() {
+    let d = tempfile::tempdir().unwrap();
+    for dir in ["Games/GBA", "Labels/GBA"] {
+        std::fs::create_dir_all(d.path().join(dir)).unwrap();
+    }
+    std::fs::write(d.path().join("Games/GBA/A.gba"), vec![0u8; 0x200]).unwrap();
+    std::fs::write(d.path().join("Games/GBA/B.gba"), vec![0u8; 0x200]).unwrap();
+    let label = d.path().join("Labels/GBA/B.png");
+    std::fs::write(&label, b"old").unwrap();
+    let missing: Vec<String> = missing_art(d.path()).into_iter().map(|c| c.stem).collect();
+    assert_eq!(missing, vec!["A".to_string()]);
+    let all = slot::art::rom::art_targets(d.path(), true);
+    assert_eq!(all.len(), 2, "a replace left a cart out");
+    let b = all.iter().find(|c| c.stem == "B").unwrap();
+    std::fs::write(&label, b"new").unwrap();
+    slot::art::covers::retire_old_label(b, &label);
+    assert_eq!(std::fs::read(&label).unwrap(), b"new", "the new picture was thrown away");
+}

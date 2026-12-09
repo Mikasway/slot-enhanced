@@ -89,6 +89,8 @@ pub enum FetchArt {
     Choice {
         pick: Kind,
         missing: usize,
+        /// Every game's picture is fetched again, those already there written over.
+        replace: bool,
     },
     Running(Run),
     Summary {

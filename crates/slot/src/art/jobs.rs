@@ -21,6 +21,8 @@ const FETCH_THREADS: usize = 3;
 #[derive(Clone, Debug, PartialEq)]
 pub enum ArtJob {
     FetchMissing(Kind),
+    /// Fetches for every game, the pictures already there replaced.
+    ReplaceAll(Kind),
     FetchBoxArt,
     Cancel,
     StudioFetch(Cart),
@@ -191,6 +193,7 @@ fn one_cart(
     root: &Path,
     cart: Cart,
     kind: Kind,
+    replace: bool,
     index: &ArtIndex,
     fetch: &(dyn Fn(&str) -> Result<Vec<u8>, UpdateFail> + Sync),
 ) -> Outcome {
@@ -208,7 +211,13 @@ fn one_cart(
         Err(e) => return Outcome::Lost(e),
     };
     let made_in = began.elapsed();
-    let written = made.map(|png| make::write_new(&path, &png));
+    let written = made.map(|png| match replace {
+        true => make::write_replacing(&path, &png).map(|_| {
+            covers::retire_old_label(&cart, &path);
+            true
+        }),
+        false => make::write_new(&path, &png),
+    });
     eprintln!(
         "slot: art: {} download {} ms, hash and make {} ms, write {} ms",
         cart.stem,
@@ -229,7 +238,7 @@ fn one_cart(
 }
 
 pub fn fetch_one(root: &Path, cart: Cart, index: &ArtIndex, agent: &ureq::Agent) -> bool {
-    let outcome = one_cart(root, cart, Kind::Real, index, &|url| fetch_art(agent, url));
+    let outcome = one_cart(root, cart, Kind::Real, false, index, &|url| fetch_art(agent, url));
     matches!(outcome, Outcome::Landed(..))
 }
 
@@ -245,7 +254,20 @@ pub fn fetch_missing_with(
     cancelled: &(dyn Fn() -> bool + Sync),
     emit: &mut dyn FnMut(ArtEvent),
 ) {
-    let carts = rom::missing_art(root);
+    fetch_with(root, kind, false, index, fetch, cancelled, emit)
+}
+
+/// `fetch_missing_with`, or with `replace` every handheld cart, its picture written over.
+pub fn fetch_with(
+    root: &Path,
+    kind: Kind,
+    replace: bool,
+    index: &ArtIndex,
+    fetch: &(dyn Fn(&str) -> Result<Vec<u8>, UpdateFail> + Sync),
+    cancelled: &(dyn Fn() -> bool + Sync),
+    emit: &mut dyn FnMut(ArtEvent),
+) {
+    let carts = rom::art_targets(root, replace);
     emit(ArtEvent::Counted(carts.len()));
     let next = AtomicUsize::new(0);
     let lost = AtomicBool::new(false);
@@ -262,7 +284,7 @@ pub fn fetch_missing_with(
                 let Some(cart) = carts.get(next.fetch_add(1, Ordering::SeqCst)).cloned() else {
                     return;
                 };
-                let outcome = one_cart(root, cart, kind, index, fetch);
+                let outcome = one_cart(root, cart, kind, replace, index, fetch);
                 if matches!(outcome, Outcome::Lost(_)) {
                     lost.store(true, Ordering::SeqCst);
                 }
@@ -541,7 +563,7 @@ impl Runs {
 }
 
 enum Work {
-    Fetch(Kind, Arc<AtomicBool>),
+    Fetch(Kind, bool, Arc<AtomicBool>),
     Boxes(Arc<AtomicBool>),
     Studio(Cart),
     Close(Cart, Option<[u8; 3]>, Option<Look>),
@@ -557,7 +579,10 @@ impl ArtJobs for ArtQueue {
     fn ask(&mut self, job: ArtJob) {
         match job {
             ArtJob::FetchMissing(kind) => {
-                let _ = self.jobs.send(Work::Fetch(kind, self.runs.start()));
+                let _ = self.jobs.send(Work::Fetch(kind, false, self.runs.start()));
+            }
+            ArtJob::ReplaceAll(kind) => {
+                let _ = self.jobs.send(Work::Fetch(kind, true, self.runs.start()));
             }
             ArtJob::FetchBoxArt => {
                 let _ = self.jobs.send(Work::Boxes(self.runs.start()));
@@ -583,14 +608,14 @@ pub fn art_jobs(root: PathBuf) -> Box<dyn ArtJobs> {
     std::thread::spawn(move || {
         for work in rx {
             match work {
-                Work::Fetch(kind, flag) => {
+                Work::Fetch(kind, replace, flag) => {
                     if flag.load(Ordering::SeqCst) {
                         let _ = tx.send(ArtEvent::Done {
                             landed: 0,
                             missed: Vec::new(),
                         });
                     } else {
-                        run(&root, kind, &flag, &tx);
+                        run(&root, kind, replace, &flag, &tx);
                     }
                 }
                 Work::Boxes(flag) => run_boxes(&root, &flag, &tx),
@@ -649,7 +674,7 @@ fn studio_run(root: &Path, cart: &Cart) -> StudioArt {
     studio_art_with(root, cart, &index, &mut |url| fetch_art(&agent, url))
 }
 
-fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
+fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
     if update::clock_is_wrong(update::now_unix()) {
         let _ = tx.send(ArtEvent::Failed(UpdateFail::Clock));
         return;
@@ -659,14 +684,15 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
         return;
     }
     let agent = update::agent(update::DOWNLOAD_TIMEOUT);
-    let consoles = covers::missing(root);
+    let consoles = covers::targets(root, replace);
     // The handheld run's own end is held back: the console covers follow it, and the run ends
     // once both are done, with both counted.
     let mut ended: Option<(usize, Vec<String>)> = None;
     match load_index(root, &mut get_index) {
-        Ok(index) => fetch_missing_with(
+        Ok(index) => fetch_with(
             root,
             kind,
+            replace,
             &index,
             &|url| fetch_art(&agent, url),
             &|| cancel.load(Ordering::SeqCst),
@@ -706,6 +732,9 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
             let index = &photos.iter().find(|(i, _)| *i == spec.index).expect("loaded").1;
             match cart_photos::fetch_label(root, cart, spec, index, &fetch) {
                 cart_photos::Cut::Saved(path) => {
+                    if replace {
+                        covers::retire_old_label(cart, &path);
+                    }
                     landed += 1;
                     let _ = tx.send(ArtEvent::Landed {
                         stem: cart.stem.clone(),
@@ -743,6 +772,9 @@ fn run(root: &Path, kind: Kind, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {
         };
         match got {
             covers::Got::Landed(path) => {
+                if replace {
+                    covers::retire_old_label(cart, &path);
+                }
                 landed += 1;
                 let _ = tx.send(ArtEvent::Landed {
                     stem: cart.stem.clone(),

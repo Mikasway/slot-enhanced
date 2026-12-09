@@ -202,6 +202,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::PlayControls,
             QuickRow::Shortcuts,
             QuickRow::FetchArt,
+            QuickRow::ReplaceArt,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt,
             QuickRow::Controls,
@@ -861,7 +862,7 @@ fn a_taller_canvas_shows_more_rows_at_the_same_height() {
 }
 
 fn tools_labels() -> Vec<&'static str> {
-    let mut labels = vec!["Gamebit", "RomM", "Fetch Missing Art"];
+    let mut labels = vec!["Gamebit", "RomM", "Fetch Missing Art", "Replace All Art"];
     if cfg!(feature = "nds") {
         labels.push("Fetch Box Art");
     }

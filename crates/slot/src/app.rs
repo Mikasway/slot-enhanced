@@ -3029,6 +3029,7 @@ impl App {
             | QuickRow::RommDisconnect
             | QuickRow::DateTime
             | QuickRow::FetchArt
+            | QuickRow::ReplaceArt
             | QuickRow::Network
             | QuickRow::Wifi
             | QuickRow::Networks
@@ -6692,7 +6693,9 @@ impl App {
 
     fn open_quick_row(&mut self, row: QuickRow) {
         match row {
-            QuickRow::Server | QuickRow::Romm | QuickRow::FetchArt if !self.wifi_up() => {
+            QuickRow::Server | QuickRow::Romm | QuickRow::FetchArt | QuickRow::ReplaceArt
+                if !self.wifi_up() =>
+            {
                 self.set_update(Some(UpdateState::Notice(NetNotice::NoNetwork)));
             }
             #[cfg(feature = "nds")]
@@ -6704,6 +6707,7 @@ impl App {
             }
             QuickRow::About => self.phase = Phase::About,
             QuickRow::FetchArt => self.open_fetch_missing_art(),
+            QuickRow::ReplaceArt => self.open_replace_all_art(),
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => self.open_fetch_box_art(),
             QuickRow::CheckUpdates => self.open_check_for_updates(),
@@ -7221,6 +7225,7 @@ impl App {
             | QuickRow::ControlsInGame
             | QuickRow::LidOff
             | QuickRow::FetchArt
+            | QuickRow::ReplaceArt
             | QuickRow::Network
             | QuickRow::Wifi
             | QuickRow::WifiPower
@@ -13002,15 +13007,20 @@ impl App {
     }
 
     pub fn open_fetch_art(&mut self) {
-        let missing = self
-            .root
-            .as_deref()
-            .map_or(0, |r| {
-                crate::art::rom::missing_art(r).len() + crate::art::covers::missing(r).len()
-            });
+        self.open_fetch_art_for(false);
+    }
+
+    /// The fetch screen, for the games with no picture or, `replace`, for every game: its
+    /// count says how many pictures A will write over.
+    pub fn open_fetch_art_for(&mut self, replace: bool) {
+        let missing = self.root.as_deref().map_or(0, |r| {
+            crate::art::rom::art_targets(r, replace).len()
+                + crate::art::covers::targets(r, replace).len()
+        });
         self.fetch_art = Some(FetchArt::Choice {
             pick: ArtKind::Real,
             missing,
+            replace,
         });
     }
 
@@ -13046,11 +13056,14 @@ impl App {
                     ArtKind::Logo => ArtKind::Real,
                 };
             }
-            (Some(FetchArt::Choice { pick, .. }), Btn::A) => {
-                let kind = *pick;
+            (Some(FetchArt::Choice { pick, replace, .. }), Btn::A) => {
+                let (kind, replace) = (*pick, *replace);
                 self.art_pending += 1;
                 self.hold_wifi();
-                self.art_jobs.ask(ArtJob::FetchMissing(kind));
+                self.art_jobs.ask(match replace {
+                    true => ArtJob::ReplaceAll(kind),
+                    false => ArtJob::FetchMissing(kind),
+                });
                 self.fetch_art = Some(FetchArt::Running(ArtRun::new(kind)));
             }
             (Some(FetchArt::Choice { .. }), Btn::B) => self.fetch_art = None,
@@ -13157,9 +13170,17 @@ impl App {
         };
         match &self.fetch_art {
             None => Vec::new(),
-            Some(FetchArt::Choice { missing, .. }) => vec![
-                "Fetch Missing Art".into(),
-                carts(*missing, "has no art", "have no art"),
+            Some(FetchArt::Choice {
+                missing, replace, ..
+            }) => vec![
+                match replace {
+                    true => "Replace All Art".into(),
+                    false => "Fetch Missing Art".into(),
+                },
+                match replace {
+                    true => carts(*missing, "will be redone", "will be redone"),
+                    false => carts(*missing, "has no art", "have no art"),
+                },
                 "Real Label".into(),
                 "Logo Only".into(),
             ],
@@ -13998,6 +14019,12 @@ impl App {
     fn open_fetch_missing_art(&mut self) {
         if !self.link_active() {
             self.open_fetch_art();
+        }
+    }
+
+    fn open_replace_all_art(&mut self) {
+        if !self.link_active() {
+            self.open_fetch_art_for(true);
         }
     }
 

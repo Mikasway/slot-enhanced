@@ -39,11 +39,24 @@ pub fn folder(platform: Platform) -> &'static str {
 
 /// The console games on the card with no picture of their own.
 pub fn missing(root: &Path) -> Vec<Cart> {
+    targets(root, false)
+}
+
+/// The console games a run fetches for: those with no picture, or every one when it replaces.
+pub fn targets(root: &Path, replace: bool) -> Vec<Cart> {
     slot_store::scan(root)
         .unwrap_or_default()
         .into_iter()
-        .filter(|c| c.label.is_none() && system(c.platform).is_some())
+        .filter(|c| (replace || c.label.is_none()) && system(c.platform).is_some())
         .collect()
+}
+
+/// A replaced picture saved under another name (a .jpg the player put there, now a .png)
+/// would leave two: the old one goes.
+pub fn retire_old_label(cart: &Cart, new: &Path) {
+    if let Some(old) = cart.label.as_deref().filter(|old| *old != new) {
+        let _ = std::fs::remove_file(old);
+    }
 }
 
 /// `s` as a URL path segment.

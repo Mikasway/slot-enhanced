@@ -97,9 +97,15 @@ fn cached_line(line: &str, key: &str, len: u64, secs: u64) -> Option<u32> {
 }
 
 pub fn missing_art(root: &Path) -> Vec<Cart> {
+    art_targets(root, false)
+}
+
+/// The handheld carts a run fetches for: those with no picture, or every one when the run
+/// replaces the pictures already there.
+pub fn art_targets(root: &Path, replace: bool) -> Vec<Cart> {
     slot_store::scan(root)
         .unwrap_or_default()
         .into_iter()
-        .filter(|c| c.label.is_none() && !c.platform.is_console())
+        .filter(|c| (replace || c.label.is_none()) && !c.platform.is_console())
         .collect()
 }

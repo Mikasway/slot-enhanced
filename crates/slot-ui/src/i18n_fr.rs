@@ -350,6 +350,8 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
     ("Game Boy Color clear", "Game Boy Color transparent"),
     ("Boktai clear", "Boktai transparent"),
     ("Disc", "Disque"),
+    ("Replace All Art", "Remplacer les images"),
+    ("1 cart will be redone", "1 image sera remplacée"),
     ("1 cart has no art", "1 jeu sans image"),
     ("the server", "le serveur"),
     ("was denied", "a été refusée"),
@@ -370,6 +372,7 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
 ];
 
 pub(crate) const TEMPLATES: &[(&str, &str)] = &[
+    ("{n} carts will be redone", "{n} images seront remplacées"),
     ("{n} carts have no art", "{n} jeux sans image"),
     ("{n} of {n}", "{n} sur {n}"),
     ("{} was forgotten", "{} oublié"),
