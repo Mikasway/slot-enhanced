@@ -1,95 +1,157 @@
-# slot-enhanced
+<p align="center"><img src=".github/resources/slot-enhanced-hero.png" alt="Les cartouches, disques et UMD de slot-enhanced : Game Boy, GBA, NES, Famicom, Super Nintendo, Mega Drive, Master System, Game Gear, PlayStation et PSP" width="100%"></p>
 
-**slot-enhanced** est un fork de [slot.](https://github.com/slot-cfw/slot) v1.16.0 pour les
-consoles Anbernic H700 en 3:2 (**RG34XXSP, RG35XXH, RG35XXSP**…). Il garde tout ce que fait slot
-pour le Game Boy, le Game Boy Color et la GBA, et ajoute quatre consoles de salon et portables,
-rangées sur les mêmes étagères.
+<h1 align="center">slot-enhanced</h1>
 
-**[Télécharger la dernière version](https://github.com/Mikasway/slot-enhanced/releases/latest)**
-— copie le contenu du zip à la racine de la carte SD et lis `LISEZMOI.txt`. Les versions suivantes
-s'installent depuis la console : *Réglages > Système > Mises à jour*.
+<p align="center">
+<b>slot., avec dix consoles sur ses étagères.</b><br>
+Un fork de <a href="https://github.com/slot-cfw/slot">slot.</a> pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP…
+</p>
 
-## Ce que slot-enhanced ajoute à slot
+<p align="center">
+<a href="https://github.com/Mikasway/slot-enhanced/releases/latest"><img src="https://img.shields.io/github/v/release/Mikasway/slot-enhanced?style=for-the-badge&label=version&color=7a5fd0" alt="Dernière version"></a>
+<a href="https://github.com/Mikasway/slot-enhanced/releases"><img src="https://img.shields.io/github/downloads/Mikasway/slot-enhanced/total?style=for-the-badge&color=3f8f62" alt="Téléchargements"></a>
+<img src="https://img.shields.io/badge/H700-RG34XXSP%20·%20RG35XXH%20·%20RG35XXSP-555?style=for-the-badge" alt="Consoles">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-c0392b?style=for-the-badge" alt="GPL-3.0"></a>
+</p>
 
-### Nouvelles consoles
+<p align="center">
+<a href="https://github.com/Mikasway/slot-enhanced/releases/latest"><b>⬇ Télécharger</b></a> ·
+<a href="#installation"><b>Installer</b></a> ·
+<a href="#consoles"><b>Consoles</b></a> ·
+<a href="#sources-et-crédits"><b>Crédits</b></a>
+</p>
 
-| Console | Émulateur | Sur l'étagère |
-|---|---|---|
-| **NES** | FCEUmm | vraie cartouche NES, avec sa vraie étiquette |
-| **Super Nintendo** | Snes9x 2005 Plus (rapide, par défaut) ou Snes9x (précis) | vraie cartouche US ou PAL / Super Famicom selon la région du jeu |
-| **PlayStation** | PCSX ReARMed | disque avec sa vraie sérigraphie |
-| **PSP** | PPSSPP autonome d'Anbernic (GPU), ou cœur PPSSPP intégré en secours | UMD avec l'écran titre du jeu |
+---
 
-- **PlayStation** : changement de disque pour les jeux multi-disques (`.m3u`, menu en jeu > Disque),
-  sticks analogiques transmis comme une manette DualShock, rendu graphique sur un second cœur du
-  processeur, L2/R2, avance rapide (SELECT + R2).
-- **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic, livré dans `System/PPSSPP`
-  avec les bibliothèques dont il a besoin ; il revient quand on quitte PPSSPP. S'il ne peut pas
-  démarrer, slot repasse les jeux PSP sur son cœur intégré.
-- **Super Nintendo** : un jeu déjà commencé sous Snes9x y reste, pour garder sa sauvegarde de reprise.
+Dans slot., chaque jeu est une **cartouche sur une étagère** : on la choisit, on l'insère, on joue.
+slot-enhanced garde tout ce que slot fait pour le Game Boy, le Game Boy Color et la GBA, et range
+à côté **la NES, la Super Nintendo, la Mega Drive, la Master System, la Game Gear, la PlayStation et
+la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
 
-### Image et confort de jeu
+## Points forts
 
-- Filtres pour les consoles : **Net, Brut, Lisse, Lignes, CRT, LCD 1x, LCD PSP**
-  (SELECT + A/B, ou menu en jeu > Écran), image plein écran ou format d'origine (SELECT + Y).
-- **Avance rapide réelle** sur les consoles : les images non affichées ne sont ni recopiées ni
-  dessinées.
-- **Processeur à pleine vitesse** pendant les jeux console, rendu à son réglage habituel ensuite.
-- Retour arrière désactivé par défaut sur NES et SNES (leurs sauvegardes d'état sont lourdes),
-  activable dans le menu en jeu ; absent sur PS1 et PSP.
+- 🎮 **Dix consoles, une seule étagère.** Game Boy, GBC, GBA, NES, SNES, Mega Drive, Master System,
+  Game Gear, PS1 et PSP, avec les bons émulateurs déjà installés.
+- 🧩 **De vraies cartouches.** Chaque jeu prend la forme et la couleur de sa cartouche d'origine,
+  d'après sa région et son éditeur : NES ou Famicom (Namco, Konami…), SNES US ou Super Famicom,
+  Mega Drive européenne, japonaise, EA, Accolade, Codemasters, Virtua Racing, Sonic & Knuckles,
+  Master System ou Mark III… et Zelda en or.
+- 🏷️ **De vraies étiquettes.** *Récupérer les images* découpe l'étiquette dans une photo de la vraie
+  cartouche, la sérigraphie dans une photo du vrai disque PS1, et pose la photo du vrai UMD sur les
+  jeux PSP.
+- 🚀 **La PSP à pleine vitesse.** Les jeux PSP passent par le PPSSPP de l'OS Anbernic, qui utilise
+  le GPU ; slot revient tout seul quand on quitte le jeu.
+- ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
+  PS1 sur un second cœur, avance rapide réelle.
+- 🖼️ **Filtres d'image** : Net, Brut, Lisse, Lignes, CRT, LCD 1x et LCD PSP, plein écran ou format
+  d'origine.
+- 🇫🇷 **En français**, ou en anglais au choix.
+- 🔄 **Mises à jour depuis la console**, directement depuis ce dépôt.
 
-### Images des jeux
+## Installation
 
-- *Réglages > Réseau > Récupérer les images* trouve, pour chaque jeu sans image : la **vraie
-  étiquette** des cartouches NES et SNES (découpée dans une photo de la vraie cartouche), la
-  **vraie sérigraphie** des disques PS1, l'**écran titre** des jeux PSP.
-- *Réglages > Réseau > Remplacer les images* refait toutes les images, celles déjà présentes
-  comprises.
+1. Télécharge `slot-enhanced-vX.Y.Z-h700.zip` dans les
+   [releases](https://github.com/Mikasway/slot-enhanced/releases/latest).
+2. Copie le contenu du zip à la racine de la carte SD de slot (par-dessus slot v1.16.0) : tes jeux,
+   sauvegardes et réglages sont gardés.
+3. Range tes jeux dans `Games/<CONSOLE>` (voir le tableau), puis lance la console.
 
-### Interface et système
+Les versions suivantes s'installent depuis la console : *Réglages > Système > Mises à jour*.
+Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 
-- Interface **en français** par défaut, en anglais au choix (*Réglages > Système > Langue*).
-- **Mises à jour depuis ce dépôt** : la console lit les releases de slot-enhanced ; BaseOS reste
-  sur le canal officiel. Les mises à jour du slot officiel ne sont plus proposées, car elles
-  remplaceraient slot-enhanced et effaceraient les cœurs ajoutés.
-- Corrections propres au fork, dont le gel à la sortie d'un jeu SNES (une boucle dans le menu)
-  et un chien de garde qui note dans `Logs/slot.log` ce que faisait slot s'il se fige.
+## Consoles
+
+| Console | Dossier | Émulateur | Sur l'étagère |
+|---|---|---|---|
+| **Game Boy / Color** | `GB` `GBC` | mGBA, Gambatte | cartouche Game Boy |
+| **Game Boy Advance** | `GBA` | mGBA, gpSP | cartouche GBA |
+| **NES / Famicom** | `NES` | FCEUmm | cartouche NES ou Famicom, avec sa vraie étiquette |
+| **Super Nintendo** | `SNES` | Snes9x 2005 Plus (rapide) ou Snes9x (précis) | cartouche US ou Super Famicom / PAL |
+| **Mega Drive / Genesis** | `MD` | Genesis Plus GX | cartouche de la région et de l'éditeur |
+| **Master System** | `SMS` | Genesis Plus GX | cartouche Master System ou Mark III |
+| **Game Gear** | `GG` | Genesis Plus GX | cartouche Game Gear |
+| **PlayStation** | `PS1` | PCSX ReARMed | disque avec sa vraie sérigraphie |
+| **PSP** | `PSP` | PPSSPP d'Anbernic (GPU), cœur PPSSPP en secours | UMD |
+
+- **PlayStation** : changement de disque (`.m3u`, menu en jeu > Disque), sticks analogiques
+  (manette DualShock), L2/R2, avance rapide (SELECT + R2).
+- **Mega Drive** : manette 6 boutons (L1/X/R1 = X/Y/Z, SELECT = Mode).
+- **Super Nintendo** : un jeu commencé sous Snes9x y reste, pour garder sa sauvegarde de reprise.
+- **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
+  S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré.
+
+## Images des jeux
+
+*Réglages > Réseau > Récupérer les images* (Wi-Fi) habille chaque jeu qui n'a pas encore d'image :
+
+| Console | Image |
+|---|---|
+| NES, Famicom, SNES, Mega Drive, Master System, Game Gear | la vraie étiquette, découpée dans une photo de la cartouche de la bonne région |
+| PlayStation | la vraie sérigraphie du disque (sinon la jaquette) |
+| PSP | la photo du vrai UMD (sinon l'écran titre) |
+
+*Remplacer les images*, juste en dessous, refait tout, images existantes comprises. On peut aussi
+poser ses propres images dans `Labels/<CONSOLE>/<nom du jeu>.png`.
+
+## Commandes en jeu
+
+| Touches | Action |
+|---|---|
+| **SELECT + A / B** | filtre d'image précédent / suivant |
+| **SELECT + Y** | plein écran ⇄ format d'origine |
+| **SELECT + R2** | avance rapide (PS1) |
+| **Menu en jeu** | écran, filtres, disque (PS1), cœur SNES, retour arrière… |
 
 ## Sources et crédits
 
 slot-enhanced réunit le travail de beaucoup de monde :
 
-- **[slot.](https://github.com/slot-cfw/slot)** (slot-cfw), le frontend Game Boy sur lequel tout
-  repose, et **BaseOS**, le système qui le fait tourner.
+- **[slot.](https://github.com/slot-cfw/slot)** (Brandon Kowalski, slot-cfw) : le frontend sur lequel
+  tout repose, son art par [Markus](https://github.com/MarkusMaribu), et **BaseOS**, le système qui
+  le fait tourner.
+- **[slot. for Android](https://github.com/Baggio94/slot-for-android)** (Baggio94) : les moules des
+  cartouches NES / Famicom, Super Nintendo, Mega Drive, Master System et Game Gear, dessinés par
+  Siham d'après les captures *support-2D* de [ScreenScraper](https://www.screenscraper.fr), et le
+  choix de la forme et de la couleur de chaque cartouche (`home.rs`, `famicom.tsv`,
+  `home_shells.tsv`).
 - **[slot.ps1](https://github.com/gmaster1998/slot.ps1)** (gmaster1998) : le point de départ de la
   prise en charge de la PlayStation et de la Super Nintendo.
-- **[Slot. for the TrimUI Brick](https://github.com/LordNordyx/Slot-Brick)** (LordNordyx) : les
-  dessins des cartouches NES et SNES, les cœurs FCEUmm, Snes9x et PCSX ReARMed précompilés, les
-  listes de photos de cartouches et la méthode de découpage des étiquettes, la recherche des noms
-  de jeux (`thumbs.rs`).
+- **[Slot. for the TrimUI Brick](https://github.com/LordNordyx/Slot-Brick)** (LordNordyx) : les cœurs
+  FCEUmm, Snes9x et PCSX ReARMed précompilés, les listes de photos NES, Famicom, SNES et PS1, la
+  méthode de découpage des étiquettes et son générateur de listes (adapté ici dans
+  `tools/make-cart-labels.py` pour la PSP et les consoles Sega), la recherche des noms de jeux
+  (`thumbs.rs`).
 - **[Anbernic H700 StockOS Modification](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification)**
   (cbepx-me) : la référence qui a montré comment l'OS Anbernic lance son PPSSPP.
 - **L'OS d'origine Anbernic** : le PPSSPP autonome, sa SDL avec le pilote « mali » et sa
   configuration. Le pilote GPU Mali, propriétaire, n'est pas publié ici.
-- Émulateurs libretro : [FCEUmm](https://github.com/libretro/libretro-fceumm),
-  [Snes9x](https://github.com/libretro/snes9x),
+- Émulateurs : [mGBA](https://github.com/mgba-emu/mgba), [gpSP](https://github.com/libretro/gpsp),
+  [Gambatte](https://github.com/libretro/gambatte-libretro),
+  [FCEUmm](https://github.com/libretro/libretro-fceumm), [Snes9x](https://github.com/libretro/snes9x),
   [Snes9x 2005](https://github.com/libretro/snes9x2005) (compilé pour le H700),
+  [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) (Eke-Eke, Charles MacDonald ;
+  compilé pour le H700, licence non commerciale),
   [PCSX ReARMed](https://github.com/libretro/pcsx_rearmed),
   [PPSSPP](https://github.com/hrydgard/ppsspp) v1.20.4 (compilé pour le H700, avec le correctif de
   `cores/ppsspp`).
-- Images : la [LaunchBox Games Database](https://gamesdb.launchbox-app.com) (photos de cartouches
-  et de disques) et [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails)
-  (jaquettes et écrans titres).
+- Images : la [LaunchBox Games Database](https://gamesdb.launchbox-app.com) (photos de cartouches,
+  de disques et d'UMD) et [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails)
+  (jaquettes et écrans titres). Les photos sont téléchargées par la console et restent la propriété
+  de leurs auteurs.
 - Filtres : lcd1x de jdgleaver (d'après lcd3x de Gigaherz) et psp_color de hunterk et Pokefan531.
 
 Le détail des licences est dans `System/licenses/` de chaque release, avec le patch complet de
-slot-enhanced par rapport à slot v1.16.0.
+slot-enhanced par rapport à slot v1.16.0. slot-enhanced est un projet non officiel, sans lien avec
+les auteurs de slot. ni avec Anbernic.
 
 ## Développement
 
 - Construire et publier une release : `tools/make-enhanced-release.sh VERSION` produit le zip et
   `versions.json` ; une branche `release-vVERSION` qui les contient est publiée par le workflow
-  *Publish release* puis supprimée.
+  *Publish release*, puis supprimée.
+- Refaire les listes de photos d'étiquettes : pousser une branche `cart-labels-*` ; le workflow
+  *Cart label lists* lance `tools/make-cart-labels.py` et y ajoute les listes et des photos
+  d'exemple pour vérifier les découpes.
 - Le cœur PPSSPP libretro se construit avec `cores/ppsspp/build.sh`.
 
 La suite de cette page est le README d'origine de slot.
