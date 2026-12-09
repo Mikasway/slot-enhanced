@@ -135,11 +135,13 @@ pub fn run() {
     let (mut repeats, mut shown_at) = (0u32, None::<Instant>);
     let mut stages = Stages::default();
     let mut bottom_blank = false;
+    #[cfg(target_os = "linux")]
     slot::watchdog::start();
     let mut cpu = slot::cpu_boost::CpuBoost::new();
     loop {
         pacer.wait();
         cpu.set(frontend.app().wants_cpu_boost());
+        #[cfg(target_os = "linux")]
         slot::watchdog::beat(
             frontend.frames_published(),
             matches!(frontend.app().phase(), slot::app::Phase::Playing { .. }),
