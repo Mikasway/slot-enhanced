@@ -11065,6 +11065,11 @@ impl App {
         if !app.is_file() || !script.is_file() {
             return false;
         }
+        // psp.sh leaves this when PPSSPP could not start at all: the core plays instead.
+        if root.join("System/PPSSPP/broken").exists() {
+            eprintln!("slot: psp: PPSSPP is marked broken, playing on the core");
+            return false;
+        }
         let Some(rom) = self.shelf().carts.get(at).map(|c| c.rom.clone()) else {
             return false;
         };

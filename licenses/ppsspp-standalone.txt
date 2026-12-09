@@ -1,0 +1,13 @@
+System/PPSSPP/ holds the standalone PPSSPP of Anbernic's H700 OS (PPSSPPSDL, reporting
+v1.19.3-1053-g03ee74c03c, built from https://github.com/hrydgard/ppsspp at commit 03ee74c03c;
+GPL-2.0-or-later, source at that commit) with its assets, and the runtime it was built against,
+taken from the same OS (Ubuntu 22.04 arm64):
+  lib/ld-linux-aarch64.so.1, libc.so.6, libm.so.6, libdl.so.2, libpthread.so.0, librt.so.1
+      GNU C Library 2.35, LGPL-2.1-or-later (https://www.gnu.org/software/libc/)
+  lib/libstdc++.so.6, lib/libgcc_s.so.1
+      GCC 12 runtime, GPL-3.0 with the GCC Runtime Library Exception (https://gcc.gnu.org/)
+  lib/libz.so.1   zlib 1.2.11, zlib license
+  lib/libSDL2-2.0.so.0   SDL 2.28.5 with Anbernic's "mali" video driver, zlib license
+      (https://github.com/libsdl-org/SDL)
+slot-enhanced only changed PPSSPPSDL's ELF interpreter and rpath (patchelf) and stripped its
+debug information. Settings in PSP/SYSTEM/ are Anbernic's, with French and slot's game folder.

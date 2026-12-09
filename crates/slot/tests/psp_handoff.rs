@@ -52,3 +52,11 @@ fn without_ppsspp_a_psp_game_plays_on_the_core() {
     assert!(!a.relaunching());
     assert!(matches!(a.phase(), Phase::Inserting { .. }), "{:?}", a.phase());
 }
+
+#[test]
+fn a_ppsspp_that_could_not_start_leaves_psp_games_to_the_core() {
+    let d = psp_card(true);
+    std::fs::write(d.path().join("System/PPSSPP/broken"), b"exit 127").unwrap();
+    let a = App::boot(d.path());
+    assert!(!a.relaunching(), "slot handed a game to a PPSSPP marked broken");
+}
