@@ -22,6 +22,7 @@ Ancient Chozo	3afff1c2-b842-4f50-8b98-66ff221a9092.png
 Arcana: Seal of Rimsala	b80125a2-1dff-44e3-a33a-a162479e7529.png
 Attack of the PETSCII Robots (USA)	r2_7fc53387-26a4-484a-bbd1-f65586f0c996.png
 Axelay (USA)	65a5eca0-495c-4897-a3b7-b702d13fbfdd.png
+Ayrton Senna Racing (Brazil)	a474da7e-3f06-4537-a0ef-a59e872840df.png
 B.O.B. (USA)	r2_446beda9-d43e-47dc-ad71-b3c43f67329f.png
 BS F-Zero Deluxe (USA)	r2_e574afdc-32b4-40b0-9bc4-eeae53e4fd6f.png
 BS The Legend of Zelda: Fourth Quest  (USA)	4097248c-882b-4c0b-88ef-a4dcb8624b5c.png
@@ -43,6 +44,21 @@ California Games 2 (USA)	36e4b9a2-1dc0-4b39-a28e-4e09a265186a.png
 California Games II (USA)	36e4b9a2-1dc0-4b39-a28e-4e09a265186a.png
 Call of Cthulhu (USA)	0da8da17-ac8f-4fe4-ba2b-e68368e2bbda.png
 Call of Cthulhu (USA)	e417efed-c99b-45c7-9c58-bb1908372d09.png
+Campeonato Brasileiro 95 (Brazil)	d57dead7-dade-43f1-8126-9abd4f032f36.png
+Campeonato Brasileiro 96 (Brazil)	3d9ad499-f3a1-4dd5-9a62-1067425a6d46.png
+Campeonato Brasileiro 96 (Brazil)	b5988a57-5777-4937-8c6b-5b10cb779d9d.png
+Campeonato Brasileiro 96 (Brazil)	f911b4dd-68f2-4c8e-9daf-3d48d69f0606.png
+Campeonato Brasileiro II (Brazil)	066aca1f-6695-452e-befc-b58941c44ecd.png
+Campeonato Brasileiro II (Brazil)	92606b6d-c0f4-47d8-83bf-ec38f139d6b8.png
+Campeonato Brasileiro II (Brazil)	e7045e06-78da-4c44-bea6-2a6adf5f07d9.png
+Campeonato Brasileiro III (Brazil)	3d9ad499-f3a1-4dd5-9a62-1067425a6d46.png
+Campeonato Brasileiro III (Brazil)	b5988a57-5777-4937-8c6b-5b10cb779d9d.png
+Campeonato Brasileiro III (Brazil)	f911b4dd-68f2-4c8e-9daf-3d48d69f0606.png
+Campeonato brasileiro 1 (Brazil)	d57dead7-dade-43f1-8126-9abd4f032f36.png
+Campeonato brasileiro 2 (Brazil)	066aca1f-6695-452e-befc-b58941c44ecd.png
+Campeonato brasileiro 2 (Brazil)	92606b6d-c0f4-47d8-83bf-ec38f139d6b8.png
+Campeonato brasileiro 2 (Brazil)	e7045e06-78da-4c44-bea6-2a6adf5f07d9.png
+Campeonato brasileiro 95 (Brazil)	d57dead7-dade-43f1-8126-9abd4f032f36.png
 Captain America & the Avengers (USA)	290677b4-bb2a-41ca-8681-e4bd9f92d86a.png
 Captain America and the Avengers (USA)	290677b4-bb2a-41ca-8681-e4bd9f92d86a.png
 Captain Toad Treasure Tracker (USA)	51f0e430-cebb-46f7-a4bb-720c88da457d.png
@@ -58,6 +74,7 @@ College Football USA '97: The Road to New Orleans (USA)	62c0243f-568d-4620-9891-
 College Football USA 97 (USA)	62c0243f-568d-4620-9891-3efb41122702.png
 Contra III: The Alien Wars (USA)	26ec5c9e-fa4e-4968-8ac8-15aefa443221.png
 Crash Bandicoot and the Retro Dimension (USA)	r2_52017bd7-cac7-489b-bc75-80cb3bf0c02a.png
+Crash Bandicoot e a Dimensão Retrô (USA)	r2_52017bd7-cac7-489b-bc75-80cb3bf0c02a.png
 Cybernator (USA)	8faa0844-3ec0-447e-b736-1cc8ded9c22d.png
 DKC2 Unveiled (USA)	493015f1-2ec6-4d35-8d87-078636895b66.png
 Demon's Crest (USA)	79d61038-2c7d-4bdc-b556-f6b96a750011.png
@@ -87,6 +104,10 @@ Eye of the Beholder (USA)	r2_1e768708-26ae-4930-8673-e447c7a2728f.png
 Eyeless: Director's Cut (USA)	f9484a94-156c-4a5b-9906-1dea0c42787e.png
 FFVI: Return of the Dark Sorcerer	73903f41-0d77-4c29-9986-15baa8c9a2d8.png
 FFVI: The Eternal Crystals (USA)	00eec579-c928-445c-bad7-845b9e6f7253.png
+FIFA 98 (Brazil)	e4be72e1-45ef-4a82-99e8-e10e383d12da.png
+FIFA 98: Road to World Cup (Brazil)	e4be72e1-45ef-4a82-99e8-e10e383d12da.png
+FIFA: A Caminho Da Copa 98 (Brazil)	e4be72e1-45ef-4a82-99e8-e10e383d12da.png
+FIFA: Road to World Cup 98 (Brazil)	e4be72e1-45ef-4a82-99e8-e10e383d12da.png
 Final Fantasy II (USA)	8241ef7b-1832-4e46-8961-10c712fa3e4e.png
 Final Fantasy IV (USA)	8241ef7b-1832-4e46-8961-10c712fa3e4e.png
 Final Fantasy VI: Eternal Crystals (USA)	00eec579-c928-445c-bad7-845b9e6f7253.png
@@ -96,6 +117,17 @@ Final Fight 2 (USA)	1f59b018-c923-431b-8625-384ddffe09e8.png
 Firestriker (USA)	r2_5c0437da-3921-46f0-ae01-81375edf16c2.png
 Futbol Excitante Horrible Oye	aaf0c228-e534-44a4-8f85-a81d6b21ffbb.png
 Futbol World Cup France 98 (World)	4f8c6682-49c7-4d2a-9847-2f8d1cac7b79.png
+Futebol Brasileiro '96 (Brazil)	3d9ad499-f3a1-4dd5-9a62-1067425a6d46.png
+Futebol Brasileiro '96 (Brazil)	b5988a57-5777-4937-8c6b-5b10cb779d9d.png
+Futebol Brasileiro '96 (Brazil)	f911b4dd-68f2-4c8e-9daf-3d48d69f0606.png
+Futebol brasileiro 1 (Brazil)	d57dead7-dade-43f1-8126-9abd4f032f36.png
+Futebol brasileiro 2 (Brazil)	066aca1f-6695-452e-befc-b58941c44ecd.png
+Futebol brasileiro 2 (Brazil)	92606b6d-c0f4-47d8-83bf-ec38f139d6b8.png
+Futebol brasileiro 2 (Brazil)	e7045e06-78da-4c44-bea6-2a6adf5f07d9.png
+Futebol brasileiro 95 (Brazil)	d57dead7-dade-43f1-8126-9abd4f032f36.png
+Futebol brasileiro II (Brazil)	066aca1f-6695-452e-befc-b58941c44ecd.png
+Futebol brasileiro II (Brazil)	92606b6d-c0f4-47d8-83bf-ec38f139d6b8.png
+Futebol brasileiro II (Brazil)	e7045e06-78da-4c44-bea6-2a6adf5f07d9.png
 GP-1 (USA)	c1ddb084-4ee0-41c3-a436-2793d00029e6.png
 Gemfire (USA)	r2_48e7d6f0-9121-4611-9be3-9bf5c5442102.png
 Genghis Khan II Clan of the Gray Wolf (USA)	392761cb-73b8-448a-b83b-c5690330fe37.png
@@ -153,6 +185,7 @@ Mario Goes to Brazil (USA)	ffc77a53-d752-4990-ac23-0e88c9fe0ff2.png
 Mario In Japan (USA)	53df875e-41cf-4958-a3c6-500be91ff649.png
 Mario Legacy: Super Mario World (USA)	69da501e-cb1d-4ee9-b00b-496fa4d82d0a.png
 Mario Paint (USA)	1f524c3c-a517-4684-8f56-a185dc28e25e.png
+Mario and Luigi: Starlight Island Adventure (USA)	45b9084a-3180-45ab-87c4-89c8cf049aa9.png
 Mario in Castlevania: The Perfect Night (USA)	87e71cf9-0c5c-4223-bac0-1dbc562409d8.png
 Mario is Missing! (USA)	6b86db87-17bd-4f49-9724-2edec2262890.png
 Mario is Missing! Done Right (World)	42637807-e009-4bd7-a9a1-e47677ce7e5d.png
@@ -195,6 +228,7 @@ Phalanx (USA)	344b2062-5646-415c-bbf4-2fcbc7399af6.png
 Phalanx: The Enforce Fighter A-144 (USA)	344b2062-5646-415c-bbf4-2fcbc7399af6.png
 Phantom 2040 (USA)	r2_dfb197a1-5508-4231-984b-d18b74738720.png
 Picachu (USA)	9c811f74-e43c-4dd2-adeb-b350bfb578bb.png
+Pilotwings (Brazil)	8a0ab899-f333-42fa-ac25-b1b425ce8d81.png
 Pilotwings (USA)	5740893b-d1ed-4c92-952c-957b4971fdeb.png
 Pinball Dreams (USA)	902e2010-c2c2-4e02-875a-2ca411422486.png
 Pocket Monster (USA)	9c811f74-e43c-4dd2-adeb-b350bfb578bb.png
@@ -211,9 +245,14 @@ RoboCop Versus The Terminator (USA)	d9c866a0-3555-4567-809f-e19787646659.png
 SMB4 The Mystery Of The Five Stones (World)	5d149269-b99d-4d98-a771-51cef2262735.png
 SMKH (World)	56600fe6-d555-4b6e-9f65-50bdc92a1bef.png
 SMW - Bowser's return (USA)	d11c7e01-495d-4fc6-aaa6-d4de2cac1d16.png
+SMW 2012: Master Hand's Doomsday (USA)	9c6445fd-f50d-45c9-9f42-5503c2a3d456.png
+SMW O Resgate da Princesa (USA)	fc67fcd8-aac3-4c35-92b8-831cad7fee0f.png
+SMW O Resgate da Princesa 2 - A Jornada de Luigi! (Brazil)	733fec75-830d-4059-8d43-43c8bbc08c8d.png
+SMW O Resgate da Princesa 3: A Reviravolta (USA)	18916e7e-f7f0-4861-a171-bb6ffcb58f77.png
 SMW Returns (USA)	99195618-e40b-4095-a01f-c2ee55a92c3c.png
 SMW Returns 2 (World)	c1ff692f-5fa4-4963-991e-fb0f58174f6a.png
 SMW The Princess Rescue (USA)	fc67fcd8-aac3-4c35-92b8-831cad7fee0f.png
+SMW The Princess Rescue 2: Luigi's Journey! (Brazil)	733fec75-830d-4059-8d43-43c8bbc08c8d.png
 SMW The Princess Rescue 3: The Turnabout (USA)	18916e7e-f7f0-4861-a171-bb6ffcb58f77.png
 SMW2+3: The Essence Star	cd86d50b-6cac-4471-aa06-b4219c74db0a.png
 SMW: Captain Toad Treasure Tracker (USA)	51f0e430-cebb-46f7-a4bb-720c88da457d.png
@@ -260,6 +299,7 @@ Super Ghouls 'n Ghosts (USA)	73857c53-dcad-424b-b3de-30231ea419ce.png
 Super Ghouls N Ghosts (USA)	73857c53-dcad-424b-b3de-30231ea419ce.png
 Super Ghouls and Ghosts (USA)	73857c53-dcad-424b-b3de-30231ea419ce.png
 Super Ghouls'n Ghosts (USA)	73857c53-dcad-424b-b3de-30231ea419ce.png
+Super Guerra nas Estrelas: O Retorno de Jedi (USA)	73453c0d-29d1-41bd-9e3b-50a8107b8f3f.png
 Super High Impact (USA)	54cbdeb6-8580-46c2-9d53-a0519d94b5c5.png
 Super Isikoro Mario World (USA)	1ed31c41-f310-48c9-a22f-39673849b93b.png
 Super Junkoid (USA)	a57da8c8-c39d-4de1-92c7-77217c7bf0df.png
@@ -273,6 +313,7 @@ Super Mario Bros. 3X (World)	5ed1774f-14b2-4a7a-b895-37bbc7776949.png
 Super Mario Bros. 4: The Mystery of the Five Stones (World)	5d149269-b99d-4d98-a771-51cef2262735.png
 Super Mario Bros. The Invaders of Mushroom Kingdom (USA)	978f687b-83f7-4f2d-9324-ff5ee3072781.png
 Super Mario Flash 2: SMW Remake (USA)	97b104d4-87e1-43f0-a838-1f2a1894766b.png
+Super Mario Kart (Brazil)	r2_6297bd5f-131f-4f17-aefe-338568caaed6.png
 Super Mario Kart (USA)	r2_64fc18a5-df87-4afa-8a8a-d238f62549fc.png
 Super Mario Kart - Horizons (World)	56600fe6-d555-4b6e-9f65-50bdc92a1bef.png
 Super Mario Kart PowerFest 94 (USA)	88ff7aef-2c18-4cda-93e1-af585fb51a00.png
@@ -315,7 +356,10 @@ Super Mario World: DomenyX vs Coronavirus (USA)	ea795493-645b-438f-a92a-c5084503
 Super Mario World: Expansion Deluxe  (World)	9608dd4f-03e6-427a-a1a0-bd5d38b511b1.png
 Super Mario World: Hack Special Edition 1.5 (World)	114644f8-601f-4ac4-8327-e0fcffdaa1c0.png
 Super Mario World: Luigi & The Island of Mystery (USA)	b4b14034-eb51-426a-b636-73c4adb847a2.png
+Super Mario World: Mario & Luigi: Starlight Island Adventure (USA)	45b9084a-3180-45ab-87c4-89c8cf049aa9.png
+Super Mario World: Mario and Luigi: Starlight Island Adventure (USA)	45b9084a-3180-45ab-87c4-89c8cf049aa9.png
 Super Mario World: Mario is Missing! Done Right (World)	42637807-e009-4bd7-a9a1-e47677ce7e5d.png
+Super Mario World: Panic in the Mushroom Kingdom (USA)	0b42b832-60f4-484c-bbba-c31a91fed689.png
 Super Mario World: Return to Dinosaur Land (World)	5be62afe-240f-4d24-87e0-103d45c5ab78.png
 Super Mario World: SMW Returns 2 (World)	c1ff692f-5fa4-4963-991e-fb0f58174f6a.png
 Super Mario World: SMW2+3: The Essence Star	cd86d50b-6cac-4471-aa06-b4219c74db0a.png
@@ -371,6 +415,7 @@ Toad's World 2 (Canada)	r2_0a2d7565-132e-4c23-9ae5-f1905f865c2c.png
 Tommy Moe's Winter Extreme: Skiing & Snowboarding (USA)	r2_2070ae79-a502-4550-8524-7e433f78bfc6.png
 True Golf Classics: Waialae Country Club (USA)	937822b6-4a23-4dcb-8928-5e218eb1b750.png
 U.N. Squadron (USA)	r2_545980d4-fd5e-4861-8230-3dc2d8648897.png
+Uma Aventura Xalabaias (USA)	2993527b-ca9b-4c52-a70c-88e257d653f3.png
 Vegas Stakes (USA)	89556f03-b7a0-44a7-af3d-017467bc68ea.png
 Wild Guns (USA)	e14e7763-638a-43a9-bcb6-2e68e82fc13f.png
 Wolverine: Feral Instinct (USA)	f8bde157-a091-4636-a992-0e562e738688.png

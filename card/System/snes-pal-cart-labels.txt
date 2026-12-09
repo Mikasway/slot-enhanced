@@ -280,6 +280,7 @@ Disney's The Lion King (France)	fc365435-1b5e-43a8-852e-b7ff2e3f88c1.png
 Do-Re-Mi Fantasy: Milon no Dokidoki Daibouken (Japan)	r2_ccf73973-ed9f-4057-9fef-590c9f219073.png
 DoReMi Fantasy: Milon no DokiDoki Daibouken (Japan)	r2_ccf73973-ed9f-4057-9fef-590c9f219073.png
 Dokapon Gaiden: Honoo No Audition (Japan)	7513f506-efb1-4fb6-bc63-fd15901546a8.png
+Dolucky no Kusayakiu (Japan)	r2_dcd907c3-ee2b-48dc-a31d-00d738ab6d5c.png
 Donald Duck no Mahou no Boushi (Europe)	c14229ce-96ed-433b-b262-162de8266d74.png
 Doomsday Warrior (Japan)	r2_46129c15-f55a-4006-8935-42587a5192c2.png
 Dottie Flowers (Japan)	32593f5d-64d9-4e72-80a2-4ac9a4e93b2c.png
@@ -368,6 +369,7 @@ First Queen (Japan)	f7172565-2cc5-447d-bdc3-676b52b9017a.png
 First Queen: Ornic Senki (Japan)	f7172565-2cc5-447d-bdc3-676b52b9017a.png
 First Samurai (Europe)	9a130a96-6308-469a-8e03-9614c4ffae27.png
 Flintstones, The - The Treasure of Sierra Madrock (Germany)	edb13cfe-ea64-486e-a459-1f2ba22ea95a.png
+Flying Hero: Bugyuru no Daibouken (Japan)	r2_405f6911-579a-4a84-9da1-3c3d97deca87.png
 Football Fury (Japan)	r2_b4c70feb-d3ca-4608-8821-536a001e32eb.png
 Foreman for Real (Japan)	8da26de4-d5f6-4535-bd59-3cffc2383d1f.png
 Front Mission Series: Gun Hazard (Japan)	c8734223-1509-41d4-abfa-3d83f739cc3c.png
@@ -470,6 +472,7 @@ Goofy to Max - Kaizoku-jima no Daibouken (Japan)	r2_cf517df2-abb3-4859-aa22-9278
 Gundam Wing: Endless Duel (Japan)	0d8d41ca-5b15-4ad4-9113-27a5bd7051d7.png
 G·O·D: Mezame yo to Yobu Koe ga Kikoe (Japan)	21d7444b-1824-477c-b53b-e7b096acca21.png
 HAL's Hole in One Golf (Japan)	r2_7c8da0d9-8954-4213-a617-3de5e0a96ddd.png
+Hana no Keiji: Kumo no Kanata Ni (Japan)	r2_79be53cf-ad59-4ffe-8a55-0f7ed77b5f20.png
 Hatayama Hacchi no Pro Yakyuu News! Jitsumeiban (Japan)	0a48ff1c-e908-4405-9092-5f22d6a69f1f.png
 Hatayama Hachi no Paro Yakyu News Jitsmeiban (Japan)	0a48ff1c-e908-4405-9092-5f22d6a69f1f.png
 Hatayama Hatch no Pro Yakyuu News! - Jitsumei Ban  (Japan)	0a48ff1c-e908-4405-9092-5f22d6a69f1f.png
@@ -563,7 +566,8 @@ Juusou Kihei Valken (Japan)	d3b9ed69-3e2e-4050-8337-5c1daefc6dbc.png
 Juutei Senki (Japan)	r2_cdb893d4-e6ed-4c69-8329-6d314495199f.png
 Jyutei Senki (Japan)	r2_cdb893d4-e6ed-4c69-8329-6d314495199f.png
 K.H. Rummenigge's Player Manager (Germany)	1e414f34-8d12-4372-a1a5-92cdafa1688d.png
-Kaizou Choujin Shubibinman Zero (Japan)	1283c533-5398-40e2-8929-b810076c155d.png
+Kaizou Choujin Shubibinman Zero (Europe)	r2_296bd90c-d890-4062-b4ca-608a13e8c0a7.png
+Kaizou Choujin Shubibinman Zero (Japan)	r2_90b636f2-78d1-4ba5-a8c8-3aa4b161ac82.png
 Kakinoki Shogi (Japan)	b48342d8-4eb8-474f-a641-dfb3a0a46be6.png
 Kakinoki Shougi (Japan)	b48342d8-4eb8-474f-a641-dfb3a0a46be6.png
 Kakinoki Shougi for Super Famicom (Japan)	b48342d8-4eb8-474f-a641-dfb3a0a46be6.png
@@ -910,7 +914,8 @@ Shiroi Ring E: Twinkle Little Star (Japan)	572fd0eb-e62e-4448-b5f0-70eb734c77a5.
 Shiroi Ring e Twinkle Little Star  (Japan)	572fd0eb-e62e-4448-b5f0-70eb734c77a5.png
 Shiroi Ring e: Twinkle Little Star (Japan)	572fd0eb-e62e-4448-b5f0-70eb734c77a5.png
 Shiroi Ringu he: Twinkle Little Star (Japan)	572fd0eb-e62e-4448-b5f0-70eb734c77a5.png
-Shockman Zero (Japan)	1283c533-5398-40e2-8929-b810076c155d.png
+Shockman Zero (Europe)	r2_296bd90c-d890-4062-b4ca-608a13e8c0a7.png
+Shockman Zero (Japan)	r2_90b636f2-78d1-4ba5-a8c8-3aa4b161ac82.png
 Shodai Nekketsu Kouha Kunio-kun (Japan)	68321169-c562-4f60-976e-f10424e364ed.png
 Shodai Nekketsu Kōha Kunio-kun (Japan)	68321169-c562-4f60-976e-f10424e364ed.png
 Shogi Saikyou (Japan)	r2_e0b4bf86-5162-4c0e-978b-24f5250ad53e.png
@@ -1121,7 +1126,6 @@ Super Tennis: World Circuit (Europe)	90aec5c2-b247-4894-a526-5c2907532869.png
 Super Tennis: World Circuit (Japan)	cec8bc89-9a23-4db1-aea8-38a233107c10.png
 Super Tennis: World Circuit (Spain)	d06c7104-5d33-47df-8996-566fa4f5b050.png
 Super Tetris 2 + Bombliss (Japan)	r2_efe363c9-6de1-467e-9236-80ebd1c077c6.png
-Super Tetris 2 + Bombliss Gentei Ban (Japan)	r2_efe363c9-6de1-467e-9236-80ebd1c077c6.png
 Super Troll Islands (Japan)	8dbb1c17-c1a6-4a8f-9d59-793eaebac668.png
 Super Troll Islands: Shiawase o Ageru (Japan)	8dbb1c17-c1a6-4a8f-9d59-793eaebac668.png
 Super Turrican 2 (Europe)	f473be59-576c-4818-8817-a0abbb52fa52.png

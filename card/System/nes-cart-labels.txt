@@ -243,6 +243,8 @@ Bible Adventures (USA)	dcea794a-d423-4df6-bf73-bd0244f330bb.png
 Bible Buffet (USA)	cdeb9650-7088-4e05-8512-2dafcee24d9c.png
 Big Nose Freaks Out (USA)	71a86f85-9687-46a9-9a28-bd74e718d99d.png
 Big Nose Freaks Out (USA)	91bce24c-8f7d-48a9-9814-7215f389e36c.png
+Big Nose the Caveman (Brazil)	6bdc85a5-9682-4a54-9467-9a5a58828a33.png
+Big Nose the Caveman (Brazil)	72f9cb56-367f-45b3-ab9c-7f729dd5628d.png
 Big Nose the Caveman (USA)	4142df33-253f-4664-bbfc-e3fbaf8bc691.png
 Bigfoot (USA)	3592bf8d-a79a-4e71-9e19-cd8139ae42bc.png
 Bill & Ted's Excellent Video Game Adventure (USA)	337980fb-88a0-4635-b5c7-7872128f542a.png
@@ -273,6 +275,7 @@ Boogerman (USA)	9e5c1a17-fad3-4c58-80a6-a3ab0869bfb6.png
 Boogerman II	7c650533-a88f-479b-9834-a623e9141668.png
 Boogerman II: The Final Adventure	7c650533-a88f-479b-9834-a623e9141668.png
 Boogerman: A Pick and Flick Adventure (USA)	9e5c1a17-fad3-4c58-80a6-a3ab0869bfb6.png
+Booky Man (Brazil)	r2_567c82d0-bbe2-4c2c-8410-a02cd76b6382.png
 Booky Man (Spain)	7e17767a-0357-4871-8683-0085fe330c42.png
 Bootee (World)	26eb1591-b9e3-4f16-a9e0-a2c39735203e.png
 Bootèe (World)	26eb1591-b9e3-4f16-a9e0-a2c39735203e.png
@@ -338,6 +341,7 @@ Castlevania: Chorus of Mysteries (USA)	r2_2f8e247e-584b-4a45-9e8f-6e31e546361a.p
 Castlevania: Overflow Darkness (USA)	e94af3c1-5a76-4904-b7ad-94d4a4b7f8b6.png
 Castlevania: The Holy Relics (USA)	r2_2211d59e-db52-4175-9e72-0bb50b273576.png
 Castlevania: The Holy Relics (World)	dd98124c-1c4b-4b4d-b3ee-26d3dfb84b4c.png
+Cavaleiros do Zodíaco, Os: A Lenda Dourada (France)	34cd34b5-63ce-4b24-bcc8-dd54a6b04961.png
 Cave  (World)	4835e98a-d15c-4ba3-98df-e550a51e327e.png
 Caveman Games (USA)	6bfe7142-ee1d-42e3-b14f-58601006ed18.png
 Challenge of the Dragon (Color Dreams) (USA)	75520856-d5e4-431d-99ed-5e3d540d6bc7.png
@@ -402,6 +406,7 @@ Crap Job! (World)	58161531-8048-44f2-bcbf-d9d03a6ef481.png
 Crash 'n' the Boys: Street Challenge (USA)	312a1e1b-cede-4775-bf96-ec95f38071f4.png
 Creatom (Spain)	r2_c09d9850-6ce9-4945-bfe8-d5924a498a35.png
 Creeping It Reel (World)	fb0d8149-94ba-40f2-8f90-ce2fd87b66ae.png
+Crime Busters (Brazil)	90f2525c-a863-4bf6-9526-27d96c33c8a2.png
 Crystal Mines (USA)	3d81a098-b6b4-4f7e-b648-635374dec86d.png
 Crystalis (USA)	6153b9c0-443d-42e6-8906-faf83386e1e9.png
 Cue Stick (USA)	e4f4ca77-2256-4092-85e5-c51763bc5da9.png
@@ -524,6 +529,8 @@ Dragon Fighter (USA)	3a191830-457d-44a7-af5b-57bf4fe730c3.png
 Dragon Leap (USA)	69ec6802-ed5b-4536-9f64-f60b90e2f666.png
 Dragon Power (Europe)	b5b8e7e8-e53a-4cdb-b29f-9ca84d99dd2d.png
 Dragon Power (USA)	44e17334-9ebd-4cc4-8479-5e66cb03ee9a.png
+Dragon Quest II: Gods of Evil (USA)	9a57b39e-1457-4d9f-a29b-f9f37bf06c5c.png
+Dragon Quest III: Thus into Legend (USA)	d654bc9e-9ea9-47b7-a879-580758593c48.png
 Dragon Spirit: The New Legend (USA)	50d2b500-40c9-4e06-8c46-3a7032409e04.png
 Dragon Unit (USA)	9739ace7-d0da-4d37-b45d-cdc3127844be.png
 Dragon Warrior (USA)	ee75a464-7dbb-47f5-a370-446213d5af2e.png
@@ -549,6 +556,7 @@ DuckTales 2 (USA)	f52e5d60-920b-46a5-8204-04fc0fd690f4.png
 Dudes with Attitude (USA)	319b97ee-1b70-479f-8123-925b39389f3c.png
 Dummy Duck 7 (World)	ce0c1d1d-3d2c-493f-afc7-1b03fd568da0.png
 Dungeons & Doomknights (USA)	8395df68-38d1-4182-93d6-ac97b4b7594e.png
+Duro de Matar (USA)	068d9e35-9135-469c-aba2-fd8aa4a4106b.png
 Dusty Diamond's All-Star Softball (USA)	b3d25c77-4421-4d59-9d64-19aafc5123c0.png
 Dynablaster (USA)	7c305a3e-a16b-4b56-b905-eb041075f950.png
 Dynowarz: Destruction of Spondylus (USA)	e632e714-c1d7-4e1e-8439-bc3cdbab34b1.png
@@ -607,7 +615,7 @@ Ferrari Grand Prix Challenge (USA)	8bdae4c8-8b3e-462a-bd99-b9f80fc0a70f.png
 Fester's Quest (USA)	d885e9b7-22ed-4f35-9e71-1c3e037924c6.png
 Fiery Renegade Kunio (USA)	c48f45e0-509e-4d40-a869-ad3fcdfedbd7.png
 Final Fantasy (USA)	1fb067dd-bcd8-4464-acde-6ac6e49bcb31.png
-Final Fantasy II (USA)	1ecc2d1e-5b48-45e2-9be5-8eba2b696bf2.png
+Final Fantasy II (USA)	r2_ee3d9050-251d-4e56-8466-0c3e11d6b622.png
 Final Fight 3	489db319-c364-4a61-80c0-00257ac66126.png
 Fire 'n Ice (Europe)	r2_9edc2bfd-7303-483c-9da6-e247c7b74353.png
 Fire 'n Ice (USA)	015573ac-6f72-40d2-940d-23d6a1b70ea4.png
@@ -889,6 +897,7 @@ L'Empereur (USA)	ef1cb44a-227d-4527-af87-38a13b43107d.png
 LSD: One of Us (USA)	1d822ff0-c710-4375-badf-786243d1a502.png
 La Alfombra Magica (Spain)	9725babf-1cb0-4175-a155-5afedfcc1df6.png
 La Gran Aventura Submarina (Spain)	1406346f-3ce9-41ac-8648-22c09608613e.png
+La Guerra del Golfo (Brazil)	0fdc62b1-a8e2-49b3-ab2b-1843c3d413fb.png
 La Guerra del Golfo (Spain)	r2_075a5e77-be61-425a-ae7b-0fd910d3419f.png
 La Sirenita (USA)	691e6e05-f80c-4131-a1b1-edf1d09436fe.png
 Lala the Magical (World)	e0c27673-d919-4965-8cdb-6bf0a3a5b0be.png
@@ -910,7 +919,11 @@ Les Chevaliers du Zodiaque: La Legende d'Or (France)	34cd34b5-63ce-4b24-bcc8-dd5
 Les Schtroumpfs (France)	b0348b30-edc7-45fc-b58f-f32fbc5716a8.png
 Les Schtroumpfs (Germany)	ec8e988b-9fdd-48ee-8339-3cc36df8a3fd.png
 Lethal Weapon (USA)	de24a23f-a030-4cf6-818a-48b609f7d189.png
+Life Force (Brazil)	r2_c99a9cec-83d0-431c-b788-ed4ee25894f0.png
+Life Force (Europe)	r2_441ce357-f573-41a5-9255-d4cedeacb91f.png
 Life Force (USA)	e306565a-5b67-40c3-9c69-e1e9b694fea3.png
+Life Force: Salamander (Brazil)	r2_c99a9cec-83d0-431c-b788-ed4ee25894f0.png
+Life Force: Salamander (Europe)	r2_441ce357-f573-41a5-9255-d4cedeacb91f.png
 Life Force: Salamander (USA)	e306565a-5b67-40c3-9c69-e1e9b694fea3.png
 Linus Spacehead's Cosmic Crusade (USA)	2a681512-82f3-4317-9072-e2eed0e62184.png
 Little Hag (Spain)	9725babf-1cb0-4175-a155-5afedfcc1df6.png
@@ -1044,6 +1057,7 @@ Metroid: Rogue Dawn (World)	a6136fa1-b4a9-4f9a-bfba-5489e3fa2d2f.png
 MiG 29: Soviet Fighter (USA)	42905d72-5110-454b-a36e-c8ecb43f449b.png
 Mick & Mack as the Global Gladiators (USA)	r2_8ecdb074-4a7a-41d2-871f-81d30a9b5e35.png
 Mickey Mouse III: Balloon Dreams (USA)	d1d5a782-cb12-4074-ad0b-cd477ff484b0.png
+Mickey Mouse: Dream Balloon (USA)	d1d5a782-cb12-4074-ad0b-cd477ff484b0.png
 Mickey's Adventure in Numberland (USA)	cbb466f7-60c8-4b45-a037-48a299de840b.png
 Mickey's Adventures in Numberland (USA)	cbb466f7-60c8-4b45-a037-48a299de840b.png
 Mickey's Safari in Letterland (USA)	d72b610f-9efe-46b5-9d7d-805bd3613d88.png
@@ -1154,6 +1168,7 @@ Operation Secret Storm (USA)	7eac3a8c-21a0-428a-9a82-1a2f65dba49a.png
 Operation Wolf (USA)	r2_b12bae7d-4f24-42ae-9876-cde128b6bcb5.png
 Orb-3D (USA)	2789d6a0-26d5-4bc1-9b68-db6c8e6aaa12.png
 Orebody: Binder's Tale	5fc3a919-c596-4e77-a6d7-acc8907d933d.png
+Os Cavaleiros do Zodíaco: A Lenda Dourada (France)	34cd34b5-63ce-4b24-bcc8-dd54a6b04961.png
 Othello (Acclaim) (USA)	6571e2fc-fabb-4dbb-b08b-fa2502558c52.png
 Othello (Australia) (Australia)	daefedf5-59c0-4364-950a-4bdc6563ccc3.png
 Othello (HES) (Australia)	daefedf5-59c0-4364-950a-4bdc6563ccc3.png
@@ -1200,7 +1215,7 @@ Pipe Dream (USA)	8a6d7847-0480-45d9-9870-5889dfd3bbaf.png
 Pirates! (USA)	ebf7bd89-c5ab-4ac7-a235-a13e7dc902e6.png
 Pirates! (USA)	r2_64b898b7-b26a-4532-a884-1ece03903438.png
 Planter (World)	r2_33dc43e0-b53c-408b-96e7-34ff20fc35cd.png
-Plants vs. Zombies (World)	r2_2b83d66b-dbd1-43cb-b2d3-4a2ce793d996.png
+Plants vs. Zombies (World)	r2_3e52e35b-1578-408d-8959-05d9e9d3a3d7.png
 Platoon (USA)	fb94b2c3-06ba-46f5-9f64-361ca0e6bfc5.png
 Pocahontas	b47ad7c7-c474-4826-aa54-ed94c92e7a4c.png
 Pokemon: Yellow Version	fa7fcad4-e06a-4919-89bd-e44118df12e8.png
@@ -1211,6 +1226,8 @@ Pong and Head Bounce (World)	870fea61-d6c8-463f-8035-f0572c1fdf78.png
 Pool of Radiance (USA)	56668915-8c0a-4e63-89f6-c50bbdee1bde.png
 Popeye (Spain)	e475b934-a73b-4c28-a0cc-81fa66b2941b.png
 Popeye (USA)	5e7c6cdd-7ad2-4f23-951b-49d05ef61021.png
+Popeye 2 (World)	4eca089e-d543-4b5f-8766-3c7faf86bc2f.png
+Popeye II: Travels in Persia (World)	4eca089e-d543-4b5f-8766-3c7faf86bc2f.png
 Power Blade (USA)	7959dfc5-0215-4d2c-b777-a53cc6564c2a.png
 Power Coloring (USA)	b8295f21-3661-4d23-88a6-d1ba6945fe89.png
 Power Punch II (USA)	a4ae2a45-c227-4140-885b-208fc60af5aa.png
@@ -1354,6 +1371,7 @@ Saiyuuki World 2: Tenjoukai no Majin (USA)	e4a3e759-1711-4002-84d3-92176a49c1e8.
 Samurai Mario	0aca8bfc-5005-4f88-b32f-73e8eee18233.png
 Samurai Mario	5b18a978-1ed2-4d0e-9912-7892ef581e06.png
 Samurai Shodown 2	8de145b5-a4dd-415f-b06e-88ee42425b32.png
+Samurai Zombie Nation (USA)	c0467e85-6217-461d-8496-7343fbe802e4.png
 Sara Parker's Pool Challenge (USA)	5b22f236-6e24-4aee-a886-3e8382d9d407.png
 Scanner (USA)	6c1b613b-8307-43c4-924e-4571c03991c1.png
 Scarabeus (USA)	7db1a5a4-5567-4e42-87bc-48d78f5ee8cb.png
@@ -1493,6 +1511,7 @@ Sunday Funday: The Ride (USA)	8a8eee91-3f93-42ea-9609-f8236dd25d24.png
 Super Adventure Quests	613cc65f-d4a3-476b-ae35-be87b13e31af.png
 Super Aladdin	b7a01f66-aebb-4ef9-9531-f234bddabd42.png
 Super Boogerman (USA)	9e5c1a17-fad3-4c58-80a6-a3ab0869bfb6.png
+Super Boogerman 1997 (USA)	9e5c1a17-fad3-4c58-80a6-a3ab0869bfb6.png
 Super Bros. 9	5c555aa1-d444-4eab-8116-f4f005808654.png
 Super Bros. 9	7d8ca036-5b8e-4d4b-919e-3a278af95964.png
 Super Bros. 9	83df513c-5919-4ce1-acc3-6e01d31690c0.png
@@ -1504,6 +1523,19 @@ Super Cars (USA)	5dd94f3e-efbd-4fb2-9a6b-bfeb80413635.png
 Super Dodge Ball (USA)	13bfb4a6-7c65-4dd4-b617-41ed940ee789.png
 Super Donkey Kong 2	9d199200-2384-402e-883c-5b2231434dbe.png
 Super Glove Ball (USA)	10e0e1ba-26a7-4902-b35b-be48af58ce48.png
+Super Irmaos (Brazil)	3d3de743-b70b-42e6-85b0-fa826ab9f29d.png
+Super Irmaos (Canada)	52b20a8e-16e5-4803-a3ca-21a6294311b2.png
+Super Irmaos (Europe)	ab293e76-43e1-4bfe-b1c5-0ef0f2b980f4.png
+Super Irmaos (Germany)	6b2d5afe-c1d5-40b8-83df-fafb7d2bae72.png
+Super Irmaos (Italy)	59fa38dc-6f98-4ae9-97ee-a13356ce4590.png
+Super Irmaos (USA)	5442ae86-8631-4362-b5e1-8c77ac9c2f96.png
+Super Irmãos (Brazil)	3d3de743-b70b-42e6-85b0-fa826ab9f29d.png
+Super Irmãos (Canada)	52b20a8e-16e5-4803-a3ca-21a6294311b2.png
+Super Irmãos (Europe)	ab293e76-43e1-4bfe-b1c5-0ef0f2b980f4.png
+Super Irmãos (Germany)	6b2d5afe-c1d5-40b8-83df-fafb7d2bae72.png
+Super Irmãos (Italy)	59fa38dc-6f98-4ae9-97ee-a13356ce4590.png
+Super Irmãos (USA)	5442ae86-8631-4362-b5e1-8c77ac9c2f96.png
+Super Irmãos Mario 2 (USA)	28956757-7df6-40cb-868d-bab639b75a6c.png
 Super Jeopardy! (USA)	752789b0-4fa6-4512-84a5-d8c30668fabb.png
 Super Mario 14	0aca8bfc-5005-4f88-b32f-73e8eee18233.png
 Super Mario 14	5b18a978-1ed2-4d0e-9912-7892ef581e06.png
@@ -1514,6 +1546,7 @@ Super Mario Bros 3 (Europe)	751c7950-f888-41ff-bb17-42fb00ce7854.png
 Super Mario Bros 3 (Germany)	6fe5db7f-324f-4542-aecb-25396092a8fc.png
 Super Mario Bros 3 (Italy)	363f4fc0-f345-4453-80f4-a68efd05e3d3.png
 Super Mario Bros 3 (USA)	6270c6cf-fde4-424d-9cfc-92aefd30c8c5.png
+Super Mario Bros. (Brazil)	3d3de743-b70b-42e6-85b0-fa826ab9f29d.png
 Super Mario Bros. (Canada)	52b20a8e-16e5-4803-a3ca-21a6294311b2.png
 Super Mario Bros. (Europe)	ab293e76-43e1-4bfe-b1c5-0ef0f2b980f4.png
 Super Mario Bros. (Germany)	6b2d5afe-c1d5-40b8-83df-fafb7d2bae72.png
@@ -1554,6 +1587,12 @@ Super Mario World 9	7d8ca036-5b8e-4d4b-919e-3a278af95964.png
 Super Mario World 9	83df513c-5919-4ce1-acc3-6e01d31690c0.png
 Super Mario World 9	8c1b2158-d51b-4d4a-bbe5-9df3430a289d.png
 Super Mario World 9	a4f4854c-4067-4043-ba8a-b212f088cbb1.png
+Super Mário (Brazil)	3d3de743-b70b-42e6-85b0-fa826ab9f29d.png
+Super Mário (Canada)	52b20a8e-16e5-4803-a3ca-21a6294311b2.png
+Super Mário (Europe)	ab293e76-43e1-4bfe-b1c5-0ef0f2b980f4.png
+Super Mário (Germany)	6b2d5afe-c1d5-40b8-83df-fafb7d2bae72.png
+Super Mário (Italy)	59fa38dc-6f98-4ae9-97ee-a13356ce4590.png
+Super Mário (USA)	5442ae86-8631-4362-b5e1-8c77ac9c2f96.png
 Super NeSnake 2 (World)	bdd15f15-465b-44c0-89ff-f28b3621105c.png
 Super Painter	ab729bbe-9520-4631-9d51-1b9703356ea2.png
 Super Painter (World)	r2_cc4c5ee0-098a-45de-b52a-4fb0c6920ca9.png
@@ -1827,6 +1866,7 @@ Wacky Races (USA)	5ef9dc45-0760-4525-b355-3cd0f4149108.png
 Wall $treet Kid (USA)	3dd40886-373d-475f-8378-5a8b4076f807.png
 Wall Street Kid (USA)	3dd40886-373d-475f-8378-5a8b4076f807.png
 Wally Bear and the NO! Gang (USA)	964d39ca-9624-4a29-aa45-bda47fd7466f.png
+War in the Gulf (Brazil)	0fdc62b1-a8e2-49b3-ab2b-1843c3d413fb.png
 War in the Gulf (Spain)	r2_075a5e77-be61-425a-ae7b-0fd910d3419f.png
 Warehouse Boy (USA)	317d2092-9aeb-439a-bfc5-e0f895b8738d.png
 Warehouse No. 18 (USA)	317d2092-9aeb-439a-bfc5-e0f895b8738d.png
@@ -1836,7 +1876,7 @@ Wayne Gretzky Hockey (USA)	27a6d82c-d010-4abe-8182-f57baad0fb89.png
 Wayne's World (USA)	dba2ac0b-25e5-4a95-8871-7fbcc3eecd52.png
 Welcome to Eville (USA)	a77563a3-b658-4e50-b0fe-6cef4bf591ac.png
 Werewolf: The Last Warrior (USA)	9fbb91d2-ecb5-42b7-b162-2d7ac2241ab0.png
-Wheel of Fortune (USA)	bc72e436-4102-48f8-86ac-db34dcf056a5.png
+Wheel of Fortune (USA)	r2_92d9207a-f72b-4dd6-a87b-1e638e307cc2.png
 Wheel of Fortune Starring Vanna White (USA)	ac2f607f-c43b-4846-91fd-962dc1efbad4.png
 Wheel of Fortune featuring Vanna White (USA)	ac2f607f-c43b-4846-91fd-962dc1efbad4.png
 Where in Time Is Carmen Sandiego? (USA)	6a823a79-e1a6-4757-9ffb-9aa370966b9c.png
@@ -1885,6 +1925,10 @@ Yoshi no Cookie (USA)	c6d4130c-dace-442a-8d8b-d8f2c6fa777d.png
 Yoshi's Cookie (USA)	c6d4130c-dace-442a-8d8b-d8f2c6fa777d.png
 Zanac (USA)	62dd6f87-fd50-4a3c-9ff5-684b6dc56837.png
 Zanac A.I. (USA)	62dd6f87-fd50-4a3c-9ff5-684b6dc56837.png
+Zelda II: A Aventura de Link (USA)	9e928cc6-04e3-41ee-938c-df4eb3d658ca.png
+Zelda II: A Aventura de Link (USA)	b7567555-90d9-4347-8bba-7d786ca0c209.png
+Zelda II: A Aventura de Link (USA)	e7973168-c9a8-4860-b5cb-fe78448984ac.png
+Zelda II: A Aventura de Link (USA)	r2_51b13eb8-8fef-465a-b775-beb8f5acd53a.png
 Zelda II: Amida's Curse (World)	bcecdd2d-1e2f-4522-b537-0b2e4cfe6828.png
 Zelda II: Shadow of Night (World)	2c82bb99-73f3-4a88-adea-1b8a6d732197.png
 Zelda II: The Adventure of Link (USA)	9e928cc6-04e3-41ee-938c-df4eb3d658ca.png
@@ -1920,6 +1964,7 @@ Zooming Secretary (World)	0cb0543e-4e85-486c-bfb3-c8589c412ec9.png
 燃えろ！！プロ野球 (USA)	78849c10-ee78-4821-a723-670bdb9f6536.png
 燃えプロ’９０ 感動編 (USA)	f58e5b4d-a815-4b69-b23f-3336d42937b5.png
 超惑星戦記 メタファイト (USA)	cb53d858-2ea6-40c8-a59b-c22f2d573207.png
+超级马里奥兄弟 (Brazil)	3d3de743-b70b-42e6-85b0-fa826ab9f29d.png
 超级马里奥兄弟 (Canada)	52b20a8e-16e5-4803-a3ca-21a6294311b2.png
 超级马里奥兄弟 (Europe)	ab293e76-43e1-4bfe-b1c5-0ef0f2b980f4.png
 超级马里奥兄弟 (Germany)	6b2d5afe-c1d5-40b8-83df-fafb7d2bae72.png

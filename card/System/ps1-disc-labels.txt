@@ -40,6 +40,9 @@
  Cyberwar (Japan)	r2_7026c18a-bebd-44cb-bece-267ebd1aec49.png
  Cyberwar (Japan)	r2_77ee8fe8-3840-406b-b97c-3b67908fb7fb.png
  DOOM: Master Edition (USA)	r2_c7f9cb1c-f2ef-41e4-bf55-c8daabe70e37.png
+ Disney A Nova Onda do Imperador (Europe)	712ac471-0a94-46b3-9a26-b68caace03dd.png
+ Disney A Nova Onda do Imperador (Spain)	597b80fc-2554-497e-92ef-68cb22e79b72.png
+ Disney A Nova Onda do Imperador (USA)	5f3da8e5-30d9-41bb-8212-1d6ac5265d49.png
  Hi-Octane (Europe)	93620659-2111-4a60-9b41-72e1320e870f.png
  Hi-Octane (USA)	r2_06889a91-a2c8-4749-b90e-b35806eae912.png
  La Pantera Rosa: La Persecución Más Rosa (Europe)	6264888d-5587-41ff-887e-6e06a37696eb.png
@@ -741,6 +744,7 @@ Arcade Hits: Shienryu (USA)	0a897087-849a-41dd-99f6-5d07748242d0.png
 Arcade Hits: Shienryuu (Japan)	d93e4fa2-1efa-46b9-b754-aadcf499077c.png
 Arcade Hits: Sonic Wings Special (Europe)	r2_82790e14-141b-4c82-b9c1-8139df003359.png
 Arcade Hits: Sonic Wings Special (Japan)	r2_faa78b10-3dfa-4ddd-ad10-5063f39acc3a.png
+Arcade Hits: Suiko Enbu: Outlaws of the Lost Dynasty (Japan)	0983c938-81e3-4382-beb9-8bcfae7adc5e.png
 Arcade Party Pack (Europe)	r2_19dbd837-ec57-4157-8546-17cb2ccaea32.png
 Arcade Party Pack (USA)	r2_cb61b8a2-2030-4afe-8f94-78b4938a0695.png
 Arcade Party Pak (Europe)	r2_19dbd837-ec57-4157-8546-17cb2ccaea32.png
@@ -848,6 +852,7 @@ Astronōka (Japan)	r2_e9a5e1fe-6a02-4fc5-b239-b5650d466b27.png
 Astérix & Obélix Contre Cesar (Europe)	c0528c0c-50b7-47b6-aad9-c923701909d8.png
 Astérix & Obélix Take on Caesar (Europe)	c0528c0c-50b7-47b6-aad9-c923701909d8.png
 Astérix (Europe)	8a26ca63-0759-4aa5-87f8-5c9d6874fcea.png
+Astérix em uma Mega Confusão (Sweden)	93d76148-a897-48c7-a3e3-84e072c33c4a.png
 Astérix: Galenskap i Kvadrat (Sweden)	93d76148-a897-48c7-a3e3-84e072c33c4a.png
 Astérix: Maxi-Delirium (Sweden)	93d76148-a897-48c7-a3e3-84e072c33c4a.png
 Astérix: Maximum Gaudium (Sweden)	93d76148-a897-48c7-a3e3-84e072c33c4a.png
@@ -941,6 +946,7 @@ Azito (Japan)	r2_19e2d5a1-1133-4e0b-acf3-2e5d5117cee7.png
 Azito 2 (Japan)	5d62a46e-8b0e-427a-becf-ddc8fdca813b.png
 Azito 3 (Japan)	a8e4739c-983a-4472-839c-a90fde04e64b.png
 Aztec: The Curse in the Heart of the City of Gold (Europe)	9374b958-67d5-4c01-803f-4d61dbed7398.png
+Aztecas: La Maldición de la Ciudad de Oro (Europe)	9374b958-67d5-4c01-803f-4d61dbed7398.png
 Azumanga Donjara Daiou (Japan)	e8b39f57-3bd2-4b7f-9f7d-73d3749cd497.png
 Azure Dreams (Europe)	aa99687e-bea4-4c16-b372-fa07a28ae822.png
 Azure Dreams (Japan)	cd393d0b-fcb5-49f3-addc-0991f3bc188b.png
@@ -1208,6 +1214,12 @@ Bio F.R.E.A.K.S. (Europe)	1b068410-e74b-424e-8b1b-a5ff9506ec62.png
 Bio F.R.E.A.K.S. (USA)	8d52a5c3-863b-44b3-8d6e-a2d8d9153447.png
 Bio Freaks (Europe)	1b068410-e74b-424e-8b1b-a5ff9506ec62.png
 Bio Freaks (USA)	8d52a5c3-863b-44b3-8d6e-a2d8d9153447.png
+Bio Hazard (Europe)	1a30913b-b752-4c4d-8d75-069615e2e61b.png
+Bio Hazard (France)	r2_cf525203-9c80-4f46-8755-40e6de05807d.png
+Bio Hazard (Germany)	r2_c40e47a9-ad74-4495-924e-8372b9563c7a.png
+Bio Hazard (Japan)	r2_cf50493c-d2ec-42f7-a3f3-03cff4fc0d39.png
+Bio Hazard (UK)	r2_cf50ff35-fdd4-42db-9f6a-dc3332835e38.png
+Bio Hazard (USA)	r2_32c83b61-bf74-497b-bba4-3e2441f56a79.png
 Bio Hazard: Director's Cut (Europe)	9780a332-d959-41cc-af33-a90aa245cb01.png
 Bio Hazard: Director's Cut (Germany)	bc58fb3a-056a-4cf4-a090-073dcd9bd240.png
 Bio Hazard: Director's Cut (Japan)	8c153ba1-0f53-4f18-8867-de034cad38aa.png
@@ -1219,12 +1231,6 @@ Bio Hazard: Director's Cut: Dual Shock ver. (Europe)	0ab82462-e430-45c0-b6ed-0db
 Bio Hazard: Director's Cut: Dual Shock ver. (Japan)	59711374-75ec-43c0-9137-e27f8a1f95c8.png
 Bio Hazard: Director's Cut: Dual Shock ver. (Japan)	748d02c6-62e4-41f0-a1c0-dee55888603b.png
 Bio Hazard: Director's Cut: Dual Shock ver. (USA)	050b432c-70c4-4ad4-873d-37df5011b013.png
-Bio hazard (Europe)	1a30913b-b752-4c4d-8d75-069615e2e61b.png
-Bio hazard (France)	r2_cf525203-9c80-4f46-8755-40e6de05807d.png
-Bio hazard (Germany)	r2_c40e47a9-ad74-4495-924e-8372b9563c7a.png
-Bio hazard (Japan)	r2_cf50493c-d2ec-42f7-a3f3-03cff4fc0d39.png
-Bio hazard (UK)	r2_cf50ff35-fdd4-42db-9f6a-dc3332835e38.png
-Bio hazard (USA)	r2_32c83b61-bf74-497b-bba4-3e2441f56a79.png
 Biohazard (Taikenban) (Japan)	3f846a5c-736e-4f6f-914e-16e520544342.png
 Biohazard 2 (Europe)	61205046-36ba-497e-a50c-a26a1ab55f2c.png
 Biohazard 2 (Europe)	bf8361c5-8553-42a4-88ef-ad6a349d0cfe.png
@@ -1292,6 +1298,7 @@ Black/Matrix + (Japan)	5a04a599-d319-4a30-8d6a-77f69408c287.png
 Blackjack vs. Bunny Girls (Japan)	8d2e17bc-0bb0-4fa9-8529-66ac8face6c3.png
 Blackjack vs. Matsuda Jun (Japan)	8d2e17bc-0bb0-4fa9-8529-66ac8face6c3.png
 Blade (Europe)	79d460c6-0b5f-484d-8117-d6969cbe6c5b.png
+Blade (Germany)	r2_376ea933-fa95-4c45-8124-c1541fa96769.png
 Blade (USA)	728dc88f-755b-4f81-ab49-c9f92b4403eb.png
 Blade Arts: Tasogare no Miyako R'lyeh (Japan)	016b4a3e-c86a-4e25-9260-34d74b26bd4f.png
 Blade Maker (Japan)	dce38850-7797-4747-9b5c-4c39a0ee44cd.png
@@ -1681,14 +1688,10 @@ Cabela's Ultimate Deer Hunt: Open Season (USA)	e2bed352-6160-41e0-844d-13e5e959a
 Cadillac (Japan)	426aa2b7-9ff6-4bda-958a-8132a2a80a20.png
 Caesar's Palace (Europe)	89085d99-d672-4b30-9842-d61f69a2fd53.png
 Caesar's Palace (USA)	8d0279c9-46e1-452f-a9e1-ee81ef889c71.png
-Caesar's Palace 2000 (Europe)	5c37e23e-1678-4f32-a2ac-c91012985d27.png
-Caesar's Palace 2000 (USA)	7c73585a-bdd0-4861-ae15-e485a1b5c67b.png
 Caesar's Palace II (Europe)	f3521ed2-0d80-4590-86ce-91b2cd420e46.png
 Caesar's Palace II (USA)	72505411-36d2-4c31-bbe0-159667d8f9e9.png
 Caesars Palace (Europe)	89085d99-d672-4b30-9842-d61f69a2fd53.png
 Caesars Palace (USA)	8d0279c9-46e1-452f-a9e1-ee81ef889c71.png
-Caesars Palace 2000 (Europe)	5c37e23e-1678-4f32-a2ac-c91012985d27.png
-Caesars Palace 2000 (USA)	7c73585a-bdd0-4861-ae15-e485a1b5c67b.png
 Caesars Palace 2000: Millennium Gold Edition (Europe)	5c37e23e-1678-4f32-a2ac-c91012985d27.png
 Caesars Palace 2000: Millennium Gold Edition (USA)	7c73585a-bdd0-4861-ae15-e485a1b5c67b.png
 Caesars Palace II (Europe)	f3521ed2-0d80-4590-86ce-91b2cd420e46.png
@@ -2503,6 +2506,7 @@ Depth Sweepstation vol.1 (Europe)	3185f78e-7077-4e7c-9079-b4c23a14db3c.png
 Depth Sweepstation vol.1 (France)	bf266420-a755-4d14-b5d6-0f581dca1da1.png
 Depth Sweepstation vol.1 (Japan)	27122cb3-8458-4f27-a31d-3b45bbf963b3.png
 Der Fluch der Azteken (Europe)	9374b958-67d5-4c01-803f-4d61dbed7398.png
+Der Wachter der Schatten (Europe)	b0a798cf-045d-4205-8f86-9fcc21049180.png
 Derby Jockey 2001 (Japan)	r2_c73f76ed-3f0c-4d19-89e0-85b2df49b35f.png
 Derby Jockey R (Japan)	r2_5c31f8ea-9114-4683-88ce-3914a1b41dd1.png
 Dero-N Dero Dero (Japan)	r2_8276d8c4-dc9c-4e0e-a172-821e64194661.png
@@ -2745,6 +2749,9 @@ Disney Lilo & Stitch: Ouragan sur Hawai (USA)	52d11986-8d10-4631-b621-8ea909daa8
 Disney Paperino: "Oper@zione P@pero"?*! (Europe)	7430b052-bb56-49bf-a7cc-5f54272f9f2b.png
 Disney Paperino: "Oper@zione P@pero"?*! (Spain)	0dd3909c-2c7a-4ac0-95a4-ebd912ac6f0a.png
 Disney Paperino: "Oper@zione P@pero"?*! (USA)	662181de-8d5b-4d21-8ecc-46dfce89a859.png
+Disney Pato Donald (Europe)	7430b052-bb56-49bf-a7cc-5f54272f9f2b.png
+Disney Pato Donald (Spain)	0dd3909c-2c7a-4ac0-95a4-ebd912ac6f0a.png
+Disney Pato Donald (USA)	662181de-8d5b-4d21-8ecc-46dfce89a859.png
 Disney Pato Donald: Cuac Attack (Europe)	7430b052-bb56-49bf-a7cc-5f54272f9f2b.png
 Disney Pato Donald: Cuac Attack (Spain)	0dd3909c-2c7a-4ac0-95a4-ebd912ac6f0a.png
 Disney Pato Donald: Cuac Attack (USA)	662181de-8d5b-4d21-8ecc-46dfce89a859.png
@@ -3034,18 +3041,26 @@ Dr. Seuss: The Cat in the Hat (USA)	bcddbc10-70e9-4f32-8482-b8abd0c1cb37.png
 Dr. Slump (Japan)	127f7fd2-8eba-4d56-972a-35170f692477.png
 Dracula 2 : Le Dernier Sanctuaire (Europe)	64d3720f-025f-4b7f-9fad-25276c09e448.png
 Dracula 2 : Le Dernier Sanctuaire (Europe)	d4077357-dd0a-47db-af94-4258e60a2b53.png
+Dracula 2 : Le Dernier Sanctuaire (Spain)	r2_88422ea5-aaae-44b5-a4cb-653269a360e8.png
+Dracula 2 : Le Dernier Sanctuaire (Spain)	r2_f8bf0df5-b2b0-4d77-a813-a526c7f29aae.png
 Dracula 2 : Le Dernier Sanctuaire (USA)	28cfafe8-d233-4f55-b547-4f491830ddb0.png
 Dracula 2 : Le Dernier Sanctuaire (USA)	r2_38feb9b9-f07a-4039-b0db-6b4cfe712eee.png
 Dracula 2: Die letzte Zufluchtsstätte (Europe)	64d3720f-025f-4b7f-9fad-25276c09e448.png
 Dracula 2: Die letzte Zufluchtsstätte (Europe)	d4077357-dd0a-47db-af94-4258e60a2b53.png
+Dracula 2: Die letzte Zufluchtsstätte (Spain)	r2_88422ea5-aaae-44b5-a4cb-653269a360e8.png
+Dracula 2: Die letzte Zufluchtsstätte (Spain)	r2_f8bf0df5-b2b0-4d77-a813-a526c7f29aae.png
 Dracula 2: Die letzte Zufluchtsstätte (USA)	28cfafe8-d233-4f55-b547-4f491830ddb0.png
 Dracula 2: Die letzte Zufluchtsstätte (USA)	r2_38feb9b9-f07a-4039-b0db-6b4cfe712eee.png
 Dracula 2: El Ultimo Santuario (Europe)	64d3720f-025f-4b7f-9fad-25276c09e448.png
 Dracula 2: El Ultimo Santuario (Europe)	d4077357-dd0a-47db-af94-4258e60a2b53.png
+Dracula 2: El Ultimo Santuario (Spain)	r2_88422ea5-aaae-44b5-a4cb-653269a360e8.png
+Dracula 2: El Ultimo Santuario (Spain)	r2_f8bf0df5-b2b0-4d77-a813-a526c7f29aae.png
 Dracula 2: El Ultimo Santuario (USA)	28cfafe8-d233-4f55-b547-4f491830ddb0.png
 Dracula 2: El Ultimo Santuario (USA)	r2_38feb9b9-f07a-4039-b0db-6b4cfe712eee.png
 Dracula 2: The Last Sanctuary (Europe)	64d3720f-025f-4b7f-9fad-25276c09e448.png
 Dracula 2: The Last Sanctuary (Europe)	d4077357-dd0a-47db-af94-4258e60a2b53.png
+Dracula 2: The Last Sanctuary (Spain)	r2_88422ea5-aaae-44b5-a4cb-653269a360e8.png
+Dracula 2: The Last Sanctuary (Spain)	r2_f8bf0df5-b2b0-4d77-a813-a526c7f29aae.png
 Dracula 2: The Last Sanctuary (USA)	28cfafe8-d233-4f55-b547-4f491830ddb0.png
 Dracula 2: The Last Sanctuary (USA)	r2_38feb9b9-f07a-4039-b0db-6b4cfe712eee.png
 Dracula: Resurreccion (Europe)	a220ea17-c161-4b3e-9b6c-dc9dc0ac43e7.png
@@ -3054,6 +3069,8 @@ Dracula: Resurreccion (USA)	2de7674a-8006-4036-af16-470f7a0e3dff.png
 Dracula: Resurreccion (USA)	df6d3142-d166-475a-96ba-90ba22ae2e5b.png
 Dracula: The Last Sanctuary (Europe)	64d3720f-025f-4b7f-9fad-25276c09e448.png
 Dracula: The Last Sanctuary (Europe)	d4077357-dd0a-47db-af94-4258e60a2b53.png
+Dracula: The Last Sanctuary (Spain)	r2_88422ea5-aaae-44b5-a4cb-653269a360e8.png
+Dracula: The Last Sanctuary (Spain)	r2_f8bf0df5-b2b0-4d77-a813-a526c7f29aae.png
 Dracula: The Last Sanctuary (USA)	28cfafe8-d233-4f55-b547-4f491830ddb0.png
 Dracula: The Last Sanctuary (USA)	r2_38feb9b9-f07a-4039-b0db-6b4cfe712eee.png
 Dracula: The Ressurection (Europe)	a220ea17-c161-4b3e-9b6c-dc9dc0ac43e7.png
@@ -3296,6 +3313,7 @@ Eithea (Japan)	r2_b0ecf849-ed42-430f-84e6-2a0871ffc327.png
 Eko Eko Azarak: Wizard of Darkness (Japan)	r2_bf466170-d5a4-4839-91d3-83a1e10e88a9.png
 Ekō Naito (Japan)	71428471-1b54-4ff0-8253-db8149168106.png
 Ekō Naito (USA)	bc2d73e1-6eeb-460e-a06f-ffbf1b13ba9f.png
+El Guardian de las Tinieblas (Europe)	b0a798cf-045d-4205-8f86-9fcc21049180.png
 El Mundo Perdido: Jurassic Park (Europe)	5944e3c3-cf23-4025-bc02-1e41e00708c5.png
 El Mundo Perdido: Jurassic Park (Europe)	94f43bed-791f-4487-80cb-2a4b5a31b1c4.png
 El Mundo Perdido: Jurassic Park (USA)	669838c0-43c5-42e5-afe8-b422015026ed.png
@@ -3782,6 +3800,7 @@ Fishing Freaks BassRise (USA)	c4ae0473-097a-4483-a6b8-18e36d56c591.png
 Fishing Freaks: Bass Rise Plus (Japan)	r2_8fe4f547-190c-4942-82c0-2ae15f954cff.png
 Fishing Freaks: BassRise Plus (Japan)	r2_8fe4f547-190c-4942-82c0-2ae15f954cff.png
 Fishing Koshien II (Japan)	bf77e414-c53f-4e02-8eaa-b8349ba5eb4e.png
+Fist of the North Star: The Legends of the True Savior (Japan)	d776c90e-c841-4352-ba39-f23a6014686d.png
 Five Nights at Freddy's 2 (World)	r2_eca6f214-a282-41c2-ae15-d6c0d99317de.png
 Floating Runner: 7-tsu no Suishou no Monogatari (Europe)	r2_586a0014-9a9a-4765-8f98-89342d765f2b.png
 Floating Runner: 7-tsu no Suishou no Monogatari (Japan)	r2_faad6be6-1c6e-495e-90e9-969696c9aca1.png
@@ -4492,8 +4511,11 @@ Hugo: The Evil Mirror (USA)	r2_d36352f8-845a-4cb2-8207-46cda02a22e4.png
 Hugo: The Quest for the Sunstones (Europe)	6a68aae7-4221-4d1e-80d7-5a5168fef54f.png
 Hunchback of Notredame (Europe)	196aee6a-3f7a-4ec0-970f-d9a33a1ce798.png
 Hunter X Hunter: Maboroshi no Greed Island (Japan)	r2_19c0aebf-a4e4-40b8-a73d-5dd462cdd18a.png
+Hunter X Hunter: Phantom Greed Island (Japan)	r2_19c0aebf-a4e4-40b8-a73d-5dd462cdd18a.png
+Hunter X Hunter: Stolen Aura Stones (Japan)	31789554-d6e6-4422-991e-019b729b8911.png
 Hunter X Hunter: Ubawareta Aura Stone (Japan)	31789554-d6e6-4422-991e-019b729b8911.png
 Hyakujuu Sentai Gaoranger (Japan)	2ae74ec7-0a32-41c4-9079-b296b38db6a6.png
+Hyakujuu Sentai Gaoranger (USA)	r2_5a0b03e1-9b87-4135-9cd3-cb7dc324e9f6.png
 Hybrid (Europe)	r2_35be169b-b81e-41fe-a11a-7a172078b2c7.png
 Hybrid (Japan)	0b648f4b-580e-48b2-96e3-d79d45d3e15c.png
 Hydro Thunder (Europe)	efea28a9-b97a-4daf-ae17-5a94c69033a7.png
@@ -5278,6 +5300,7 @@ Lattice (Japan)	feebe003-2907-4654-8761-d718ca263ec7.png
 Lattice 200EC7 (Japan)	feebe003-2907-4654-8761-d718ca263ec7.png
 Le Concert: FF: Fortissimo (Japan)	r2_1659f444-49f0-4d87-a046-32eb6bb0e27b.png
 Le Concert: PP: Pianissimo (Japan)	r2_a21c7af9-79f6-4a4c-b89b-be3ef64feca6.png
+Le Gardien des Tenebres (Europe)	b0a798cf-045d-4205-8f86-9fcc21049180.png
 Le Mans 24 Hours (Europe)	r2_09ad9cc1-414f-4f12-b539-9c0f30080b5a.png
 Le Mans 24 Hours (USA)	r2_b14b3e0d-7bf0-4aaf-b01c-9713b5c2e717.png
 Le Monde Des Bleus 2 (Europe)	76df4ba3-99a7-4548-8f67-11db14b68cb8.png
@@ -6073,6 +6096,7 @@ Motor Toon Grand Prix 2 (USA)	60ca70d5-126a-48f9-b7ca-a39161c3f0a6.png
 Motor Toon Grand Prix 2: USA Edition (Japan)	c0c0668a-6924-4f55-a4a3-fb6a1f1035c0.png
 Motor Toon Grand Prix 2: USA Edition (Japan)	d9a79b37-7449-4b7f-93f1-474d6c310a74.png
 Motor Toon Grand Prix 2: USA Edition (USA)	60ca70d5-126a-48f9-b7ca-a39161c3f0a6.png
+Motor Toon Grand Prix Japan (Japan)	923dc331-aae0-4c83-92a0-6ee16e692b7b.png
 Motorhead (Europe)	r2_6c13d36d-1118-4c37-8af5-f84acd514ee8.png
 Motorhead (USA)	r2_01a48d1a-989d-49ef-9152-37880054684a.png
 Mr. Driller (Europe)	r2_9bbcc7e0-6397-4a76-bb7a-523499b8555c.png
@@ -6396,6 +6420,10 @@ Need for Speed II (USA)	r2_4844df1e-3f34-42b6-90e5-06d6a3fc21f7.png
 Need for Speed III: Hot Pursuit (Europe)	r2_5165ffdc-b99b-440b-91ab-703402e8c337.png
 Need for Speed III: Hot Pursuit (USA)	r2_25d09455-4cd8-4d95-9290-7f425e04dcdd.png
 Need for Speed III: Hot Pursuit (USA)	r2_2d62b9a8-66fa-4efc-910e-dc5eb036c454.png
+Need for Speed, The (Europe)	2a1e2a33-37a5-477c-82ce-c04b190a9402.png
+Need for Speed, The (Japan)	r2_c6f86812-6a95-4176-9248-5c8195f64911.png
+Need for Speed, The (USA)	de11b969-67ad-4adf-9b65-b8e422924633.png
+Need for Speed, The (USA)	r2_76b3f88a-9bd8-4087-84db-8a2914e2bb8e.png
 Need for Speed: Brennender Asphalt (USA)	5d68e5c2-79a3-4b63-b3db-541f2e068100.png
 Need for Speed: Brennender Asphalt (USA)	db0eb4db-365b-4217-a0b9-5da61374d706.png
 Need for Speed: High Stakes (USA)	5d68e5c2-79a3-4b63-b3db-541f2e068100.png
@@ -6482,8 +6510,11 @@ Ninja: Shadow of Darkness (Europe)	r2_2cc25d4b-2a23-40ca-a8b0-8f28fd3e2dcb.png
 Ninja: Shadow of Darkness (USA)	r2_7ab9edfc-88a7-4437-bd25-4b947dce44a5.png
 Ninku (Japan)	dd7597bf-e765-4b7e-bab1-4ab0b7cc08fa.png
 Ninpu Sentai Hurricaneger (Japan)	r2_d83f6901-6222-40e4-82fd-5ef3caf3b7c3.png
+Ninpu Sentai Hurricaneger (USA)	r2_051c450e-40d5-4357-98d4-4af1ae00ff09.png
 Ninpuu Sentai Hurricaneger (Japan)	r2_d83f6901-6222-40e4-82fd-5ef3caf3b7c3.png
+Ninpuu Sentai Hurricaneger (USA)	r2_051c450e-40d5-4357-98d4-4af1ae00ff09.png
 Ninpū Sentai Harikenjā (Japan)	r2_d83f6901-6222-40e4-82fd-5ef3caf3b7c3.png
+Ninpū Sentai Harikenjā (USA)	r2_051c450e-40d5-4357-98d4-4af1ae00ff09.png
 Nissan Presents: Over Drivin': Skyline Memorial (Japan)	edf66502-347f-4e65-9c80-61a4dd92f4a4.png
 No Fear Downhill Mountain Bike Racing (Europe)	r2_339717e8-11a9-4d8e-885f-882022ff8d58.png
 No Fear Downhill Mountain Bike Racing (USA)	r2_3785156d-b5f1-42e7-993c-f38e9b84c074.png
@@ -6586,6 +6617,17 @@ Official U.S. PlayStation Magazine Demo Disc 24 (USA)	r2_bfc73f76-7af3-440d-a66d
 Official U.S. PlayStation Magazine Demo Disc 38 (USA)	055b3473-19e7-4c7c-9097-d38f0bcc44bf.png
 Official U.S. PlayStation Magazine Demo Disc 39 (USA)	fdcc7b47-a87f-426d-8548-be004402b321.png
 Official U.S. PlayStation Magazine Demo Disc 41 (USA)	db35242f-2334-47f0-a305-9eb56708afc6.png
+Official U.S. PlayStation Magazine Demo Disc 42 (USA)	r2_3e92202c-4b30-49d3-9c60-882b638da2bc.png
+Official U.S. PlayStation Magazine Demo Disc 43 (USA)	r2_21e69f5a-aa12-4505-b58b-b4f1e1b68c79.png
+Official U.S. PlayStation Magazine Demo Disc 44 (USA)	r2_c190e11c-cc9b-4200-9c38-218ea7dfbdab.png
+Official U.S. PlayStation Magazine Demo Disc 45 (USA)	r2_94fa3c44-76ea-4f1d-a68e-b0a82019eb38.png
+Official U.S. PlayStation Magazine Demo Disc 46 (USA)	r2_04e8bba8-6af7-4397-bb75-76f5a01d099b.png
+Official U.S. PlayStation Magazine Demo Disc 47 (USA)	r2_4efca8f8-8cf6-4f62-8e7d-cda2e123d4b7.png
+Official U.S. PlayStation Magazine Demo Disc 48 (USA)	r2_134e8f59-6919-435d-af02-eb336609208e.png
+Official U.S. PlayStation Magazine Demo Disc 50 (USA)	r2_424ae74c-51d4-4a96-8011-6c00de38024e.png
+Official U.S. PlayStation Magazine Demo Disc 52 (USA)	r2_ee70ae01-f8c9-40e9-9c0e-9d4a69b2f20f.png
+Official U.S. PlayStation Magazine Demo Disc 54 (USA)	r2_10b007ad-1b50-40d8-9623-5442f08b2af2.png
+Official U.S. PlayStation Magazine Disc 50 (USA)	r2_424ae74c-51d4-4a96-8011-6c00de38024e.png
 Official UK PlayStation Beat 'Em Up Special (Europe)	r2_97d8b824-47ac-4b00-8811-65ebcc1bca86.png
 Official UK PlayStation Beat 'Em Up Special (Italy)	r2_7eceaf85-0c48-4349-b397-758c722c0a21.png
 Official UK PlayStation Beat 'Em Up Special (Spain)	r2_7b1b2329-afd3-4211-9fd4-2b9a2445e3aa.png
@@ -7049,10 +7091,13 @@ Power League (Japan)	r2_24b96b3c-f71f-4427-850b-050a9bf4f155.png
 Power Move Pro Wrestling (Europe)	22dba032-2368-47fb-b848-df557e0a0304.png
 Power Move Pro Wrestling (USA)	r2_b1b71d70-de61-4693-9f35-f69372e3765c.png
 Power Play: Sports Trivia (USA)	62f4076b-1836-4953-9d9c-e70e971487c1.png
+Power Rangers Ninja Storm  (Japan)	r2_d83f6901-6222-40e4-82fd-5ef3caf3b7c3.png
+Power Rangers Ninja Storm  (USA)	r2_051c450e-40d5-4357-98d4-4af1ae00ff09.png
 Power Rangers Pinball (Europe)	r2_80fef2af-1af0-4625-9b3b-aed55adb869d.png
 Power Rangers Pinball (Japan)	r2_aa7cefa1-9170-45ad-bdc1-5fa90c88bf55.png
 Power Rangers Pinball (USA)	r2_7f0ed8b3-1b92-4440-9d3b-123af61f131a.png
 Power Rangers Wild Force (Japan)	2ae74ec7-0a32-41c4-9079-b296b38db6a6.png
+Power Rangers Wild Force (USA)	r2_5a0b03e1-9b87-4135-9cd3-cb7dc324e9f6.png
 Power Rangers Zeo: Full Tilt Battle Pinball (Europe)	r2_80fef2af-1af0-4625-9b3b-aed55adb869d.png
 Power Rangers Zeo: Full Tilt Battle Pinball (Japan)	r2_aa7cefa1-9170-45ad-bdc1-5fa90c88bf55.png
 Power Rangers Zeo: Full Tilt Battle Pinball (USA)	r2_7f0ed8b3-1b92-4440-9d3b-123af61f131a.png
@@ -7119,7 +7164,6 @@ Prism Land Story (Europe)	r2_957012c8-7622-4397-b0c0-eb14025e326f.png
 Prism Land Story (UK)	r2_df7ca03d-059b-4550-bb4b-b575a2bc23a2.png
 Prism Land Story (USA)	107d3d1b-1444-43ad-8444-8b2021e42bf5.png
 Prismaticallization (Japan)	3824a213-1ae2-4f6b-9bcc-128d970abe0c.png
-Prismaticallization (Japan)	90e48706-c9b8-4cd1-9e5a-410a92a6331f.png
 Prismaticallization (Japan)	fa2cf38d-7cb6-4b61-ad52-bde5a568d35c.png
 Prisoner (Japan)	r2_340d7d6e-b936-4a27-868d-2200549d9ca8.png
 Prisoner of Ice (Japan)	r2_6f350ad9-f1f7-40a1-82a3-87ccbe1a4e18.png
@@ -7464,11 +7508,17 @@ Reikoku: Kizoku Ikeda's Psychics Laboratory (Japan)	fc62ac0b-64a2-4759-b24b-2b23
 Remote Control Dandy (Japan)	r2_22db1694-4042-476d-a69e-8ff9d00daafa.png
 Ren'ai Kouza - Real Age (Japan)	876c4298-90d5-46cf-b53b-fc350867453f.png
 Ren'ai Kouza - Real Age (Japan)	dfd6a6c5-acdc-46f4-b47f-1e346a66cefa.png
+Ren'ai Kouza - Real Age (Japan)	r2_784b83dc-f217-4698-b91f-f4cb91f10736.png
+Ren'ai Kouza - Real Age (Japan)	r2_fde698b5-c22c-42e9-a56a-08950e9470fc.png
 Ren'ai Kouza - Real Age - The Art of Eguchi Hisashi (Japan)	876c4298-90d5-46cf-b53b-fc350867453f.png
 Ren'ai Kouza - Real Age - The Art of Eguchi Hisashi (Japan)	dfd6a6c5-acdc-46f4-b47f-1e346a66cefa.png
+Ren'ai Kouza - Real Age - The Art of Eguchi Hisashi (Japan)	r2_784b83dc-f217-4698-b91f-f4cb91f10736.png
+Ren'ai Kouza - Real Age - The Art of Eguchi Hisashi (Japan)	r2_fde698b5-c22c-42e9-a56a-08950e9470fc.png
 Renai Kouhosei: Starlight Scramble (Japan)	67b46b45-4012-40d3-8969-231a39afee60.png
 Renai Kouza Real Age (Japan)	876c4298-90d5-46cf-b53b-fc350867453f.png
 Renai Kouza Real Age (Japan)	dfd6a6c5-acdc-46f4-b47f-1e346a66cefa.png
+Renai Kouza Real Age (Japan)	r2_784b83dc-f217-4698-b91f-f4cb91f10736.png
+Renai Kouza Real Age (Japan)	r2_fde698b5-c22c-42e9-a56a-08950e9470fc.png
 Renegade Racers (Europe)	r2_54ff1a30-20fe-4f57-aa19-9af47931c9ab.png
 Renegade Racers (USA)	r2_f721a718-29cc-4272-8bcf-dd22e9903a21.png
 Rescue Copter (Japan)	r2_31daa566-bfa0-4cce-9e35-53c2ccde0af1.png
@@ -8271,11 +8321,11 @@ Simple 1500 Series vol.90: The Sensha (USA)	r2_d01c3920-12bb-45dd-8447-66a536519
 Simple 1500 Series vol.90: The Sensha (USA)	r2_f4fc58f3-ad7d-48c6-a07c-5f5d24a2426d.png
 Simple 1500 Series vol.97: The Squash (Japan)	r2_b697f9e7-926b-4876-bd22-35d155603484.png
 Simple 1500 Series vol.97: The Squash (USA)	ca0a08ae-bc78-4670-838e-da91aa909372.png
+Simple 1500 Series: Hello Kitty Vol. 01: Hello Kitty Bowling (Japan)	5926ff6e-e03e-4901-b4a6-6c405e65726e.png
 Simple 1500 Series: Hello Kitty Vol. 02: Illust Puzzle (Japan)	9fac2c68-518d-486e-b42d-62bf882280a7.png
-Simple 1500 Series: Hello Kitty Vol.01: Hello Kitty Bowling (Japan)	5926ff6e-e03e-4901-b4a6-6c405e65726e.png
+Simple 1500 Series: Hello Kitty Vol. 03: Block Kuzushi (Japan)	r2_f3f03fe2-264b-4207-940a-b2fd06bf500e.png
+Simple 1500 Series: Hello Kitty Vol. 04: Trump (Japan)	2dbf6b5f-97f0-4bb9-a678-983510f6d635.png
 Simple 1500 Series: Hello Kitty Vol.02: Illust Puzzle (Japan)	9fac2c68-518d-486e-b42d-62bf882280a7.png
-Simple 1500 Series: Hello Kitty Vol.03: Block Kuzushi (Japan)	r2_f3f03fe2-264b-4207-940a-b2fd06bf500e.png
-Simple 1500 Series: Hello Kitty Vol.04: Trump (Japan)	2dbf6b5f-97f0-4bb9-a678-983510f6d635.png
 Simple Character 2000 Series Vol. 01: Kidou Senshi Gundam: The Gunjin Shougi (Japan)	9f58c103-3aa2-4718-85ed-2ac14705f770.png
 Simple Character 2000 Series Vol. 02: Afro-ken: The Puzzle (Japan)	c037e20c-07d8-44fe-8795-81bbb492e3fb.png
 Simple Character 2000 Series Vol. 03: Kamen Rider: The Bike Race (Japan)	6c79a851-4e14-435d-b5eb-f57790d5474f.png
@@ -8827,6 +8877,8 @@ Submarine Commander (Europe)	904c0a49-fa3a-4623-a543-ef80dc4f12f3.png
 Submarine Hunter Sya-Chi (Europe)	904c0a49-fa3a-4623-a543-ef80dc4f12f3.png
 Suchie-Pai Adventure: Doki Doki Nightmare (Japan)	637bf66d-4c83-46d5-8f3e-80f77d1e16e0.png
 Suchie-Pai Adventure: Doki Doki Nightmare (Japan)	a04dc589-1a43-4127-9e5d-4acb71bf7766.png
+Suiko Enbu (Japan)	0983c938-81e3-4382-beb9-8bcfae7adc5e.png
+Suiko Enbu: Outlaws of the Lost Dynasty (Japan)	0983c938-81e3-4382-beb9-8bcfae7adc5e.png
 Suikoden (Europe)	726aed3a-bdc5-408a-8392-d9e2bd433ef4.png
 Suikoden (Japan)	9e48f59f-becf-4903-be53-122f93d50611.png
 Suikoden (USA)	e8f29cc3-3534-4c3e-9801-cb013b3cacf7.png
@@ -8950,7 +9002,6 @@ SuperLite 1500 Series: Option Tuning Car Battle: Spec R (Japan)	r2_dc38a3b1-8df8
 SuperLite 1500 Series: Pinball: Golden Logres (Europe)	be321790-a652-4825-aec6-a58f63797ef4.png
 SuperLite 1500 Series: Pinball: Golden Logres (Japan)	b8ac1b47-0ba9-4c0b-8316-03c6e3f4e015.png
 SuperLite 1500 Series: Prismaticallization (Japan)	3824a213-1ae2-4f6b-9bcc-128d970abe0c.png
-SuperLite 1500 Series: Prismaticallization (Japan)	90e48706-c9b8-4cd1-9e5a-410a92a6331f.png
 SuperLite 1500 Series: Prismaticallization (Japan)	fa2cf38d-7cb6-4b61-ad52-bde5a568d35c.png
 SuperLite 1500 Series: Sanvein (Europe)	r2_d302d263-482a-4b8e-bf6d-8e7be2ff2f0b.png
 SuperLite 1500 Series: Sanvein (Japan)	r2_9c218599-7a4c-4e2a-aa93-02ec959a4218.png
@@ -9282,6 +9333,8 @@ The Conveni: Ano Machi o Dokusen seyo (Japan)	r2_7173cca3-83a6-4f84-8c04-65ba53f
 The Conveni: Ano Machi wo Dokusen seyo! (Japan)	r2_7173cca3-83a6-4f84-8c04-65ba53f4b5c0.png
 The Crow: City of Angels (Europe)	r2_51fb6565-0374-422d-85f5-48693ff9d993.png
 The Crow: City of Angels (USA)	r2_d71f8043-c38d-4c50-bafe-0d49fb3cb5d3.png
+The Curse of Ogaerito: Mark of the Mermaid (Japan)	ccadec17-0973-44bd-8f13-13f976c01716.png
+The Curse of Ogaeritō: Mark of the Mermaid (Japan)	ccadec17-0973-44bd-8f13-13f976c01716.png
 The Dalmatians (Europe)	r2_6ffc7cc3-6323-49a3-89c1-ab13060b065c.png
 The Divide: Enemies Within (USA)	r2_beb6cac4-e99b-44a3-9896-7a263f2b2122.png
 The Dog Master (Japan)	r2_b15fac37-330b-4e05-8f55-a261700d52d7.png
@@ -10365,6 +10418,7 @@ Wildroid 9 (USA)	0404e5eb-8feb-48a0-b6c5-a589276e236b.png
 Williams Arcade's Greatest Hits (Europe)	r2_68c102e8-d547-49b5-9280-6ab3e0789fa2.png
 Williams Arcade's Greatest Hits (USA)	r2_321e86a3-f6f7-4da7-96e0-178ef97e04fb.png
 Wind Ninja Squadron Hurricaneger (Japan)	r2_d83f6901-6222-40e4-82fd-5ef3caf3b7c3.png
+Wind Ninja Squadron Hurricaneger (USA)	r2_051c450e-40d5-4357-98d4-4af1ae00ff09.png
 Windsurfers Paradise (Europe)	55843493-76ca-4bdb-89bd-1066a5f737ce.png
 Wing Commander III: Heart of the Tiger (Europe)	295ee423-d8d3-4c3b-8f9a-d1fce7eab84d.png
 Wing Commander III: Heart of the Tiger (Europe)	r2_18aeb663-ac59-4fdd-87e5-e85bf7074d17.png

@@ -1,0 +1,11 @@
+nes: 1975 names for 1094 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/nes-cart-labels.txt
+famicom: 1972 names for 957 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/famicom-cart-labels.txt
+snes: 431 names for 261 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/snes-cart-labels.txt
+snes-pal: 1335 names for 566 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/snes-pal-cart-labels.txt
+ps1: 11217 names for 3481 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/ps1-disc-labels.txt
+psp: 2234 names for 987 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/psp-disc-labels.txt
+md: 2348 names for 951 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/md-cart-labels.txt
+md-jp: 868 names for 463 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/md-jp-cart-labels.txt
+sms: 506 names for 305 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/sms-cart-labels.txt
+sms-jp: 70 names for 39 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/sms-jp-cart-labels.txt
+gg: 978 names for 361 games; wrote /home/runner/work/slot-enhanced/slot-enhanced/card/System/gg-cart-labels.txt
