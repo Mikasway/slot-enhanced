@@ -1,0 +1,41 @@
+# Regenerates card/System/*-labels.txt from the LaunchBox Games Database on a branch named
+# labels-*, and commits them (with a few sample pictures per list, to check the crop specs
+# against) back to that branch. The branch is merged by hand, without the samples.
+name: Cart label lists
+
+on:
+  push:
+    branches: ["labels-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  lists:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the lists
+        run: |
+          set -eu
+          python3 tools/make-cart-labels.py all 2> labels-log.txt
+          cat labels-log.txt
+      - name: Sample pictures
+        run: |
+          set -eu
+          for list in famicom psp md md-jp sms sms-jp gg; do
+            f=$(ls card/System/${list}-*-labels.txt)
+            mkdir -p samples/$list
+            grep -v '^#' "$f" | cut -f2 | sort -u | shuf -n 10 --random-source=<(yes) | while read -r file; do
+              curl -fsSL --max-time 60 -o "samples/$list/$file" "https://images.launchbox-app.com/$file" || true
+            done
+          done
+          du -sh samples
+      - name: Commit
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add card/System/*-labels.txt labels-log.txt samples
+          git commit -m "Cart label lists from the LaunchBox Games Database"
+          git push origin "HEAD:$GITHUB_REF_NAME"
