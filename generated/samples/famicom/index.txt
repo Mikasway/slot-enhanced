@@ -1,0 +1,12 @@
+00.png	Ide Yousuke Meijin no Jissen Mahjong II (Japan)	77458cfb-8e9c-4773-b5a3-d6876a99d021.png
+01.png	Shogun (Japan)	r2_59a97059-80cc-4513-99d8-bbac50606666.png
+02.png	Final Fantasy II (Japan)	b28fa4c2-e91f-4482-82a8-50382a164daf.png
+03.png	Joy Mech Fight (Japan)	7fdf5eae-11a5-4281-9173-cfaf217fb965.png
+04.png	Mickey Mousecapade (Japan)	cd06bde2-e513-48a0-91d5-670231fa9645.png
+05.png	Tsuri Kichi Sanpei: Blue Marlin Hen (Japan)	a9265740-f118-4760-95a6-c17202dd8d96.png
+06.png	JJ: Tobidase Daisakusen Part II (Japan)	59d4a6a0-4fbf-43c5-a725-5a87d12b2230.png
+07.png	Golf (Japan)	d57c8934-1639-4a63-b5d6-3530302f9527.png
+08.png	Famista '90 (Japan)	a3a0203c-af18-4cbc-b562-2cbaaff93a87.png
+09.png	Dragon Fighter (Japan)	5948ce36-7889-463f-9bf7-003dc9db4b53.png
+10.png	SonSon (Japan)	3bbb1d72-7ca0-432d-abf5-860d7ae249df.png
+11.png	Crystalis (Japan)	4bbdafbb-b279-45f3-b991-ad9b018b232c.png

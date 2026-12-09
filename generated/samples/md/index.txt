@@ -1,0 +1,12 @@
+00.png	Ballz 3D: Fighting at Its Ballziest (Europe)	eb72ed91-bbc0-4c9d-9ea4-dedb81d8e9e3.png
+01.png	Centurion: Defender of Rome (Europe)	2b697295-303b-4667-9979-2393ce66088b.png
+02.png	Puzzli (USA)	8ad2628e-d04c-44b5-932d-1503640c23ad.png
+03.png	Pirates! Gold (USA)	60a60eb2-9bf0-4f54-bd4b-144382ffb491.png
+04.png	Bubsy in: Claws Encounters of the Furred Kind (Europe)	a3cdf7be-f663-48e5-a35b-b6224398ff4c.png
+05.png	Home Alone (USA)	89d55808-3901-4924-af45-3b0109419aca.png
+06.png	Chase H.Q. II (USA)	bfb0c8fe-4de6-44c0-84a7-ae865fe9f48f.png
+07.png	Super Hydlide (USA)	b1696de4-16cf-4f3c-a25a-e7820c792310.png
+08.png	Power Monger (USA)	23fb911b-2176-4c70-b082-62fea75fddb0.png
+09.png	Blockout (Europe)	52a21cd2-fb11-40cb-b675-440ad511686a.png
+10.png	Sword of Vermilion (USA)	2746a1fc-7124-407b-8af7-664372975e19.png
+11.png	David Crane's Amazing Tennis (USA)	c6dddc04-5bd7-4fda-89fa-55f5ab3603b6.png

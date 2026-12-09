@@ -1,0 +1,12 @@
+00.png	As Aventuras da TV Colosso ()	b58f08dd-8900-4ecf-b2be-0fc6ac3eda3b.png
+01.png	The Flash (Europe)	13d06d9e-0b3b-4faa-9715-0c346278e6a9.png
+02.png	Danan: The Jungle Fighter (Europe)	f371a1c8-777f-4e00-8e05-2ecdfd42eb5e.png
+03.png	King's Quest: Quest for the Crown (USA)	55ffa561-5cbc-4da9-877d-42935a7709ba.png
+04.png	Rampart (Europe)	6b52993e-959e-49ac-b4e8-fa52f93dba1c.png
+05.png	Dick Tracy (USA)	63f82eef-8a8a-4a8c-9007-385b357d6fac.png
+06.png	Taito Chase H.Q. (Europe)	414216c5-bace-48b2-aae3-0d1ba986db5c.png
+07.png	Chuck Rock (Europe)	bb878214-388d-4032-963e-8e63b1acc666.png
+08.png	The Newzealand Story (Europe)	ad4b1694-8d08-4eed-8c61-634756439d8f.png
+09.png	Lord of the Sword (USA)	01bcd713-d717-4fb1-bdb9-82a8bccd3ace.png
+10.png	The Flintstones (Europe)	47e31b04-e2f0-404e-917b-46ab8dffb99d.png
+11.png	F-16 Fighting Falcon (Europe)	24c4428a-e9a3-43ac-9844-0de5143813f6.png

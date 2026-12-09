@@ -1,0 +1,12 @@
+00.png	Warsong (Japan)	b8ed09e1-0741-4e9b-ba39-dde2d0165cf5.png
+01.png	Ecco: The Tides of Time (Japan)	ecbd135b-cd74-460d-a967-1263f833d96c.png
+02.png	Ranger X (Japan)	b5199920-7b43-4403-8635-10e1ae1fbb6b.png
+03.png	Rampart (Japan)	83d6e71c-68cd-4d97-8588-0783730dabda.png
+04.png	Planet Message Quiz (Japan)	830f1607-cee7-438b-8ea5-547ead29d119.png
+05.png	Awesome Possum... ...Kicks Dr. Machino's Butt (Japan)	46969cc4-5d38-443b-9239-d43db917a108.png
+06.png	Pier Solar and the Great Architects (Japan)	9c6cc79d-a5e1-479e-a948-b37f8f3e376c.png
+07.png	Poker Club 6 in 1 (Asia)	98103e06-0bc9-4919-9e7c-d6a1318643e9.png
+08.png	Klax (Namco) (Japan)	1809d3af-0e43-49c1-bc2f-67f2f2e2e947.png
+09.png	Arrow Flash (Japan)	8ff4ec62-b8ee-414d-b1ba-cdf63f83953f.png
+10.png	Yu Yu Hakusho Gaiden (Japan)	9e91c34e-8b05-4e93-aba7-4482b8e0ea14.png
+11.png	Ecco the Dolphin (Japan)	34d01555-cfe7-4b4f-a643-1b458ecee1a1.png
