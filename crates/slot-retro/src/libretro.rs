@@ -487,7 +487,11 @@ pub struct LibretroCore {
     loaded: bool,
     state_size: Option<(usize, usize)>,
     takes_xy: bool,
-    _lib: Library,
+    lib: std::mem::ManuallyDrop<Library>,
+    /// PPSSPP leaves thread-exit hooks pointing into its library, so unmapping it makes the
+    /// thread that ran it crash when that thread ends. It stays mapped after its last use, and
+    /// the next open of it finds it already there.
+    keep_mapped: bool,
 }
 
 /// Disc images are far too big to read into memory and the core opens its own tracks (a .cue
@@ -633,7 +637,11 @@ impl LibretroCore {
             loaded: false,
             state_size: None,
             takes_xy: false,
-            _lib: lib,
+            lib: std::mem::ManuallyDrop::new(lib),
+            keep_mapped: dylib
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.to_ascii_lowercase().starts_with("ppsspp")),
         })
     }
 
@@ -688,6 +696,10 @@ impl Drop for LibretroCore {
             (self.api.deinit)();
         }
         LIVE.store(false, Ordering::SeqCst);
+        if !self.keep_mapped {
+            // SAFETY: the core was deinitialised above and nothing calls into it again.
+            unsafe { std::mem::ManuallyDrop::drop(&mut self.lib) };
+        }
     }
 }
 
