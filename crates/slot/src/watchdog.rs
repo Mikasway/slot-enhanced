@@ -1,8 +1,7 @@
 //! Finds out where slot is stuck when it stops moving.
 //!
 //! The device loop calls `beat` every pass. A thread of its own watches those beats: when the
-//! loop has not passed for `STALL`, or a game is playing and the emulator has published no frame
-//! for `STALL`, it writes every thread's name, kernel state and call stack to stderr (the card's
+//! loop has not passed for `STALL`, it writes every thread's name, kernel state and call stack to stderr (the card's
 //! Logs/slot.log), then syncs the card so the trace survives the power button.
 //!
 //! The stacks are module+offset addresses, read by walking frame pointers with
@@ -65,9 +64,12 @@ fn watch() {
         if !dumped.0 && now - loop_at >= STALL {
             dumped.0 = true;
             dump("the device loop has not passed");
-        } else if !dumped.1 && now - emu_at >= STALL && now - loop_at < STALL {
+        }
+        // The emulator legitimately stops while the in-game menu or a pause holds it: only
+        // note it, once, without signalling every thread.
+        if !dumped.1 && now - emu_at >= STALL * 4 && now - loop_at < STALL {
             dumped.1 = true;
-            dump("a game is playing but the emulator has published no frame");
+            eprintln!("slot: watchdog: a game is playing but no frame for 16s (paused?)");
         }
     }
 }

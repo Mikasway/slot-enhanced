@@ -361,3 +361,21 @@ fn a_suffixed_bezel_follows_the_scale_to_its_matching_file() {
     );
     assert_eq!(pick, BezelPick::None);
 }
+
+#[test]
+fn the_menu_reads_every_row_while_a_console_game_plays() {
+    for platform in [Platform::Nes, Platform::Snes, Platform::Ps1, Platform::Psp] {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let (_d, a) = playing(platform, (720, 480), SlotState::default());
+            let values = slot_ui::QuickRow::ALL.map(|r| a.quick_value(r));
+            let hidden = a.in_game_hidden();
+            let _ = tx.send((values.len(), hidden.len()));
+        });
+        let got = rx.recv_timeout(std::time::Duration::from_secs(10));
+        assert!(
+            got.is_ok(),
+            "{platform:?}: reading the menu's values never finished"
+        );
+    }
+}

@@ -2855,6 +2855,8 @@ impl App {
         let hardware = match self.playing_platform().hardware() {
             #[cfg(feature = "nds")]
             Platform::Nds => Platform::Gba,
+            // The consoles' screen rows are hidden; they answer as the GBA's, never as themselves.
+            p if p.is_console() => Platform::Gba,
             p => p,
         };
         match (row, hardware) {
@@ -2888,7 +2890,11 @@ impl App {
             | QuickRow::PlayBlueLight
             | QuickRow::PlaySaturation
             | QuickRow::PlayContrast
-            | QuickRow::Scale => self.quick_value(self.playing_row(row)),
+            | QuickRow::Scale => match self.playing_row(row) {
+                // A row with no platform's own row to stand for would ask itself forever.
+                same if same == row => None,
+                own => self.quick_value(own),
+            },
             QuickRow::Stretch => match self.playing_row(row) {
                 QuickRow::Stretch => None,
                 row => self.quick_value(row),
