@@ -166,6 +166,35 @@ impl WallpaperTint {
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+pub enum Language {
+    #[default]
+    French,
+    English,
+}
+
+impl Language {
+    pub const ALL: [Language; 2] = [Language::French, Language::English];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Language::French => "fr",
+            Language::English => "en",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Language> {
+        Language::ALL.into_iter().find(|l| l.key() == value)
+    }
+
+    pub fn toggle(self) -> Language {
+        match self {
+            Language::French => Language::English,
+            Language::English => Language::French,
+        }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
 pub enum BatteryDisplay {
     #[default]
     Both,
@@ -473,6 +502,7 @@ pub struct SlotState {
     pub show_recents: bool,
     pub show_titles: bool,
     pub battery_display: BatteryDisplay,
+    pub language: Language,
     pub wifi_off: bool,
     pub nickname: String,
     pub gb_core: Core,
@@ -574,6 +604,8 @@ pub enum Shader {
     Smooth,
     Scanlines,
     Crt,
+    Lcd,
+    LcdPsp,
 }
 
 impl Shader {
@@ -594,12 +626,14 @@ impl Shader {
     ];
 
     /// The scaling filters for a home console, whose picture is drawn at the core's own size.
-    pub const CONSOLE: [Shader; 5] = [
+    pub const CONSOLE: [Shader; 7] = [
         Shader::Sharp,
         Shader::Crisp,
         Shader::Smooth,
         Shader::Scanlines,
         Shader::Crt,
+        Shader::Lcd,
+        Shader::LcdPsp,
     ];
 
     pub fn name(self) -> &'static str {
@@ -615,6 +649,8 @@ impl Shader {
             Shader::Smooth => "smooth",
             Shader::Scanlines => "scanlines",
             Shader::Crt => "crt",
+            Shader::Lcd => "lcd1x",
+            Shader::LcdPsp => "lcd1x_psp",
         }
     }
 
@@ -631,6 +667,8 @@ impl Shader {
             Shader::Smooth,
             Shader::Scanlines,
             Shader::Crt,
+            Shader::Lcd,
+            Shader::LcdPsp,
         ]
         .into_iter()
         .find(|s| s.name() == name)
@@ -688,6 +726,7 @@ impl Default for SlotState {
             show_recents: false,
             show_titles: false,
             battery_display: BatteryDisplay::Both,
+            language: Language::French,
             wifi_off: false,
             nickname: String::new(),
             gb_core: Core::Gambatte,
@@ -819,6 +858,7 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("show_recents={}\n", s.show_recents as u8));
     text.push_str(&format!("show_titles={}\n", s.show_titles as u8));
     text.push_str(&format!("battery_display={}\n", s.battery_display.key()));
+    text.push_str(&format!("language={}\n", s.language.key()));
     if s.wifi_off {
         text.push_str("wifi_off=1\n");
     }
@@ -933,6 +973,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut show_recents = None;
     let mut show_titles = None;
     let mut battery_display = None;
+    let mut language = None;
     let mut wifi_off = None;
     let mut nickname = None;
     let mut gb_core = None;
@@ -1003,6 +1044,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "show_recents" => show_recents = flag(value),
             "show_titles" => show_titles = flag(value),
             "battery_display" => battery_display = BatteryDisplay::parse(value),
+            "language" => language = Language::parse(value),
             "wifi_off" => wifi_off = flag(value),
             "nickname" => nickname = Some(value.to_string()),
             "gb_core" => gb_core = Core::parse(value).filter(|c| c.runs(Platform::Gb)),
@@ -1092,6 +1134,7 @@ fn parse(text: &str) -> Option<SlotState> {
         show_recents: show_recents.unwrap_or(fallback.show_recents),
         show_titles: show_titles.unwrap_or(fallback.show_titles),
         battery_display: battery_display.unwrap_or(fallback.battery_display),
+        language: language.unwrap_or(fallback.language),
         wifi_off: wifi_off.unwrap_or(fallback.wifi_off),
         nickname: nickname.unwrap_or_default(),
         gb_core: gb_core.unwrap_or(Core::Mgba),

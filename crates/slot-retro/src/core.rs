@@ -170,6 +170,19 @@ pub fn hires_latest<R>(seen: &mut u64, take: impl FnOnce(u32, u32, &[u8]) -> R) 
     Some(take(f.w, f.h, &f.bgra))
 }
 
+/// Swaps the newest frame into `buf` when it is newer than the one `seen` names, and gives the
+/// core `buf`'s old storage to draw the next one into. The lock is held only for the swap, so a
+/// slow upload to the GPU never holds up the emulator.
+pub fn hires_swap(seen: &mut u64, buf: &mut Vec<u8>) -> Option<(u32, u32)> {
+    let mut f = HIRES.lock().ok()?;
+    if f.w == 0 || f.seq == *seen {
+        return None;
+    }
+    *seen = f.seq;
+    std::mem::swap(&mut f.bgra, buf);
+    Some((f.w, f.h))
+}
+
 static HIRES_USED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// The renderer says whether it is drawing the native-size frame. While it is, the fitted

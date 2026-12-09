@@ -8,6 +8,7 @@ use slot_power::{Battery, Charge, LedState, LidPolicy, Power, RepairResult};
 use slot_retro::LinkChannel;
 use slot_store::{
     format_stamp, parse_stamp, read_slot_state, scan, write_slot_state, BatteryDisplay, BezelPick,
+    Language,
     Blending, Cart, Collection, Core, GbColors, KidMode, Platform, Recent, Scale, Shader,
     ShelfMode, ShotDir, ShotEntry, SlotState, StateEntry, StateRing, Stretch, WallpaperPick,
     WallpaperTint, BLUE_LIGHT_MAX, BRIGHTNESS_MAX, CONTRAST_MAX, DIM_MAX, FF_SPEEDS, RING_MAX,
@@ -1378,6 +1379,7 @@ impl App {
         app.root = Some(root.to_path_buf());
         app.loading = loading;
         app.state = read_slot_state(root);
+        slot_ui::i18n::set_lang(ui_lang(app.state.language));
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -2727,13 +2729,12 @@ impl App {
             hidden.extend([QuickRow::GameL, QuickRow::GameR]);
         }
         if self.playing_platform().is_console() {
-            // The picture is drawn at the core's own size: its filter (SELECT with A or B) and
-            // its shape (SELECT with Y) have shortcuts, and the handheld screen rows do not apply.
+            // The picture is drawn at the core's own size: the handheld screen rows do not apply.
+            // Shader (its filter) and Scale (whole screen or its own shape) stay.
+            hidden.retain(|r| !matches!(r, QuickRow::Shader | QuickRow::Scale));
             for row in [
-                QuickRow::Shader,
                 QuickRow::Overlay,
                 QuickRow::Bezel,
-                QuickRow::Scale,
                 QuickRow::Stretch,
                 QuickRow::Palette,
                 QuickRow::ColourCorrection,
@@ -2883,6 +2884,19 @@ impl App {
     }
 
     pub fn quick_value(&self, row: QuickRow) -> Option<QuickValue> {
+        if self.playing_platform().is_console() {
+            // A console's picture: its filter, and whether it fills the screen or keeps its shape.
+            match row {
+                QuickRow::Shader => return Some(shader_value(self.state.shader_ps1)),
+                QuickRow::Scale => {
+                    return Some(match self.state.ps1_fill {
+                        true => QuickValue::FullScreen,
+                        false => QuickValue::Fit,
+                    })
+                }
+                _ => {}
+            }
+        }
         match row {
             QuickRow::Shader
             | QuickRow::ColourCorrection
@@ -2957,6 +2971,10 @@ impl App {
                 QuickValue::Show
             } else {
                 QuickValue::Hide
+            }),
+            QuickRow::Language => Some(match self.state.language {
+                Language::French => QuickValue::French,
+                Language::English => QuickValue::English,
             }),
             QuickRow::BatteryDisplay => Some(match self.state.battery_display {
                 BatteryDisplay::Both => QuickValue::Both,
@@ -5051,9 +5069,13 @@ impl App {
             Shader::Simpletex => ScreenEffect::Simpletex,
             Shader::Shimmerless => ScreenEffect::Shimmerless,
             // The console filters run in the video pass, not on the 240x160 picture.
-            Shader::Crisp | Shader::Sharp | Shader::Smooth | Shader::Scanlines | Shader::Crt => {
-                ScreenEffect::None
-            }
+            Shader::Crisp
+            | Shader::Sharp
+            | Shader::Smooth
+            | Shader::Scanlines
+            | Shader::Crt
+            | Shader::Lcd
+            | Shader::LcdPsp => ScreenEffect::None,
         }
     }
 
@@ -5082,6 +5104,8 @@ impl App {
             Shader::Smooth => VideoFilter::Smooth,
             Shader::Scanlines => VideoFilter::Scanlines,
             Shader::Crt => VideoFilter::Crt,
+            Shader::Lcd => VideoFilter::Lcd,
+            Shader::LcdPsp => VideoFilter::LcdPsp,
             _ => VideoFilter::Sharp,
         }
     }
@@ -6707,6 +6731,7 @@ impl App {
             | QuickRow::ShelfMode
             | QuickRow::ShowTitles
             | QuickRow::BatteryDisplay
+            | QuickRow::Language
             | QuickRow::KidMode
             | QuickRow::KidShelf
             | QuickRow::Wallpaper
@@ -6820,6 +6845,21 @@ impl App {
             self.cycle_overlay(self.playing_platform(), right);
             self.persist();
             return;
+        }
+        if self.playing_platform().is_console() {
+            match row {
+                QuickRow::Shader => {
+                    self.state.shader_ps1 = self.state.shader_ps1.step(&Shader::CONSOLE, right);
+                    self.persist();
+                    return;
+                }
+                QuickRow::Scale => {
+                    self.state.ps1_fill = !self.state.ps1_fill;
+                    self.persist();
+                    return;
+                }
+                _ => {}
+            }
         }
         let row = self.playing_row(row);
         if let QuickRow::Saturation | QuickRow::Contrast = row {
@@ -7001,6 +7041,7 @@ impl App {
             }
             QuickRow::Theme => s.appearance = s.appearance.toggle(),
             QuickRow::BatteryDisplay => s.battery_display = s.battery_display.step(right),
+            QuickRow::Language => s.language = s.language.toggle(),
             QuickRow::WallpaperTint => s.wallpaper_tint = s.wallpaper_tint.step(right),
             QuickRow::ScreenGeneral
             | QuickRow::Brightness
@@ -7122,6 +7163,19 @@ impl App {
             QuickRow::FetchBoxArt => return,
         }
         self.persist();
+        if row == QuickRow::Language {
+            self.switch_language();
+        }
+    }
+
+    /// Every face slot drew is in the old language, so outside a game slot starts again to draw
+    /// them anew; in a game the new words come with the next start.
+    fn switch_language(&mut self) {
+        slot_ui::i18n::set_lang(ui_lang(self.state.language));
+        if self.root.is_some() && !matches!(self.phase, Phase::Playing { .. }) {
+            self.settle_saves();
+            self.relaunching = true;
+        }
     }
 
     pub fn apply_at(&mut self, action: Action, now: Millis) {
@@ -7155,6 +7209,8 @@ impl App {
             Shader::Smooth => Toast::FilterSmooth,
             Shader::Scanlines => Toast::FilterScanlines,
             Shader::Crt => Toast::FilterCrt,
+            Shader::Lcd => Toast::FilterLcd,
+            Shader::LcdPsp => Toast::FilterLcdPsp,
         };
         self.persist();
         self.hud.toast(said, self.now());
@@ -16364,10 +16420,13 @@ fn shader_value(shader: Shader) -> QuickValue {
         Shader::Dot => QuickValue::Dot,
         Shader::Simpletex => QuickValue::Simpletex,
         Shader::Shimmerless => QuickValue::Shimmerless,
-        // A console filter is changed with its shortcut and named by its banner, not in the menu.
-        Shader::Crisp | Shader::Sharp | Shader::Smooth | Shader::Scanlines | Shader::Crt => {
-            QuickValue::Off
-        }
+        Shader::Crisp => QuickValue::Crisp,
+        Shader::Sharp => QuickValue::Sharp,
+        Shader::Smooth => QuickValue::Smooth,
+        Shader::Scanlines => QuickValue::Scanlines,
+        Shader::Crt => QuickValue::Crt,
+        Shader::Lcd => QuickValue::Lcd1x,
+        Shader::LcdPsp => QuickValue::Lcd1xPsp,
     }
 }
 
@@ -16561,4 +16620,11 @@ fn bios_of(bios: &[(Core, u32)], core: Core) -> u32 {
     bios.iter()
         .find(|(c, _)| *c == core)
         .map_or(0, |(_, crc)| *crc)
+}
+
+fn ui_lang(language: Language) -> slot_ui::i18n::Lang {
+    match language {
+        Language::French => slot_ui::i18n::Lang::Fr,
+        Language::English => slot_ui::i18n::Lang::En,
+    }
 }

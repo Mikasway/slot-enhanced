@@ -45,6 +45,8 @@ pub enum Toast {
     FilterSmooth,
     FilterScanlines,
     FilterCrt,
+    FilterLcd,
+    FilterLcdPsp,
     PictureFit,
     PictureFill,
     Palette(GbColors),
@@ -52,7 +54,7 @@ pub enum Toast {
 }
 
 impl Toast {
-    const FIXED: [Toast; 39] = [
+    const FIXED: [Toast; 41] = [
         Toast::StateSaved,
         Toast::StateLoaded,
         Toast::GameReset,
@@ -90,6 +92,8 @@ impl Toast {
         Toast::FilterSmooth,
         Toast::FilterScanlines,
         Toast::FilterCrt,
+        Toast::FilterLcd,
+        Toast::FilterLcdPsp,
         Toast::PictureFit,
         Toast::PictureFill,
     ];
@@ -195,6 +199,8 @@ impl Toast {
             Toast::FilterSmooth => "Filter: Smooth",
             Toast::FilterScanlines => "Filter: Scanlines",
             Toast::FilterCrt => "Filter: CRT",
+            Toast::FilterLcd => "Filter: LCD 1x",
+            Toast::FilterLcdPsp => "Filter: LCD PSP",
             Toast::PictureFit => "Picture: 4:3",
             Toast::PictureFill => "Picture: Fill",
             Toast::Palette(p) => p.label(),

@@ -28,6 +28,17 @@ const COST_BLEND: u32 = 4;
 
 const SNAPSHOT_EVERY: u32 = 2;
 
+/// How many frames apart the rewind strip takes a state. A handheld's state is a few hundred
+/// kilobytes and is taken every other frame; a bigger one (a Super Nintendo's is ~800 KB) is
+/// taken less often, so serialising and compressing it does not slow the game.
+pub fn snapshot_every(state_len: usize) -> u32 {
+    const SMALL: usize = 512 * 1024;
+    match state_len {
+        n if n <= SMALL => SNAPSHOT_EVERY,
+        n => ((n / (128 * 1024)) as u32).clamp(SNAPSHOT_EVERY, 16),
+    }
+}
+
 const STALL: Duration = Duration::from_millis(25);
 
 const RATE_WINDOW: u32 = 300;
@@ -640,6 +651,7 @@ impl Worker {
         let mut gated = (false, false);
         let rewind = RewindThread::spawn(REWIND_BYTES);
         let mut since_snapshot = 0;
+        let mut every = SNAPSHOT_EVERY;
         let mut cost = FrameCost::seed();
         let mut post_cost = PRESENT - FAST_TARGET;
         let mut fast_span: Option<(Instant, Duration)> = None;
@@ -887,9 +899,10 @@ impl Worker {
                 {
                     since_snapshot = 0;
                 }
-                if since_snapshot >= SNAPSHOT_EVERY {
+                if since_snapshot >= every {
                     since_snapshot = 0;
                     if let Ok(state) = core.serialize() {
+                        every = snapshot_every(state.len());
                         rewind.push(state);
                         self.shared
                             .rewind_fill
@@ -1246,6 +1259,19 @@ fn drain_transport(transport: &mut dyn LinkChannel, link: &Link, cap: u32) {
             break;
         };
         link.push_inbound(packet);
+    }
+}
+
+#[cfg(test)]
+mod snapshot_tests {
+    use super::*;
+
+    #[test]
+    fn a_handheld_state_is_taken_every_other_frame_and_a_big_one_less_often() {
+        assert_eq!(snapshot_every(400 * 1024), 2);
+        assert_eq!(snapshot_every(512 * 1024), 2);
+        assert_eq!(snapshot_every(823_407), 6);
+        assert_eq!(snapshot_every(64 * 1024 * 1024), 16);
     }
 }
 

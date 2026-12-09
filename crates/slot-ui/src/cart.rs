@@ -335,8 +335,23 @@ fn shadow(w: u32, h: u32, mask: &[u8]) -> CartFace {
 
 pub fn cart_face(cart: &Cart) -> CartFace {
     let (lw, lh) = label_size(cart);
-    let art = cart.label.as_deref().and_then(|p| art::cover(p, lw, lh));
+    let art = cart.label.as_deref().and_then(|p| label_art_from(cart, p, lw, lh));
     cart_face_with(cart, art)
+}
+
+/// A cart's label picture at its sticker's size. A handheld's label art is drawn for its sticker
+/// and fills it; a console's is usually a box cover of another shape, so it is fitted whole
+/// (the PlayStation's disc, which a square cover suits, is filled).
+pub fn label_art_from(cart: &Cart, path: &std::path::Path, w: u32, h: u32) -> Option<Vec<u8>> {
+    match cart.platform {
+        Platform::Nes | Platform::Snes | Platform::Psp => art::fit(path, w, h),
+        _ => art::cover(path, w, h),
+    }
+}
+
+/// Whether a cart's label picture is fitted rather than filled (see `label_art_from`).
+pub fn label_art_fits(cart: &Cart) -> bool {
+    matches!(cart.platform, Platform::Nes | Platform::Snes | Platform::Psp)
 }
 
 pub fn is_clear(cart: &Cart) -> bool {

@@ -1,4 +1,6 @@
 mod art;
+pub mod i18n;
+mod i18n_fr;
 pub use art::{cover, cover_bytes, decode_png_bytes};
 mod bitmaps;
 pub use bitmaps::{
@@ -78,6 +80,7 @@ pub use board::{
     SOCKET_U, SOCKET_V, SOCKET_W, TURN_PAD,
 };
 pub use cart::{
+    label_art_fits, label_art_from,
     bare_face, cart_backing, cart_box, cart_face, cart_face_with, cart_interior, cart_shadow,
     clean_label, folder_gb_shell, gb_cart_shadow, gb_shell_of, hand_reveal, is_clear, label_colour,
     label_panel, label_size, label_tags, label_text, neutral_shell, seated_box, shelf_shape,

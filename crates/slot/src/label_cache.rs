@@ -7,7 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use slot_store::{Cart, Platform};
-use slot_ui::{cover, label_size};
+use slot_ui::label_size;
 
 const DIR: &str = "Cache/Labels";
 const EXT: &str = "lz4";
@@ -98,7 +98,7 @@ pub fn label_art(root: &Path, cart: &Cart) -> Option<Vec<u8>> {
     };
     let art = match old_art(&cached.with_extension(OLD_EXT), stamp, w, h) {
         Some(art) => art,
-        None => cover(src, w, h),
+        None => slot_ui::label_art_from(cart, src, w, h),
     };
     if let Some(dir) = cached.parent() {
         let _ = std::fs::create_dir_all(dir);
@@ -161,9 +161,11 @@ pub fn stale<'a>(root: &Path, carts: impl Iterator<Item = &'a Cart>) -> Vec<Cart
 }
 
 pub fn cache_path(root: &Path, cart: &Cart) -> PathBuf {
+    // A fitted console label is cached apart from one filled before labels were fitted.
+    let fit = if slot_ui::label_art_fits(cart) { ".fit" } else { "" };
     root.join(DIR)
         .join(cart.platform.dir_name())
-        .join(format!("{}.{EXT}", cart.stem))
+        .join(format!("{}{fit}.{EXT}", cart.stem))
 }
 
 pub struct Rebuild {

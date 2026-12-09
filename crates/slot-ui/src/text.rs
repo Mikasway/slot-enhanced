@@ -37,7 +37,7 @@ pub fn fit_box(
     max_px: f32,
     min_px: f32,
 ) -> Layout {
-    let upper = text.to_uppercase();
+    let upper = crate::i18n::tr(text).to_uppercase();
     let mut px = max_px;
     while px > min_px {
         let tracking = tracking_for(px);
@@ -68,6 +68,7 @@ pub fn fit_box(
 }
 
 pub fn fit_even(font: &Font, text: &str, max_w: f32, max_px: f32, min_px: f32) -> Layout {
+    let text = &*crate::i18n::tr(text);
     let upper = text.to_uppercase();
     let words: Vec<&str> = upper.split_whitespace().collect();
     let mut px = max_px;

@@ -13,6 +13,8 @@ pub enum VideoFilter {
     Smooth,
     Scanlines,
     Crt,
+    Lcd,
+    LcdPsp,
 }
 
 impl VideoFilter {

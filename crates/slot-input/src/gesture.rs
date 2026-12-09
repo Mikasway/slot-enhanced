@@ -409,6 +409,10 @@ impl Gestures {
             };
             if let Some(action) = action {
                 self.mark_chorded();
+                // A latch is the gesture's own state: toggling it must not reach the app raw.
+                if action == Action::FfToggle {
+                    return self.fire(b, action, now);
+                }
                 return self.hold(b, action);
             }
         }

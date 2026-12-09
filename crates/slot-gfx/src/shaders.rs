@@ -213,6 +213,26 @@ void main() {
         } else if (u_mode < 3.5) {
             vec2 at = vec2(sharp(texel, u_scale).x, floor(texel.y) + 0.5);
             c = fetch(at) * scan_weight(fract(texel.y)) * 1.18;
+        } else if (u_mode > 4.5) {
+            // lcd1x and lcd1x_psp (jdgleaver, after Gigaherz's lcd3x and, for the PSP's colour,
+            // hunterk and Pokefan531's psp_color): a grid between the pixels, scanlines on the
+            // lines, and on the PSP its screen's colours.
+            vec2 cell = texel;
+            if (u_mode > 5.5) {
+                cell = texel * (272.0 / u_frame.y);
+            }
+            vec2 angle = 6.2831853 * (cell - 0.25);
+            float yfactor = (16.0 + sin(angle.y)) / 17.0;
+            float xfactor = (4.0 + sin(angle.x)) / 5.0;
+            c = fetch(texel);
+            if (u_mode > 5.5) {
+                c = pow(c, vec3(2.21));
+                c = mat3(0.98, 0.04, 0.01,
+                         0.20, 0.795, 0.01,
+                         -0.18, 0.165, 0.98) * c;
+                c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+            }
+            c = c * yfactor * xfactor;
         } else {
             vec2 at = vec2(texel.x, floor(texel.y) + 0.5);
             c = fetch(at) * scan_weight(fract(texel.y)) * 1.18;

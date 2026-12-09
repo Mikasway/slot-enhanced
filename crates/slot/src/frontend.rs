@@ -40,8 +40,9 @@ const ALERT_INK: [u8; 3] = [0xf0, 0xb4, 0x3c];
 
 pub struct Frontend {
     session: Session,
-    /// The last home console frame handed to the video pass.
+    /// The last home console frame handed to the video pass, and the buffer it came in.
     hires_seen: u64,
+    hires_buf: Vec<u8>,
     /// `Config/no-video-pass` on the card: draw a console's picture in the 240x160 buffer, as a
     /// way to tell whether the video pass is at fault.
     no_video_pass: bool,
@@ -630,6 +631,7 @@ impl Frontend {
         Frontend {
             session,
             hires_seen: 0,
+            hires_buf: Vec::new(),
             no_video_pass: lid_root.join("Config/no-video-pass").exists(),
             write_gaps: None,
             start: now,
@@ -1265,9 +1267,9 @@ impl Frontend {
             return;
         }
         compositor.set_video_look(app.video_filter(), app.ps1_fill(), app.video_aspect());
-        slot_retro::hires_latest(&mut self.hires_seen, |w, h, bgra| {
-            compositor.upload_video(w, h, bgra);
-        });
+        if let Some((w, h)) = slot_retro::hires_swap(&mut self.hires_seen, &mut self.hires_buf) {
+            compositor.upload_video(w, h, &self.hires_buf);
+        }
         compositor.set_video_live(slot_retro::hires_active());
         slot_retro::hires_set_used(compositor.video_is_live());
     }

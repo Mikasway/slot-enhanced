@@ -27,6 +27,7 @@ pub const MENU_PAD: u32 = 18;
 pub(crate) const MENU_INK: [u8; 3] = [0xf6, 0xf4, 0xef];
 
 pub fn menu_face(label: &str) -> UndoFace {
+    let label = &*crate::i18n::tr(label);
     let Some(font) = text::label_font() else {
         return UndoFace {
             rgba: Vec::new(),
@@ -43,6 +44,7 @@ pub fn menu_face(label: &str) -> UndoFace {
 }
 
 pub fn heading_face(label: &str) -> UndoFace {
+    let label = &*crate::i18n::tr(label);
     let Some(font) = text::label_font() else {
         return UndoFace {
             rgba: Vec::new(),
@@ -63,6 +65,7 @@ const DETAIL_PX: f32 = 20.0;
 const DETAIL_H: u32 = 28;
 
 pub fn menu_detail_face(label: &str) -> UndoFace {
+    let label = &*crate::i18n::tr(label);
     let Some(font) = text::label_font() else {
         return UndoFace {
             rgba: Vec::new(),

@@ -15,7 +15,8 @@ pub mod rtc;
 mod rumble;
 
 pub use core::{
-    hires_active, hires_clear, hires_latest, hires_publish, hires_set_used, hires_used, mask_for,
+    hires_active, hires_clear, hires_latest, hires_publish, hires_set_used, hires_swap, hires_used,
+    mask_for,
     AvInfo, ButtonMask, CoreError, RetroCore, GBA_H, GBA_W,
 };
 pub use dsperate::{ds_buttons, DsperateCore, DS_H, DS_W};

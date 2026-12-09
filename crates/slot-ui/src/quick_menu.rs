@@ -145,11 +145,12 @@ pub enum QuickRow {
     GbcOverlay,
     Overlay,
     BatteryDisplay,
+    Language,
     System,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 135 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 136 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -286,6 +287,7 @@ impl QuickRow {
         QuickRow::GbcOverlay,
         QuickRow::Overlay,
         QuickRow::BatteryDisplay,
+        QuickRow::Language,
         QuickRow::System,
     ];
 
@@ -309,10 +311,11 @@ impl QuickRow {
         QuickRow::KidShelf,
     ];
 
-    pub const SYSTEM: [QuickRow; 7] = [
+    pub const SYSTEM: [QuickRow; 8] = [
         QuickRow::Wifi,
         QuickRow::DateTime,
         QuickRow::Nickname,
+        QuickRow::Language,
         QuickRow::LidOff,
         QuickRow::BatteryDisplay,
         QuickRow::CheckUpdates,
@@ -552,6 +555,7 @@ impl QuickRow {
             | QuickRow::DateTime
             | QuickRow::LidOff
             | QuickRow::BatteryDisplay
+            | QuickRow::Language
             | QuickRow::CheckUpdates
             | QuickRow::About
             | QuickRow::Nickname => &QuickRow::SYSTEM,
@@ -728,6 +732,7 @@ impl QuickRow {
             QuickRow::General => "Shelf",
             QuickRow::System => "System",
             QuickRow::BatteryDisplay => "Battery Display",
+            QuickRow::Language => "Language",
             QuickRow::LidOff => "Lid Power Off",
             QuickRow::KidMode => "Kid Mode",
             QuickRow::KidShelf => "Kid Shelf",
@@ -998,10 +1003,19 @@ pub enum QuickValue {
     Both,
     Icon,
     Percentage,
+    Crisp,
+    Sharp,
+    Smooth,
+    Scanlines,
+    Crt,
+    Lcd1x,
+    Lcd1xPsp,
+    French,
+    English,
 }
 
 impl QuickValue {
-    pub const ALL: [QuickValue; 57] = [
+    pub const ALL: [QuickValue; 66] = [
         QuickValue::Speed1_5,
         QuickValue::Speed2,
         QuickValue::Speed3,
@@ -1059,6 +1073,15 @@ impl QuickValue {
         QuickValue::Both,
         QuickValue::Icon,
         QuickValue::Percentage,
+        QuickValue::Crisp,
+        QuickValue::Sharp,
+        QuickValue::Smooth,
+        QuickValue::Scanlines,
+        QuickValue::Crt,
+        QuickValue::Lcd1x,
+        QuickValue::Lcd1xPsp,
+        QuickValue::French,
+        QuickValue::English,
     ];
 
     pub const LEVELS: [QuickValue; 16] = [
@@ -1107,6 +1130,15 @@ impl QuickValue {
             QuickValue::Dot => "Dot",
             QuickValue::Simpletex => "Simpletex",
             QuickValue::Shimmerless => "Shimmerless",
+            QuickValue::Crisp => "Crisp",
+            QuickValue::Sharp => "Sharp",
+            QuickValue::Smooth => "Smooth",
+            QuickValue::Scanlines => "Scanlines",
+            QuickValue::Crt => "CRT",
+            QuickValue::Lcd1x => "LCD 1x",
+            QuickValue::Lcd1xPsp => "LCD PSP",
+            QuickValue::French => "Français",
+            QuickValue::English => "English",
             QuickValue::Dark => "Dark",
             QuickValue::Light => "Light",
             QuickValue::Show => "Show",

@@ -10,6 +10,57 @@ pub fn cover_bytes(bytes: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
     cover_rgba(&src, sw, sh, w, h)
 }
 
+/// The whole picture, shrunk to fit inside w x h, on a blurred and dimmed copy of itself that
+/// fills the rest: a box cover on a sticker of another shape keeps all of its art.
+pub fn fit(path: &Path, w: u32, h: u32) -> Option<Vec<u8>> {
+    let (src, sw, sh) = decode(path)?;
+    fit_rgba(&src, sw, sh, w, h)
+}
+
+pub(crate) fn fit_rgba(src: &[u8], sw: u32, sh: u32, w: u32, h: u32) -> Option<Vec<u8>> {
+    if sw == 0 || sh == 0 || w == 0 || h == 0 {
+        return None;
+    }
+    let (bw, bh) = ((w / 12).max(2), (h / 12).max(2));
+    let small = cover_rgba(src, sw, sh, bw, bh)?;
+    let mut out = vec![0u8; (w * h * 4) as usize];
+    for y in 0..h {
+        let fy = ((y as f32 + 0.5) * bh as f32 / h as f32 - 0.5).clamp(0.0, (bh - 1) as f32);
+        let (y0, ty) = (fy as u32, fy.fract());
+        let y1 = (y0 + 1).min(bh - 1);
+        for x in 0..w {
+            let fx = ((x as f32 + 0.5) * bw as f32 / w as f32 - 0.5).clamp(0.0, (bw - 1) as f32);
+            let (x0, tx) = (fx as u32, fx.fract());
+            let x1 = (x0 + 1).min(bw - 1);
+            let at = |x: u32, y: u32, c: usize| small[((y * bw + x) * 4) as usize + c] as f32;
+            let o = ((y * w + x) * 4) as usize;
+            for c in 0..3 {
+                let top = at(x0, y0, c) * (1.0 - tx) + at(x1, y0, c) * tx;
+                let bottom = at(x0, y1, c) * (1.0 - tx) + at(x1, y1, c) * tx;
+                out[o + c] = ((top * (1.0 - ty) + bottom * ty) * 0.55) as u8;
+            }
+            out[o + 3] = 255;
+        }
+    }
+    let scale = (w as f32 / sw as f32).min(h as f32 / sh as f32);
+    let fw = ((sw as f32 * scale).round() as u32).clamp(1, w);
+    let fh = ((sh as f32 * scale).round() as u32).clamp(1, h);
+    let fitted = cover_rgba(src, sw, sh, fw, fh)?;
+    let (ox, oy) = ((w - fw) / 2, (h - fh) / 2);
+    for y in 0..fh {
+        for x in 0..fw {
+            let s = ((y * fw + x) * 4) as usize;
+            let d = (((oy + y) * w + ox + x) * 4) as usize;
+            let a = fitted[s + 3] as u32;
+            for c in 0..3 {
+                out[d + c] =
+                    ((fitted[s + c] as u32 * a + out[d + c] as u32 * (255 - a)) / 255) as u8;
+            }
+        }
+    }
+    Some(out)
+}
+
 pub(crate) fn cover_rgba(src: &[u8], sw: u32, sh: u32, w: u32, h: u32) -> Option<Vec<u8>> {
     if sw == 0 || sh == 0 {
         return None;

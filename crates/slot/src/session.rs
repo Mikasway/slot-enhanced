@@ -260,6 +260,13 @@ impl Session {
             entries.retain(|e| {
                 e.chord.modifier.is_some() || !matches!(e.chord.button, Btn::L2 | Btn::R2)
             });
+            // The palette has nothing to do on a PlayStation: its SELECT + R2 latches fast forward
+            // instead, as R2 alone is the game's.
+            for e in entries.iter_mut() {
+                if e.action == Action::PaletteNext {
+                    e.action = Action::FfToggle;
+                }
+            }
         }
         if self.entries != entries {
             self.gestures.set_entries(entries.clone());
