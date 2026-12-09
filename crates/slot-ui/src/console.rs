@@ -13,7 +13,6 @@ pub const DISC_W: u32 = 212;
 pub const DISC_H: u32 = 212;
 
 
-const MAX_LINES: usize = 3;
 const MIN_PX: f32 = 10.0;
 
 const DISC_RIM: f32 = 3.0;
