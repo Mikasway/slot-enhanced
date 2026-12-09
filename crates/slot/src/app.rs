@@ -3347,7 +3347,7 @@ impl App {
 
     fn bezel_pick(&mut self, platform: Platform) -> &mut BezelPick {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
                 &mut self.state.bezel_gba
             }
             #[cfg(feature = "nds")]
@@ -3363,7 +3363,7 @@ impl App {
             return BezelPick::None;
         }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => &self.state.bezel_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => &self.state.bezel_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.bezel_gba,
             Platform::Gb => &self.state.bezel_gb,
@@ -3419,7 +3419,7 @@ impl App {
 
     fn overlay_pick(&mut self, platform: Platform) -> &mut Option<String> {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
                 &mut self.state.overlay_gba
             }
             #[cfg(feature = "nds")]
@@ -3434,7 +3434,7 @@ impl App {
             return None;
         }
         let pick = match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => &self.state.overlay_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => &self.state.overlay_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => &self.state.overlay_nds,
             Platform::Gb => &self.state.overlay_gb,
@@ -4196,7 +4196,7 @@ impl App {
 
     fn scale_of(&self, platform: Platform) -> Scale {
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => self.state.scale_gba,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => self.state.scale_gba,
             #[cfg(feature = "nds")]
             Platform::Nds => self.state.scale_gba,
             Platform::Gb => self.state.scale_gb,
@@ -4208,7 +4208,7 @@ impl App {
         match platform {
             Platform::Gb => self.state.stretch_gb,
             Platform::Gbc => self.state.stretch_gbc,
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => Stretch::Classic,
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => Stretch::Classic,
             #[cfg(feature = "nds")]
             Platform::Nds => Stretch::Classic,
         }
@@ -4349,7 +4349,7 @@ impl App {
             (at + n - 1) % n
         }];
         match platform {
-            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => {
+            Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => {
                 self.state.scale_gba = to
             }
             #[cfg(feature = "nds")]
@@ -5029,7 +5029,7 @@ impl App {
             Platform::Nds => Shader::Off,
             Platform::Gb => self.state.shader_gb,
             Platform::Gbc => self.state.shader_gbc,
-            Platform::Ps1 | Platform::Snes => self.state.shader_ps1,
+            Platform::Ps1 | Platform::Snes | Platform::Nes => self.state.shader_ps1,
         }
     }
 
@@ -5090,7 +5090,7 @@ impl App {
             Platform::Nds => false,
             Platform::Gb => self.state.colour_correction_gb,
             Platform::Gbc => self.state.colour_correction_gbc,
-            Platform::Ps1 | Platform::Snes => false,
+            Platform::Ps1 | Platform::Snes | Platform::Nes => false,
         }
     }
 
@@ -5101,7 +5101,7 @@ impl App {
             Platform::Nds => Blending::Off,
             Platform::Gb => self.state.blending_gb,
             Platform::Gbc => self.state.blending_gbc,
-            Platform::Ps1 | Platform::Snes => Blending::Off,
+            Platform::Ps1 | Platform::Snes | Platform::Nes => Blending::Off,
         }
     }
 
@@ -7129,7 +7129,7 @@ impl App {
             Platform::Nds => (&mut self.state.shader_gba, gba_shaders),
             Platform::Gb => (&mut self.state.shader_gb, &Shader::GB[..]),
             Platform::Gbc => (&mut self.state.shader_gbc, &Shader::GB[..]),
-            Platform::Ps1 | Platform::Snes => (&mut self.state.shader_ps1, &Shader::CONSOLE[..]),
+            Platform::Ps1 | Platform::Snes | Platform::Nes => (&mut self.state.shader_ps1, &Shader::CONSOLE[..]),
         };
         *shader = shader.step(choices, right);
         let said = match *shader {
@@ -7205,7 +7205,7 @@ impl App {
                 Platform::Nds => QuickRow::GbaColourCorrection,
                 Platform::Gb => QuickRow::GbColourCorrection,
                 Platform::Gbc => QuickRow::GbcColourCorrection,
-                Platform::Ps1 | Platform::Snes => QuickRow::GbaColourCorrection,
+                Platform::Ps1 | Platform::Snes | Platform::Nes => QuickRow::GbaColourCorrection,
             };
             self.change_setting(row, true);
             let said = match self.colour_correction() {
@@ -13267,6 +13267,15 @@ impl App {
                     slot_ui::SNES_LABEL_H,
                 ],
             ),
+            Platform::Nes => (
+                0.72,
+                [
+                    slot_ui::NES_LABEL_X,
+                    slot_ui::NES_LABEL_Y,
+                    slot_ui::NES_LABEL_W,
+                    slot_ui::NES_LABEL_H,
+                ],
+            ),
         };
         let (fw, fh) = (tex.w as f32, tex.h as f32);
         let (w, h) = (fw * scale, fh * scale);
@@ -16421,7 +16430,7 @@ struct OverlayScan {
 
 pub fn overlay_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => 0,
         Platform::Gb => 1,
         Platform::Gbc => 2,
         #[cfg(feature = "nds")]
@@ -16431,7 +16440,7 @@ pub fn overlay_slot(platform: Platform) -> usize {
 
 fn bezel_slot(platform: Platform) -> usize {
     match platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => 0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => 0,
         #[cfg(feature = "nds")]
         Platform::Nds => 0,
         Platform::Gb => 1,

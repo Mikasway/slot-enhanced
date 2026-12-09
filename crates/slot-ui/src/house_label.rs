@@ -25,6 +25,7 @@ pub fn size(platform: Platform) -> (u32, u32) {
         Platform::Nds => (DS_W, DS_H),
         Platform::Ps1 => (GB_W, GB_W),
         Platform::Snes => (W, H),
+        Platform::Nes => (GB_W, GB_H),
         Platform::Gb | Platform::Gbc => (GB_W, GB_H),
     }
 }

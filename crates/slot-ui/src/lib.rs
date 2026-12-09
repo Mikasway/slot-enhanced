@@ -13,7 +13,11 @@ mod board;
 mod box_screen;
 mod cart;
 mod console;
-pub use console::{DISC_H, DISC_W, SNES_LABEL_H, SNES_LABEL_W, SNES_LABEL_X, SNES_LABEL_Y};
+pub use console::{
+    snes_shell, SnesShell, DISC_H, DISC_W, NES_CART_H, NES_CART_W, NES_LABEL_H, NES_LABEL_W,
+    NES_LABEL_X, NES_LABEL_Y, SNES_CART_H, SNES_CART_W, SNES_LABEL_H, SNES_LABEL_W, SNES_LABEL_X,
+    SNES_LABEL_Y,
+};
 mod checkbox;
 mod clock;
 mod draw;

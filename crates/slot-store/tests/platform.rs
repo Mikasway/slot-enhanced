@@ -4,7 +4,7 @@ use slot_store::Platform;
 #[test]
 fn every_platform_has_a_directory() {
     let names: Vec<&str> = Platform::ALL.iter().map(|p| p.dir_name()).collect();
-    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "SNES", "PS1"]);
+    assert_eq!(names, vec!["GBA", "GBAV", "GBC", "GB", "NES", "SNES", "PS1"]);
 }
 
 #[cfg(not(feature = "nds"))]
@@ -17,6 +17,7 @@ fn every_platform_is_a_shelf_of_its_own() {
             Platform::Gbav,
             Platform::Gbc,
             Platform::Gb,
+            Platform::Nes,
             Platform::Snes,
             Platform::Ps1
         ]
@@ -69,6 +70,7 @@ fn nds_is_a_platform_with_its_own_folder() {
             Platform::Gbav,
             Platform::Gbc,
             Platform::Gb,
+            Platform::Nes,
             Platform::Snes,
             Platform::Ps1
         ]
@@ -127,4 +129,20 @@ fn the_game_boy_cores_still_run_every_handheld() {
         assert!(Core::Mgba.runs(p), "{p:?}");
         assert!(!p.is_console(), "{p:?}");
     }
+}
+
+#[test]
+fn the_nes_takes_its_rom_extensions_and_runs_on_fceumm() {
+    use slot_store::Core;
+    for name in ["Zelda.nes", "Metroid.NES", "Zelda no Densetsu.fds"] {
+        assert!(Platform::Nes.accepts(std::path::Path::new(name)), "{name}");
+    }
+    assert!(!Platform::Nes.accepts(std::path::Path::new("Zelda.sfc")));
+    assert!(!Platform::Snes.accepts(std::path::Path::new("Zelda.nes")));
+    assert!(Platform::Nes.is_console());
+    assert!(Core::Fceumm.runs(Platform::Nes));
+    assert!(!Core::Fceumm.runs(Platform::Snes));
+    assert!(!Core::Mgba.runs(Platform::Nes));
+    assert_eq!(Core::Fceumm.as_str(), "fceumm");
+    assert_eq!(Platform::Nes.dir_name(), "NES");
 }

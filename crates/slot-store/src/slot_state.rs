@@ -402,7 +402,7 @@ impl Blending {
     pub fn choices(core: Core) -> &'static [Blending] {
         match core {
             Core::Mgba | Core::Gpsp | Core::Gambatte => &Blending::ALL,
-            Core::Pcsx | Core::Snes9x => &[Blending::Off],
+            Core::Pcsx | Core::Snes9x | Core::Fceumm => &[Blending::Off],
             #[cfg(feature = "nds")]
             Core::Dsperate => &[Blending::Off],
         }

@@ -104,7 +104,7 @@ pub fn layout(canvas_w: f32, platform: Platform) -> Layout {
             if narrow { 248.0 } else { GB_CART_W as f32 },
             GB_CART_H as f32 / GB_CART_W as f32,
         ),
-        Platform::Ps1 | Platform::Snes => {
+        Platform::Ps1 | Platform::Snes | Platform::Nes => {
             let (cw, ch) = slot_ui::cart_box(platform);
             (
                 (if narrow {
@@ -118,7 +118,7 @@ pub fn layout(canvas_w: f32, platform: Platform) -> Layout {
         }
     };
     let inset = match platform {
-        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes => 0.0,
+        Platform::Gba | Platform::Gbav | Platform::Ps1 | Platform::Snes | Platform::Nes => 0.0,
         #[cfg(feature = "nds")]
         Platform::Nds => 0.0,
         Platform::Gb | Platform::Gbc => w * GB_ART_INSET / GB_CART_W as f32,
@@ -132,7 +132,8 @@ pub fn layout(canvas_w: f32, platform: Platform) -> Layout {
         Platform::Nds => slot_ui::DS_LABEL_W as f32 / slot_ui::DS_CART_W as f32,
         Platform::Gb | Platform::Gbc => slot_ui::GB_LABEL_W as f32 / GB_CART_W as f32,
         Platform::Ps1 => 1.0,
-        Platform::Snes => slot_ui::SNES_LABEL_W as f32 / slot_ui::cart_box(platform).0 as f32,
+        Platform::Snes => slot_ui::SNES_LABEL_W as f32 / slot_ui::SNES_CART_W as f32,
+        Platform::Nes => slot_ui::NES_LABEL_W as f32 / slot_ui::NES_CART_W as f32,
     };
     let printer = w * sticker + 2.0 * (SLIP_PAD + PRINTER_LIP);
     let margin = ((canvas_w - wide - printer) / 3.0).floor().max(EDGE);
@@ -733,7 +734,7 @@ pub fn shelf_rect(canvas: slot_gfx::Canvas, cart: &slot_store::Cart) -> [f32; 4]
         #[cfg(feature = "nds")]
         Platform::Nds => (slot_ui::DS_CART_W as f32, slot_ui::DS_CART_H as f32),
         Platform::Gb | Platform::Gbc => (GB_CART_W as f32, GB_CART_H as f32),
-        Platform::Ps1 | Platform::Snes => {
+        Platform::Ps1 | Platform::Snes | Platform::Nes => {
             let (w, h) = slot_ui::cart_box(cart.platform);
             (w as f32, h as f32)
         }

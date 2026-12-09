@@ -203,7 +203,7 @@ pub fn colour_option(
     match which {
         #[cfg(feature = "nds")]
         Core::Dsperate => None,
-        Core::Pcsx | Core::Snes9x => None,
+        Core::Pcsx | Core::Snes9x | Core::Fceumm => None,
         Core::Mgba => Some((
             "mgba_color_correction",
             if on && platform == Platform::Gb {
@@ -259,14 +259,14 @@ pub fn blending_off(which: Core) -> (&'static str, &'static str) {
         Core::Gpsp => ("gpsp_frame_mixing", "disabled"),
         Core::Gambatte => ("gambatte_mix_frames", "disabled"),
         // Never set: `apply_blending_off` leaves the home console cores as they are.
-        Core::Pcsx | Core::Snes9x => ("", ""),
+        Core::Pcsx | Core::Snes9x | Core::Fceumm => ("", ""),
         #[cfg(feature = "nds")]
         Core::Dsperate => ("dsperate_blending", "off"),
     }
 }
 
 pub fn apply_blending_off(core: &mut LibretroCore, which: Core) {
-    if matches!(which, Core::Pcsx | Core::Snes9x) {
+    if matches!(which, Core::Pcsx | Core::Snes9x | Core::Fceumm) {
         return;
     }
     let (key, value) = blending_off(which);
@@ -295,6 +295,27 @@ pub fn palette_options(which: Core, colors: GbColors) -> Vec<(&'static str, &'st
 
 fn init_options(core: Core) -> &'static [(&'static str, &'static str)] {
     match core {
+        // As Slot. for the TrimUI Brick sets them on the same Cortex-A53: a 256x224 picture and
+        // no HD Mode 7, which would cost dearly and send frames twice as wide for nothing.
+        Core::Snes9x => &[
+            ("snes9x_overscan", "enabled"),
+            ("snes9x_mode7_hires", "disabled"),
+        ],
+        // The player's BIOS from BIOS/ when there is one, the core's own otherwise; memory card 1
+        // is the game's save RAM, kept in Saves/PS1 like a cart's battery save.
+        Core::Pcsx => &[
+            ("pcsx_rearmed_bios", "auto"),
+            ("pcsx_rearmed_show_bios_bootlogo", "disabled"),
+            ("pcsx_rearmed_frameskip_type", "auto"),
+            ("pcsx_rearmed_vibration", "enabled"),
+        ],
+        // The 8 lines a TV hid top and bottom, cropped as Slot. for the TrimUI Brick does.
+        Core::Fceumm => &[
+            ("fceumm_overscan_v_top", "8"),
+            ("fceumm_overscan_v_bottom", "8"),
+            ("fceumm_overscan_h_left", "0"),
+            ("fceumm_overscan_h_right", "0"),
+        ],
         Core::Gambatte => &[
             ("gambatte_gb_bootloader", "enabled"),
             ("gambatte_rumble_level", "10"),
@@ -312,7 +333,10 @@ pub fn apply_core_options(
     colour: bool,
     palette: Option<GbColors>,
 ) {
-    if which != Core::Gambatte {
+    if !matches!(
+        which,
+        Core::Gambatte | Core::Pcsx | Core::Snes9x | Core::Fceumm
+    ) {
         core.set_option(&format!("{}_frameskip", which.as_str()), "auto");
     }
     if which == Core::Mgba {

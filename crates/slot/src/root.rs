@@ -18,6 +18,7 @@ pub const DIRS: &[&str] = &[
     "Games/GBC",
     "Games/PS1",
     "Games/SNES",
+    "Games/NES",
     #[cfg(feature = "nds")]
     "Games/NDS",
     "Guides",
@@ -32,6 +33,7 @@ pub const DIRS: &[&str] = &[
     "Labels/GBC",
     "Labels/PS1",
     "Labels/SNES",
+    "Labels/NES",
     #[cfg(feature = "nds")]
     "Labels/NDS",
     "Logs",
@@ -48,6 +50,7 @@ pub const DIRS: &[&str] = &[
     "Saves/GBC",
     "Saves/PS1",
     "Saves/SNES",
+    "Saves/NES",
     #[cfg(feature = "nds")]
     "Saves/NDS",
     "States",
@@ -57,6 +60,7 @@ pub const DIRS: &[&str] = &[
     "States/GBC",
     "States/PS1",
     "States/SNES",
+    "States/NES",
     #[cfg(feature = "nds")]
     "States/NDS",
     "System",

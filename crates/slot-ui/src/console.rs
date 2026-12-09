@@ -1,5 +1,5 @@
-//! The faces of the home console games: a PlayStation disc and a Super Nintendo cartridge.
-//! Both are drawn per pixel, so they need no shell asset, and neither has a clear finish.
+//! The faces of the home console games: a PlayStation disc, drawn per pixel, and the NES and
+//! Super Nintendo carts, drawn from SVG outlines. None of them has a clear finish.
 
 use std::sync::OnceLock;
 
@@ -12,12 +12,6 @@ use crate::text;
 pub const DISC_W: u32 = 212;
 pub const DISC_H: u32 = 212;
 
-pub const SNES_W: u32 = 360;
-pub const SNES_H: u32 = 246;
-pub const SNES_LABEL_X: u32 = 32;
-pub const SNES_LABEL_Y: u32 = 12;
-pub const SNES_LABEL_W: u32 = 296;
-pub const SNES_LABEL_H: u32 = 100;
 
 const MAX_LINES: usize = 3;
 const MIN_PX: f32 = 10.0;
@@ -158,229 +152,187 @@ pub fn disc_face(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
     }
 }
 
+/// The title printed in a band under the hub, where the disc's print is widest.
 fn generated_disc_label(title: &str, w: u32, h: u32) -> Vec<u8> {
     let bg = label_colour(title);
     let mut rgba = solid(w, h, bg);
     if let Some(font) = text::label_font() {
-        let layout = text::fit_box(
-            font,
-            title,
-            w as f32 * 0.56,
-            h as f32 * 0.30,
-            MAX_LINES,
-            26.0,
-            MIN_PX,
-        );
-        text::draw_centred(&mut rgba, w, h, &layout, ink(bg));
+        let (bw, bh) = (w * 62 / 100, h * 22 / 100);
+        let layout = text::fit_box(font, title, bw as f32, bh as f32, 2, 22.0, MIN_PX);
+        let mut band = solid(bw, bh, bg);
+        text::draw_centred(&mut band, bw, bh, &layout, ink(bg));
+        let (x0, y0) = ((w - bw) / 2, h * 66 / 100);
+        for y in 0..bh {
+            let (src, dst) = ((y * bw * 4) as usize, (((y0 + y) * w + x0) * 4) as usize);
+            rgba[dst..dst + (bw * 4) as usize].copy_from_slice(&band[src..src + (bw * 4) as usize]);
+        }
     }
     rgba
 }
 
-const SNES_BODY: [u8; 3] = [0xac, 0xb8, 0xbb];
-const SNES_BRASS: [u8; 3] = [0xa6, 0x8e, 0x46];
-const SNES_GROOVES: [f32; 2] = [58.0, 302.0];
+// The NES and Super Nintendo carts are drawn from the outlines and moulded details of
+// Slot. for the TrimUI Brick (github.com/LordNordyx/slot-brick, GPL-3.0): `assets/*_cart.svg` is
+// the silhouette and `assets/*_cart_detail.svg` the grooves and recesses, white lit and black in
+// shadow. Here they make a neutral 50% grey shell that the game's colour is blended onto, the same
+// way the Game Boy carts are made.
 
-/// A rounded rectangle with its own radius on the top and the bottom corners.
-fn rounded(x: f32, y: f32, rect: (f32, f32, f32, f32), radii: (f32, f32)) -> bool {
-    let (x0, y0, x1, y1) = rect;
-    if x < x0 || x >= x1 || y < y0 || y >= y1 {
-        return false;
-    }
-    let (r, cy) = if y < y0 + radii.0 {
-        (radii.0, y0 + radii.0)
-    } else if y > y1 - radii.1 {
-        (radii.1, y1 - radii.1)
-    } else {
-        return true;
-    };
-    let dx = if x < x0 + r {
-        x0 + r - x
-    } else if x > x1 - r {
-        x - (x1 - r)
-    } else {
-        return true;
-    };
-    dx * dx + (y - cy) * (y - cy) <= r * r
+const NES_CART_SVG: &str = include_str!("../assets/nes_cart.svg");
+const NES_DETAIL_SVG: &str = include_str!("../assets/nes_cart_detail.svg");
+const SNES_CART_SVG: &str = include_str!("../assets/snes_cart.svg");
+const SNES_DETAIL_SVG: &str = include_str!("../assets/snes_cart_detail.svg");
+const SNES_PAL_CART_SVG: &str = include_str!("../assets/snes_pal_cart.svg");
+const SNES_PAL_DETAIL_SVG: &str = include_str!("../assets/snes_pal_cart_detail.svg");
+
+/// About a Game Boy pak's size on the shelf; the NES cart is the taller shape (240x288).
+pub const NES_CART_W: u32 = 276;
+pub const NES_CART_H: u32 = (NES_CART_W * 288 + 120) / 240;
+/// A GBA cart's width: both are wide, low carts (240x157).
+pub const SNES_CART_W: u32 = 360;
+pub const SNES_CART_H: u32 = (SNES_CART_W * 157 + 120) / 240;
+
+const fn at(v: u32, of: u32, to: u32) -> u32 {
+    (v * to + of / 2) / of
 }
 
-/// The cartridge of the European and Japanese Super Nintendo seen from the front: one rounded
-/// rectangle with a small notch at the top where each side column meets the middle.
-fn snes_inside(x: f32, y: f32) -> bool {
-    let notch = y < 3.0 && SNES_GROOVES.iter().any(|g| (x - g).abs() < 1.2);
-    !notch && rounded(x, y, (0.0, 0.0, SNES_W as f32, SNES_H as f32), (9.0, 12.0))
+/// The portrait recess right of the grip, open to the top edge (93.2..207.8 of 240,
+/// 1..193.8 of 288 in nes_cart_detail.svg).
+pub const NES_LABEL_X: u32 = at(388, 1000, NES_CART_W);
+pub const NES_LABEL_Y: u32 = at(4, 1000, NES_CART_H);
+pub const NES_LABEL_W: u32 = at(866, 1000, NES_CART_W) - NES_LABEL_X;
+pub const NES_LABEL_H: u32 = at(673, 1000, NES_CART_H) - NES_LABEL_Y;
+
+/// The US cart's landscape recess across the top of the raised middle (47..191.3 of 240,
+/// 0.5..66.7 of 157 in snes_cart_detail.svg).
+pub const SNES_LABEL_X: u32 = at(196, 1000, SNES_CART_W);
+pub const SNES_LABEL_Y: u32 = at(3, 1000, SNES_CART_H);
+pub const SNES_LABEL_W: u32 = at(797, 1000, SNES_CART_W) - SNES_LABEL_X;
+pub const SNES_LABEL_H: u32 = at(425, 1000, SNES_CART_H) - SNES_LABEL_Y;
+
+/// The PAL and Super Famicom cart's wider, lower recess (29.5..210.8 of 240, 10.5..72.5 of 157).
+pub const SNES_PAL_LABEL_X: u32 = at(123, 1000, SNES_CART_W);
+pub const SNES_PAL_LABEL_Y: u32 = at(67, 1000, SNES_CART_H);
+pub const SNES_PAL_LABEL_W: u32 = at(878, 1000, SNES_CART_W) - SNES_PAL_LABEL_X;
+pub const SNES_PAL_LABEL_H: u32 = at(462, 1000, SNES_CART_H) - SNES_PAL_LABEL_Y;
+
+/// Which of the two Super Nintendo carts a game came in.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum SnesShell {
+    Us,
+    Pal,
 }
 
-fn snes_slot(x: f32, y: f32) -> bool {
-    rounded(x, y, (69.0, 147.0, 291.0, 171.0), (12.0, 12.0))
-}
-
-fn snes_sticker(x: f32, y: f32) -> bool {
-    let (x0, y0) = (SNES_LABEL_X as f32, SNES_LABEL_Y as f32);
-    let rect = (x0, y0, x0 + SNES_LABEL_W as f32, y0 + SNES_LABEL_H as f32);
-    rounded(x, y, rect, (3.0, 3.0))
-}
-
-fn shade(c: [u8; 3], k: f32) -> [u8; 3] {
-    c.map(|v| (v as f32 * k).clamp(0.0, 255.0) as u8)
-}
-
-fn snes_hits(x: u32, y: u32) -> u32 {
-    let (fx, fy) = (x as f32, y as f32);
-    [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]
-        .into_iter()
-        .filter(|(ox, oy)| snes_inside(fx + ox, fy + oy))
-        .count() as u32
-}
-
-/// How much of each pixel the Super Nintendo cartridge covers.
-pub fn snes_mask() -> &'static [u8] {
-    static MASK: OnceLock<Vec<u8>> = OnceLock::new();
-    MASK.get_or_init(|| {
-        let mut out = Vec::with_capacity((SNES_W * SNES_H) as usize);
-        for y in 0..SNES_H {
-            for x in 0..SNES_W {
-                out.push((snes_hits(x, y) * 255 / 4) as u8);
-            }
+/// A ROM named as a release outside North America (No-Intro "(Europe)", "(France)",
+/// "(Japan)", GoodTools "(E)", "(F)", "(J)") came in the rounder PAL / Super Famicom cart;
+/// one that names the USA, Canada or Brazil (or the world) in the US one.
+pub fn snes_shell(stem: &str) -> SnesShell {
+    const PAL: &[&str] = &[
+        "Japan", "Europe", "Germany", "France", "Spain", "Italy", "UK", "Australia",
+        "Netherlands", "Sweden", "Scandinavia", "J", "E", "G", "F", "S", "I", "A",
+    ];
+    let mut pal = false;
+    for region in stem
+        .split(['(', '['])
+        .skip(1)
+        .filter_map(|t| t.split([')', ']']).next())
+        .flat_map(|tag| tag.split(',').map(str::trim))
+    {
+        if PAL.contains(&region) {
+            pal = true;
+        } else if matches!(region, "USA" | "Canada" | "Brazil" | "World")
+            || region.len() <= 3
+                && region.contains('U')
+                && region.bytes().all(|b| b.is_ascii_uppercase())
+        {
+            return SnesShell::Us;
         }
-        out
-    })
+    }
+    match pal {
+        true => SnesShell::Pal,
+        false => SnesShell::Us,
+    }
 }
 
-/// The cartridge with a neutral grey sticker, for the places that only need its shape.
-pub fn snes_paint() -> &'static [u8] {
-    static PAINT: OnceLock<Vec<u8>> = OnceLock::new();
-    PAINT.get_or_init(|| {
-        let label = solid(SNES_LABEL_W, SNES_LABEL_H, NEUTRAL);
-        snes_render(&label, NEUTRAL)
-    })
+fn render(svg: &str, w: u32, h: u32) -> Option<resvg::tiny_skia::Pixmap> {
+    let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).ok()?;
+    let mut pixmap = resvg::tiny_skia::Pixmap::new(w, h)?;
+    let size = tree.size();
+    let scale =
+        resvg::tiny_skia::Transform::from_scale(w as f32 / size.width(), h as f32 / size.height());
+    resvg::render(&tree, scale, &mut pixmap.as_mut());
+    Some(pixmap)
 }
 
-/// Drawn per pixel after a photo of the real thing: light grey shell, two side columns with
-/// five grip grooves each and a screw at the foot, a middle block with a long recess in three
-/// fields, and the sticker with the cover art.
-fn snes_render(label: &[u8], backing: [u8; 3]) -> Vec<u8> {
-    let (w, h) = (SNES_W, SNES_H);
-    let (lw, lh) = (SNES_LABEL_W, SNES_LABEL_H);
+fn svg_mask(svg: &str, w: u32, h: u32) -> Vec<u8> {
+    render(svg, w, h)
+        .map(|px| px.data().iter().skip(3).step_by(4).copied().collect())
+        .unwrap_or_else(|| vec![255; (w * h) as usize])
+}
+
+/// A neutral grey shell: 50% grey plastic, its edge lit along the top and left and shaded along
+/// the bottom and right, with the moulded detail pressed in.
+fn svg_paint(cart: &str, detail: &str, w: u32, h: u32) -> Vec<u8> {
+    let mask = svg_mask(cart, w, h);
+    let lines = render(detail, w, h);
+    let inside = |x: i64, y: i64| {
+        x >= 0 && y >= 0 && x < w as i64 && y < h as i64 && mask[(y * w as i64 + x) as usize] > 127
+    };
     let mut rgba = vec![0u8; (w * h * 4) as usize];
-    let (wf, hf) = (w as f32, h as f32);
-    for y in 0..h {
-        for x in 0..w {
-            let hit = snes_hits(x, y);
-            if hit == 0 {
-                continue;
+    for y in 0..h as i64 {
+        for x in 0..w as i64 {
+            let i = (y * w as i64 + x) as usize;
+            let mut grey = 128.0 + 6.0 - 12.0 * y as f32 / h as f32;
+            if (1..=3).any(|d| !inside(x, y - d) || !inside(x - d, y)) {
+                grey += 22.0;
+            } else if (1..=3).any(|d| !inside(x, y + d) || !inside(x + d, y)) {
+                grey -= 30.0;
             }
-            let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
-            let mut c = shade(SNES_BODY, 1.05 - 0.10 * cy / hf);
-            if cx >= SNES_GROOVES[0] && cx < SNES_GROOVES[1] {
-                c = shade(c, 1.03);
+            if let Some(px) = &lines {
+                let p = &px.data()[i * 4..i * 4 + 4];
+                let lit = ((p[0] as u32 * 54 + p[1] as u32 * 183 + p[2] as u32 * 19) / 256).min(
+                    p[3] as u32,
+                ) as f32;
+                let dark = p[3] as f32 - lit;
+                grey += lit * 40.0 / 255.0 - dark * 60.0 / 255.0;
             }
-            for g in SNES_GROOVES {
-                if (cx - g).abs() < 1.0 {
-                    c = shade(c, 0.80);
-                } else if (cx - g - 1.5).abs() < 0.8 || (cx - g + 1.5).abs() < 0.8 {
-                    c = shade(c, 1.05);
-                }
-            }
-            for k in 0..5 {
-                let yc = 20.0 + 10.8 * k as f32;
-                let in_left = (5.0..16.0).contains(&cx);
-                let in_right = (344.0..355.0).contains(&cx);
-                if in_left || in_right {
-                    if (cy - yc).abs() < 1.4 {
-                        c = shade(c, 0.60);
-                    } else if (cy - yc + 2.4).abs() < 1.0 {
-                        c = shade(c, 1.08);
-                    }
-                }
-            }
-            if snes_slot(cx, cy) {
-                c = shade(SNES_BODY, 0.86);
-                if !snes_slot(cx, cy - 3.0) {
-                    c = shade(SNES_BODY, 0.42);
-                } else if !snes_slot(cx, cy + 1.5) || !snes_slot(cx - 1.5, cy) {
-                    c = shade(SNES_BODY, 1.10);
-                }
-                if (cx - 140.0).abs() < 1.0 || (cx - 217.0).abs() < 1.0 {
-                    c = shade(SNES_BODY, 0.70);
-                }
-            }
-            for sx in [20.0, wf - 20.0] {
-                let d = ((cx - sx).powi(2) + (cy - 224.0).powi(2)).sqrt();
-                if d < 7.5 {
-                    c = shade(SNES_BODY, 0.55);
-                }
-                if d < 5.5 {
-                    let spot = ((cx - sx + 2.0).powi(2) + (cy - 224.0 + 2.0).powi(2)).sqrt();
-                    c = shade(SNES_BRASS, if spot < 2.5 { 1.35 } else { 1.0 - 0.04 * d });
-                }
-            }
-            if snes_sticker(cx, cy) {
-                if x >= SNES_LABEL_X && y >= SNES_LABEL_Y {
-                    let (lx, ly) = (x - SNES_LABEL_X, y - SNES_LABEL_Y);
-                    if lx < lw && ly < lh {
-                        let i = ((ly * lw + lx) * 4) as usize;
-                        let a = label[i + 3] as u32;
-                        for k in 0..3 {
-                            c[k] = ((label[i + k] as u32 * a + backing[k] as u32 * (255 - a) + 127)
-                                / 255) as u8;
-                        }
-                    }
-                }
-                if !snes_sticker(cx - 1.2, cy)
-                    || !snes_sticker(cx + 1.2, cy)
-                    || !snes_sticker(cx, cy - 1.2)
-                    || !snes_sticker(cx, cy + 1.2)
-                {
-                    c = shade(c, 0.86);
-                }
-            }
-            if !snes_inside(cx, cy - 2.5) {
-                c = shade(c, 1.08);
-            } else if !snes_inside(cx - 2.5, cy)
-                || !snes_inside(cx + 2.5, cy)
-                || !snes_inside(cx, cy + 2.5)
-            {
-                c = shade(c, 0.80);
-            }
-            let i = ((y * w + x) * 4) as usize;
-            rgba[i..i + 3].copy_from_slice(&c);
-            rgba[i + 3] = (hit * 255 / 4) as u8;
+            let g = grey.clamp(0.0, 255.0) as u8;
+            rgba[i * 4..i * 4 + 4].copy_from_slice(&[g, g, g, mask[i]]);
         }
     }
     rgba
 }
 
-/// A Super Nintendo cartridge with the game's cover art on its sticker, or its title.
-pub fn snes_face(cart: &Cart, art: Option<Vec<u8>>) -> CartFace {
-    let (lw, lh) = (SNES_LABEL_W, SNES_LABEL_H);
-    let title = label_text(cart);
-    let label = match art {
-        Some(rgba) if rgba.len() == (lw * lh * 4) as usize => rgba,
-        _ => generated_plain_label(&title, lw, lh),
-    };
-    CartFace {
-        rgba: snes_render(&label, label_colour(&title)),
-        w: SNES_W,
-        h: SNES_H,
+pub fn nes_mask() -> &'static [u8] {
+    static MASK: OnceLock<Vec<u8>> = OnceLock::new();
+    MASK.get_or_init(|| svg_mask(NES_CART_SVG, NES_CART_W, NES_CART_H))
+}
+
+pub fn nes_paint() -> &'static [u8] {
+    static PAINT: OnceLock<Vec<u8>> = OnceLock::new();
+    PAINT.get_or_init(|| svg_paint(NES_CART_SVG, NES_DETAIL_SVG, NES_CART_W, NES_CART_H))
+}
+
+pub fn snes_mask(shell: SnesShell) -> &'static [u8] {
+    static US: OnceLock<Vec<u8>> = OnceLock::new();
+    static PAL: OnceLock<Vec<u8>> = OnceLock::new();
+    match shell {
+        SnesShell::Us => US.get_or_init(|| svg_mask(SNES_CART_SVG, SNES_CART_W, SNES_CART_H)),
+        SnesShell::Pal => {
+            PAL.get_or_init(|| svg_mask(SNES_PAL_CART_SVG, SNES_CART_W, SNES_CART_H))
+        }
     }
 }
 
-fn generated_plain_label(title: &str, w: u32, h: u32) -> Vec<u8> {
-    let bg = label_colour(title);
-    let mut rgba = solid(w, h, bg);
-    if let Some(font) = text::label_font() {
-        let layout = text::fit_box(
-            font,
-            title,
-            w as f32 * 0.88,
-            h as f32 * 0.70,
-            MAX_LINES,
-            30.0,
-            MIN_PX,
-        );
-        text::draw_centred(&mut rgba, w, h, &layout, ink(bg));
+pub fn snes_paint(shell: SnesShell) -> &'static [u8] {
+    static US: OnceLock<Vec<u8>> = OnceLock::new();
+    static PAL: OnceLock<Vec<u8>> = OnceLock::new();
+    match shell {
+        SnesShell::Us => US.get_or_init(|| {
+            svg_paint(SNES_CART_SVG, SNES_DETAIL_SVG, SNES_CART_W, SNES_CART_H)
+        }),
+        SnesShell::Pal => PAL.get_or_init(|| {
+            svg_paint(SNES_PAL_CART_SVG, SNES_PAL_DETAIL_SVG, SNES_CART_W, SNES_CART_H)
+        }),
     }
-    rgba
 }
 
 #[cfg(test)]
@@ -398,9 +350,32 @@ mod tests {
     }
 
     #[test]
-    fn the_snes_paint_and_mask_are_their_size() {
-        assert_eq!(snes_mask().len(), (SNES_W * SNES_H) as usize);
-        assert_eq!(snes_paint().len(), (SNES_W * SNES_H * 4) as usize);
+    fn the_cart_paints_and_masks_are_their_size() {
+        for shell in [SnesShell::Us, SnesShell::Pal] {
+            assert_eq!(snes_mask(shell).len(), (SNES_CART_W * SNES_CART_H) as usize);
+            assert_eq!(snes_paint(shell).len(), (SNES_CART_W * SNES_CART_H * 4) as usize);
+        }
+        assert_eq!(nes_mask().len(), (NES_CART_W * NES_CART_H) as usize);
+        assert_eq!(nes_paint().len(), (NES_CART_W * NES_CART_H * 4) as usize);
         assert_eq!(disc_paint().len(), (DISC_W * DISC_H * 4) as usize);
+    }
+
+    #[test]
+    fn the_svg_outlines_draw_a_solid_cart() {
+        let m = nes_mask();
+        let mid = ((NES_CART_H / 2) * NES_CART_W + NES_CART_W / 2) as usize;
+        assert_eq!(m[mid], 255, "the middle of the NES cart is solid");
+        let m = snes_mask(SnesShell::Pal);
+        assert_eq!(m[0], 0, "the PAL cart's corner is round");
+    }
+
+    #[test]
+    fn a_european_or_japanese_rom_gets_the_pal_cart() {
+        assert_eq!(snes_shell("Super Mario World (Europe)"), SnesShell::Pal);
+        assert_eq!(snes_shell("Super Mario World (France)"), SnesShell::Pal);
+        assert_eq!(snes_shell("Super Mario World (Japan)"), SnesShell::Pal);
+        assert_eq!(snes_shell("Super Mario World (USA)"), SnesShell::Us);
+        assert_eq!(snes_shell("Super Mario World (Japan, USA)"), SnesShell::Us);
+        assert_eq!(snes_shell("Super Mario World"), SnesShell::Us);
     }
 }
