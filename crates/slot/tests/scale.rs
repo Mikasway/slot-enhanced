@@ -379,3 +379,66 @@ fn the_menu_reads_every_row_while_a_console_game_plays() {
         );
     }
 }
+
+fn tap(a: &mut App, b: slot_input::Btn) {
+    a.apply(Action::GbaDown(b));
+    a.apply(Action::GbaUp(b));
+}
+
+/// Walks the menus every way a player can on a console game, drawing after each step: the
+/// in-game menu and its pages, the console shortcuts, ejecting, then HOME on the shelf.
+#[test]
+fn every_menu_on_a_console_game_answers_and_draws() {
+    use slot_input::Btn;
+    for platform in [Platform::Nes, Platform::Snes, Platform::Ps1, Platform::Psp] {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let (_d, mut a) = playing(platform, (720, 480), SlotState::default());
+            let mut out = Vec::new();
+            let mut draw = |a: &mut App| {
+                a.update(1.0 / 60.0);
+                out.clear();
+                a.draw(&mut out);
+            };
+            for shortcut in [
+                Action::ShaderNext,
+                Action::ShaderPrev,
+                Action::ColourCorrectionToggle,
+                Action::PaletteNext,
+                Action::BrightnessUp,
+                Action::BrightnessDown,
+            ] {
+                a.apply(shortcut);
+                draw(&mut a);
+            }
+            let keys = [Btn::Down, Btn::A, Btn::Right, Btn::Left, Btn::Down, Btn::B, Btn::Up];
+            let mut seed = 7u32;
+            a.apply(Action::QuickMenu);
+            draw(&mut a);
+            for _ in 0..600 {
+                seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                let b = keys[(seed >> 16) as usize % keys.len()];
+                tap(&mut a, b);
+                draw(&mut a);
+                if a.in_game_menu().is_none() && matches!(a.phase(), Phase::Playing { .. }) {
+                    a.apply(Action::QuickMenu);
+                    draw(&mut a);
+                }
+            }
+            a.apply(Action::Eject);
+            for _ in 0..240 {
+                draw(&mut a);
+            }
+            a.apply(Action::QuickMenu);
+            for _ in 0..300 {
+                seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                let b = keys[(seed >> 16) as usize % keys.len()];
+                tap(&mut a, b);
+                draw(&mut a);
+            }
+            let _ = tx.send(());
+        });
+        let got = rx.recv_timeout(std::time::Duration::from_secs(120));
+        assert!(got.is_ok(), "{platform:?}: a menu stopped answering");
+    }
+}
