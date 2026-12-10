@@ -11,12 +11,12 @@ Pour une session (Claude Code ou toi) lancée sur un PC du même Wi-Fi que la co
    - par le serveur de la console (*Réglages > Réseau > Serveur*, ouvrir l'adresse affichée dans un navigateur, taper le code PIN) ;
    - en mettant la carte SD dans le PC.
 4. Redémarre la console (ou lance un jeu puis reviens : `launch_frontend.sh` relance le serveur SSH à chaque démarrage de slot).
-5. Connecte-toi : `ssh -i ~/.ssh/slot_lab root@<IP de la console>`. Pour l'IP, prends l'adresse affichée par *Réglages > Réseau > Serveur*, ou celle de la console dans la liste des appareils de ta box.
+5. Connecte-toi : `ssh -p 2222 -i ~/.ssh/slot_lab root@<IP de la console>`. Pour l'IP, prends l'adresse affichée par *Réglages > Réseau > Serveur*, ou celle de la console dans la liste des appareils de ta box.
 
-Le serveur SSH est Dropbear (`System/dev/dropbearmulti`). Il accepte uniquement les clés, jamais les mots de passe. Son journal est `Logs/ssh.log`. Pour le couper, supprime `Config/ssh/authorized_keys`.
+Le serveur SSH est Dropbear (`System/dev/dropbearmulti`), sur le port **2222** : le port 22 est pris par le SSH de BaseOS lui-même (mot de passe `root` tant que `ssh_password` n'est pas réglé dans `baseos.conf` ; à changer). Le nôtre accepte uniquement les clés, jamais les mots de passe (`-s`). Son journal est `Logs/ssh.log`. Pour le couper, supprime `Config/ssh/authorized_keys`.
 
 Copier un fichier vers la console (la console n'a ni sftp ni scp côté serveur) :
-`ssh -i ~/.ssh/slot_lab root@IP "cat > /mnt/sdcard/chemin" < fichier`
+`ssh -p 2222 -i ~/.ssh/slot_lab root@IP "cat > /mnt/sdcard/chemin" < fichier`
 
 ## 2. Où regarder
 
