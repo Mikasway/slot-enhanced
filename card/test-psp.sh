@@ -21,6 +21,7 @@ setup() {
 	rm -rf "$TMP/card" "$TMP/vendor" "$TMP/run"
 	mkdir -p "$CARD/System/external" "$CARD/System/PPSSPP/lib" "$CARD/System/PPSSPP/PSP/SYSTEM"
 	cp "$SCRIPT" "$CARD/System/external/psp.sh"
+	cp -R "$HERE/System/external/ppsspp-shaders" "$CARD/System/external/"
 	printf '[General]\nshipped\n' > "$CARD/System/PPSSPP/PSP/SYSTEM/ppsspp.ini"
 	echo shipped > "$CARD/System/PPSSPP/PSP/SYSTEM/controls.ini"
 	printf '#!/bin/sh\nshift 2\nexec sh "$@"\n' > "$CARD/System/PPSSPP/lib/ld-linux-aarch64.so.1"
@@ -68,6 +69,27 @@ grep -q "^Up = 1-19" "$keys" || fail "the player's mapping was lost"
 sed -i '/^Save State/d' "$keys"
 play
 grep -q "^Save State" "$keys" && fail "a shortcut the player took out came back"
+# slot's console filter carries over to PPSSPP when it is LCD 1x or LCD PSP.
+setup
+mkdir -p "$CARD/Config" "$CARD/Saves/PSP/SYSTEM"
+ini="$CARD/Saves/PSP/SYSTEM/ppsspp.ini"
+printf '\357\273\277[General]\r\nx = 1\r\n' > "$ini"
+echo "shader_ps1=lcd1x_psp" > "$CARD/Config/slot.state"
+play
+[ -f "$CARD/Saves/PSP/shaders/slot.ini" ] && [ -f "$CARD/Saves/PSP/shaders/slot-lcd1x-psp.fsh" ] \
+	|| fail "the filters were not put in the memory stick's shaders"
+grep -qx "PostShader1 = SlotLcdPsp" "$ini" || fail "LCD PSP did not carry over: $(cat "$ini")"
+echo "shader_ps1=lcd1x" > "$CARD/Config/slot.state"
+play
+grep -qx "PostShader1 = SlotLcd1x" "$ini" || fail "LCD 1x did not carry over"
+[ "$(grep -c "^PostShader1" "$ini")" = 1 ] || fail "PostShader1 written twice: $(cat "$ini")"
+echo "shader_ps1=crt" > "$CARD/Config/slot.state"
+play
+grep -qx "PostShader1 = Off" "$ini" || fail "slot's filter went off LCD and PPSSPP kept it"
+sed -i 's/^PostShader1 = .*/PostShader1 = FXAA/' "$ini"
+play
+grep -qx "PostShader1 = FXAA" "$ini" || fail "a filter chosen in PPSSPP was taken away"
+
 # Settings seeded from the release, which may have no [ControlMapping] yet.
 setup
 play

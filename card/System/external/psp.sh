@@ -132,6 +132,31 @@ if [ -f "$keys" ] && [ ! -e "$mark" ] \
 	echo "controls: SELECT+R1 saves a state, SELECT+L1 loads it, R2 fast-forwards"
 fi
 
+# slot's LCD 1x and LCD PSP filters on the PSP too: they ship as PPSSPP shaders (PPSSPP reads
+# custom ones from the memory stick's PSP/shaders), and PPSSPP plays with the one slot's console
+# filter names. Another filter in slot leaves PPSSPP's own choice alone, unless it was ours.
+if [ -d "$SYS/external/ppsspp-shaders" ] && mkdir -p "$STICK/shaders"; then
+	cp -f "$SYS/external/ppsspp-shaders/"* "$STICK/shaders/" 2> /dev/null
+fi
+case "$(sed -n 's/^shader_ps1=//p' "$SD/Config/slot.state" 2> /dev/null)" in
+lcd1x) post=SlotLcd1x ;;
+lcd1x_psp) post=SlotLcdPsp ;;
+*) post=Off ;;
+esac
+if [ -f "$ini" ]; then
+	now="$(sed -n 's/^PostShader1 = \([A-Za-z0-9_]*\).*/\1/p' "$ini")"
+	if [ "$post" != Off ] || [ "$now" = SlotLcd1x ] || [ "$now" = SlotLcdPsp ]; then
+		if [ -n "$now" ]; then
+			sed -i "s/^PostShader1 = .*/PostShader1 = $post/" "$ini"
+		elif grep -q '\[PostShaderList\]' "$ini"; then
+			sed -i "/\[PostShaderList\]/a PostShader1 = $post" "$ini"
+		else
+			printf '[PostShaderList]\nPostShader1 = %s\n' "$post" >> "$ini"
+		fi
+		echo "filter: $post, as slot's"
+	fi
+fi
+
 # The lab (tools/LAB.md): with SSH on, WiFi is brought back while PPSSPP runs, so it can be
 # followed live. slot lets WiFi go as soon as a game goes in, and nothing else needs it here.
 # In the background: joining and the DHCP lease take up to half a minute, PPSSPP need not wait.
