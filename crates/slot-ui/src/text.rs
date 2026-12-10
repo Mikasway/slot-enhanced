@@ -1,8 +1,59 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
-use fontdue::{Font, FontSettings};
+use fontdue::{Font, FontSettings, Metrics};
 
 const LABEL_TTF: &[u8] = include_bytes!("../assets/label.ttf");
+const PIXEL_TTF: &[u8] = include_bytes!("../assets/pixel.ttf");
+
+static PIXEL: AtomicBool = AtomicBool::new(false);
+
+/// Pixel mode draws every label in a pixel font with hard edges. Faces already drawn keep the
+/// old letters, so slot starts again when the setting changes.
+pub fn set_pixel(on: bool) {
+    PIXEL.store(on, Ordering::Relaxed);
+}
+
+pub fn pixel() -> bool {
+    PIXEL.load(Ordering::Relaxed)
+}
+
+/// The pixel font's em is this many of its pixels: drawn at this size each lands on one screen
+/// pixel, every edge on the grid.
+pub const PIXEL_EM: f32 = 14.0;
+
+/// A glyph of the label font. In pixel mode it is drawn at the font's own pixel size and blown
+/// up square by square, so its edges stay hard at any size instead of blurring or closing up.
+pub fn glyph(font: &Font, ch: char, px: f32) -> (Metrics, Vec<u8>) {
+    if !pixel() {
+        return font.rasterize(ch, px);
+    }
+    let (nm, native) = font.rasterize(ch, PIXEL_EM);
+    let m = font.metrics(ch, px);
+    (m, blown_up(&nm, &native, &m, px / PIXEL_EM))
+}
+
+fn blown_up(nm: &Metrics, native: &[u8], m: &Metrics, scale: f32) -> Vec<u8> {
+    let mut cov = vec![0u8; m.width * m.height];
+    for y in 0..m.height {
+        // Up from the baseline, in the font's own pixels, then the native row from the top.
+        let up = (m.ymin as f32 + (m.height - y) as f32 - 0.5) / scale - nm.ymin as f32;
+        if up < 0.0 || up as usize >= nm.height {
+            continue;
+        }
+        let row = nm.height - 1 - up as usize;
+        for x in 0..m.width {
+            let across = (m.xmin as f32 + x as f32 + 0.5) / scale - nm.xmin as f32;
+            if across < 0.0 || across as usize >= nm.width {
+                continue;
+            }
+            if native[row * nm.width + across as usize] >= 128 {
+                cov[y * m.width + x] = 255;
+            }
+        }
+    }
+    cov
+}
 
 pub struct Layout {
     pub lines: Vec<String>,
@@ -11,8 +62,13 @@ pub struct Layout {
 }
 
 pub fn label_font() -> Option<&'static Font> {
-    static FONT: OnceLock<Option<Font>> = OnceLock::new();
-    FONT.get_or_init(|| Font::from_bytes(LABEL_TTF, FontSettings::default()).ok())
+    static LABEL: OnceLock<Option<Font>> = OnceLock::new();
+    static PIXEL_FONT: OnceLock<Option<Font>> = OnceLock::new();
+    let (cell, ttf) = match pixel() {
+        true => (&PIXEL_FONT, PIXEL_TTF),
+        false => (&LABEL, LABEL_TTF),
+    };
+    cell.get_or_init(|| Font::from_bytes(ttf, FontSettings::default()).ok())
         .as_ref()
 }
 
@@ -152,7 +208,7 @@ fn coverage_from(dst_w: u32, dst_h: u32, layout: &Layout, left: Option<f32>) -> 
             (dst_w as f32 - line_width(font, line, layout.px, layout.tracking)) / 2.0
         });
         for ch in line.chars() {
-            let (m, cov) = font.rasterize(ch, layout.px);
+            let (m, cov) = glyph(font, ch, layout.px);
             stamp(
                 &mut out,
                 dst_w,

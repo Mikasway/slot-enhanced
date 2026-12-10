@@ -343,6 +343,9 @@ The download was damaged|Le téléchargement est corrompu
 The radio did not come up|La radio ne s'est pas allumée
 The update could not be read|Mise à jour illisible
 Theme|Thème
+Pixel Mode|Mode pixel
+Boot Screen|Écran de démarrage
+Original|Original
 They cannot be brought back.|Elles ne pourront pas être récupérées.
 This device has no Wi-Fi|Cet appareil n'a pas de Wi-Fi
 Tick|Cocher

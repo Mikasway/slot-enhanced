@@ -124,10 +124,67 @@ pub fn compose(wordmark: &Bmp, (width, height): (usize, usize)) -> Option<Bmp> {
     Some(Bmp { width, height, rgb })
 }
 
+/// A whole picture for the boot screen: turned like the wordmark on a portrait panel, scaled
+/// with whole source pixels so pixel art stays sharp, until it covers the panel, then centred
+/// and cropped.
+pub fn cover(picture: &Bmp, (width, height): (usize, usize)) -> Option<Bmp> {
+    let turned_picture;
+    let pic = if height > width {
+        turned_picture = turned(picture);
+        &turned_picture
+    } else {
+        picture
+    };
+    if pic.width == 0 || pic.height == 0 || width == 0 || height == 0 {
+        return None;
+    }
+    let scale = f64::max(
+        width as f64 / pic.width as f64,
+        height as f64 / pic.height as f64,
+    );
+    let ox = (pic.width as f64 * scale - width as f64) / 2.0;
+    let oy = (pic.height as f64 * scale - height as f64) / 2.0;
+    let mut rgb = Vec::with_capacity(width * height);
+    for y in 0..height {
+        let sy = (((y as f64 + 0.5 + oy) / scale) as usize).min(pic.height - 1);
+        for x in 0..width {
+            let sx = (((x as f64 + 0.5 + ox) / scale) as usize).min(pic.width - 1);
+            rgb.push(pic.rgb[sy * pic.width + sx]);
+        }
+    }
+    Some(Bmp { width, height, rgb })
+}
+
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Logo {
     Exact(Vec<u8>),
     Wordmark(Vec<u8>),
+    /// A boot screen from System/Bootscreens, fitted to the panel.
+    Picture(Vec<u8>),
+    /// The logo BaseOS shipped, kept aside the first time slot wrote its own.
+    Original,
+}
+
+/// Shipped boot screens: 24-bit bmps of any size, picked by name in the menu.
+pub const SCREENS: &str = "System/Bootscreens";
+/// The boot screen setting that puts BaseOS's own logo back.
+pub const ORIGINAL_SCREEN: &str = "original";
+
+/// The boot screens on the card, by name, sorted.
+pub fn screens(card: &Path) -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(card.join(SCREENS))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().into_string().ok()?;
+            let (stem, ext) = name.rsplit_once('.')?;
+            (ext.eq_ignore_ascii_case("bmp") && !stem.is_empty() && !stem.starts_with('.'))
+                .then(|| stem.to_string())
+        })
+        .collect();
+    names.sort_by_key(|n| n.to_lowercase());
+    names
 }
 
 struct Plan {
@@ -144,6 +201,12 @@ fn built(logo: &Logo, current: Option<&[u8]>, original: Option<&[u8]>) -> Option
             let panel = original.or(current).and_then(size)?;
             compose(&mark, panel).map(|b| encode(&b))
         }
+        Logo::Picture(bytes) => {
+            let picture = decode(bytes)?;
+            let panel = original.or(current).and_then(size)?;
+            cover(&picture, panel).map(|b| encode(&b))
+        }
+        Logo::Original => original.or(current).map(<[u8]>::to_vec),
     }
 }
 
@@ -207,12 +270,36 @@ pub fn chosen(card: &Path) -> Option<Logo> {
     if let Ok(logo) = fs::read(card.join(USER_LOGO)) {
         return Some(Logo::Exact(logo));
     }
+    if let Some(logo) = picked(card) {
+        return Some(logo);
+    }
     let shipped = fs::read(card.join(CARD_LOGO)).ok()?;
     if decode(&shipped).is_none() {
         eprintln!("slot: bootlogo: {CARD_LOGO} is not a 24-bit bmp, skipping it");
         return None;
     }
     Some(Logo::Wordmark(shipped))
+}
+
+/// The boot screen picked in the menu; none, or one gone from the card, means slot's wordmark.
+fn picked(card: &Path) -> Option<Logo> {
+    let name = slot_store::read_slot_state(card).boot_screen;
+    if name.is_empty() {
+        return None;
+    }
+    if name == ORIGINAL_SCREEN {
+        return Some(Logo::Original);
+    }
+    let path = card.join(SCREENS).join(format!("{name}.bmp"));
+    let bytes = fs::read(&path).ok()?;
+    if decode(&bytes).is_none() {
+        eprintln!(
+            "slot: bootlogo: {} is not a 24-bit bmp, skipping it",
+            path.display()
+        );
+        return None;
+    }
+    Some(Logo::Picture(bytes))
 }
 
 pub fn remember(card: &Path) {
@@ -235,6 +322,9 @@ pub fn remember(card: &Path) {
 }
 
 pub fn refresh(card: &Path) {
+    // The menu refreshes on every change; two at once would share the one mount point.
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let Some(logo) = chosen(card) else {
         return;
     };

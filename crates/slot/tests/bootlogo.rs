@@ -211,3 +211,139 @@ fn no_logo_on_the_card_leaves_no_installed_copy() {
     bootlogo::remember(d.path());
     assert!(!d.path().join(bootlogo::INSTALLED_COPY).exists());
 }
+
+fn pick(card: &std::path::Path, screen: &str) {
+    std::fs::create_dir_all(card.join("Config")).unwrap();
+    let state = slot_store::SlotState {
+        boot_screen: screen.into(),
+        ..Default::default()
+    };
+    slot_store::write_slot_state(card, &state).unwrap();
+}
+
+fn picture() -> Bmp {
+    // Two by one: red then blue.
+    Bmp {
+        width: 2,
+        height: 1,
+        rgb: vec![[200, 0, 0], [0, 0, 200]],
+    }
+}
+
+#[test]
+fn a_boot_screen_is_scaled_by_whole_pixels_to_cover_the_panel() {
+    let b = bootlogo::cover(&picture(), (6, 3)).unwrap();
+    assert_eq!((b.width, b.height), (6, 3));
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(at(&b, x, y), [200, 0, 0]);
+            assert_eq!(at(&b, x + 3, y), [0, 0, 200]);
+        }
+    }
+}
+
+#[test]
+fn a_boot_screen_too_wide_for_the_panel_is_cropped_from_the_centre() {
+    let wide = Bmp {
+        width: 4,
+        height: 1,
+        rgb: vec![[1; 3], [2; 3], [3; 3], [4; 3]],
+    };
+    let b = bootlogo::cover(&wide, (2, 1)).unwrap();
+    assert_eq!(b.rgb, vec![[2; 3], [3; 3]]);
+}
+
+#[test]
+fn a_portrait_panel_gets_the_boot_screen_turned_like_the_wordmark() {
+    let b = bootlogo::cover(&picture(), (1, 2)).unwrap();
+    assert_eq!((b.width, b.height), (1, 2));
+    let turned = compose(&picture(), (1, 2)).unwrap();
+    assert_eq!(b.rgb, turned.rgb);
+}
+
+#[test]
+fn a_boot_screen_is_installed_at_the_size_of_the_panel() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(d.path().join("bootlogo.bmp"), screen(64, 48, 1)).unwrap();
+    let logo = Logo::Picture(encode(&picture()));
+    assert_eq!(install(&logo, d.path()).unwrap(), Outcome::Installed);
+    let b = decode(&std::fs::read(d.path().join("bootlogo.bmp")).unwrap()).unwrap();
+    assert_eq!((b.width, b.height), (64, 48));
+    assert_eq!(at(&b, 0, 0), [200, 0, 0]);
+    assert_eq!(at(&b, 63, 47), [0, 0, 200]);
+    assert_eq!(install(&logo, d.path()).unwrap(), Outcome::Same);
+}
+
+#[test]
+fn the_original_screen_puts_baseos_logo_back() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(d.path().join("bootlogo.bmp"), screen(64, 48, 1)).unwrap();
+    assert_eq!(pending(&Logo::Original, d.path()), Some(Outcome::Same));
+    install(&word(), d.path()).unwrap();
+    assert_eq!(
+        install(&Logo::Original, d.path()).unwrap(),
+        Outcome::Installed
+    );
+    assert_eq!(
+        std::fs::read(d.path().join("bootlogo.bmp")).unwrap(),
+        screen(64, 48, 1)
+    );
+}
+
+#[test]
+fn the_boot_screen_picked_in_the_menu_is_chosen() {
+    let pic = encode(&picture());
+    let shipped = encode(&mark());
+    let card = card_with(&[(CARD_LOGO, &shipped), ("System/Bootscreens/Nuit.bmp", &pic)]);
+    pick(card.path(), "Nuit");
+    assert_eq!(chosen(card.path()), Some(Logo::Picture(pic)));
+
+    let original = card_with(&[(CARD_LOGO, &shipped)]);
+    pick(original.path(), bootlogo::ORIGINAL_SCREEN);
+    assert_eq!(chosen(original.path()), Some(Logo::Original));
+}
+
+#[test]
+fn a_boot_screen_gone_from_the_card_falls_back_to_the_wordmark() {
+    let shipped = encode(&mark());
+    let card = card_with(&[(CARD_LOGO, &shipped)]);
+    pick(card.path(), "Nuit");
+    assert_eq!(chosen(card.path()), Some(Logo::Wordmark(shipped)));
+}
+
+#[test]
+fn a_logo_in_config_wins_over_the_boot_screen_picked() {
+    let user = screen(640, 480, 9);
+    let card = card_with(&[
+        (USER_LOGO, &user),
+        ("System/Bootscreens/Nuit.bmp", &encode(&picture())),
+    ]);
+    pick(card.path(), "Nuit");
+    assert_eq!(chosen(card.path()), Some(Logo::Exact(user)));
+}
+
+#[test]
+fn the_boot_screens_are_the_bmps_on_the_card_by_name() {
+    let pic = encode(&picture());
+    let card = card_with(&[
+        ("System/Bootscreens/b nuit.bmp", &pic),
+        ("System/Bootscreens/A aube.BMP", &pic),
+        ("System/Bootscreens/notes.txt", b"x"),
+        ("System/Bootscreens/._A aube.bmp", b"x"),
+    ]);
+    assert_eq!(bootlogo::screens(card.path()), ["A aube", "b nuit"]);
+}
+
+#[test]
+fn the_shipped_boot_screens_cover_every_panel_baseos_supports() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let names = bootlogo::screens(std::path::Path::new(dir).join("card").as_path());
+    assert!(!names.is_empty());
+    for name in names {
+        let path = format!("{dir}/card/{}/{name}.bmp", bootlogo::SCREENS);
+        let pic = decode(&std::fs::read(&path).unwrap()).unwrap_or_else(|| panic!("{path}"));
+        for panel in [(720, 480), (640, 480), (720, 720), (480, 640)] {
+            assert!(bootlogo::cover(&pic, panel).is_some(), "{name} {panel:?}");
+        }
+    }
+}

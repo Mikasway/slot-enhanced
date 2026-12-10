@@ -511,6 +511,8 @@ pub struct SlotState {
     pub wallpapers_given: bool,
     pub show_recents: bool,
     pub show_titles: bool,
+    pub pixel_ui: bool,
+    pub boot_screen: String,
     pub battery_display: BatteryDisplay,
     pub language: Language,
     pub wifi_off: bool,
@@ -749,6 +751,8 @@ impl Default for SlotState {
             wallpapers_given: false,
             show_recents: false,
             show_titles: false,
+            pixel_ui: false,
+            boot_screen: String::new(),
             battery_display: BatteryDisplay::Both,
             language: Language::French,
             wifi_off: false,
@@ -882,6 +886,12 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("wallpapers_given={}\n", s.wallpapers_given as u8));
     text.push_str(&format!("show_recents={}\n", s.show_recents as u8));
     text.push_str(&format!("show_titles={}\n", s.show_titles as u8));
+    if s.pixel_ui {
+        text.push_str("pixel_ui=1\n");
+    }
+    if !s.boot_screen.is_empty() {
+        text.push_str(&format!("boot_screen={}\n", s.boot_screen));
+    }
     text.push_str(&format!("battery_display={}\n", s.battery_display.key()));
     text.push_str(&format!("language={}\n", s.language.key()));
     text.push_str(&format!("rewind_console={}\n", s.rewind_console as u8));
@@ -1000,6 +1010,8 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut wallpaper_tint = None;
     let mut show_recents = None;
     let mut show_titles = None;
+    let mut pixel_ui = None;
+    let mut boot_screen = None;
     let mut battery_display = None;
     let mut language = None;
     let mut wifi_off = None;
@@ -1073,6 +1085,8 @@ fn parse(text: &str) -> Option<SlotState> {
             "wallpaper_tint" => wallpaper_tint = WallpaperTint::parse(value),
             "show_recents" => show_recents = flag(value),
             "show_titles" => show_titles = flag(value),
+            "pixel_ui" => pixel_ui = flag(value),
+            "boot_screen" => boot_screen = Some(value.to_string()),
             "battery_display" => battery_display = BatteryDisplay::parse(value),
             "language" => language = Language::parse(value),
             "wifi_off" => wifi_off = flag(value),
@@ -1165,6 +1179,8 @@ fn parse(text: &str) -> Option<SlotState> {
         wallpapers_given: wallpapers_given.unwrap_or(fallback.wallpapers_given),
         show_recents: show_recents.unwrap_or(fallback.show_recents),
         show_titles: show_titles.unwrap_or(fallback.show_titles),
+        pixel_ui: pixel_ui.unwrap_or(fallback.pixel_ui),
+        boot_screen: boot_screen.unwrap_or_default(),
         battery_display: battery_display.unwrap_or(fallback.battery_display),
         language: language.unwrap_or(fallback.language),
         wifi_off: wifi_off.unwrap_or(fallback.wifi_off),

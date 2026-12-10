@@ -84,6 +84,7 @@ pub struct Frontend {
     quick_romm: [QuickClock; 4],
     quick_kid_shelf: QuickClock,
     quick_nickname: QuickClock,
+    quick_boot_screen: QuickClock,
     invite: InviteSync,
     networks: crate::network_faces::NetworkSync,
     quick_palette: QuickPalette,
@@ -670,6 +671,7 @@ impl Frontend {
             quick_romm: Default::default(),
             quick_kid_shelf: Default::default(),
             quick_nickname: Default::default(),
+            quick_boot_screen: Default::default(),
             invite: Default::default(),
             networks: Default::default(),
             quick_palette: QuickPalette::default(),
@@ -1353,6 +1355,11 @@ impl Frontend {
             &mut self.quick_kid_shelf,
         );
         sync_quick_nickname(self.session.app_mut(), compositor, &mut self.quick_nickname);
+        sync_quick_boot_screen(
+            self.session.app_mut(),
+            compositor,
+            &mut self.quick_boot_screen,
+        );
         sync_invite(self.session.app_mut(), compositor, &mut self.invite);
         self.networks.sync(self.session.app_mut(), compositor);
         sync_quick_palette(self.session.app_mut(), compositor, &mut self.quick_palette);
@@ -2595,6 +2602,25 @@ fn sync_quick_kid_shelf(app: &mut App, compositor: &mut Compositor, state: &mut 
     let dim = upload(compositor, &mut state.dim, dim);
     let lit = upload(compositor, &mut state.lit, lit);
     app.set_quick_kid_shelf_faces((dim, dim_size.0, dim_size.1), (lit, lit_size.0, lit_size.1));
+    state.shown = text;
+}
+
+fn sync_quick_boot_screen(app: &mut App, compositor: &mut Compositor, state: &mut QuickClock) {
+    if app.quick_menu().is_none() {
+        return;
+    }
+    let text = app.boot_screen_text();
+    if text == state.shown {
+        return;
+    }
+    let (dim, lit) = (
+        quick_value_face(&text, false),
+        quick_value_face(&text, true),
+    );
+    let (dim_size, lit_size) = ((dim.w, dim.h), (lit.w, lit.h));
+    let dim = upload(compositor, &mut state.dim, dim);
+    let lit = upload(compositor, &mut state.lit, lit);
+    app.set_quick_boot_screen_faces((dim, dim_size.0, dim_size.1), (lit, lit_size.0, lit_size.1));
     state.shown = text;
 }
 

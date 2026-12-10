@@ -88,6 +88,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
         QuickRow::GENERAL.map(QuickRow::label),
         [
             "Theme",
+            "Pixel Mode",
             "Wallpaper",
             "Wallpaper Tint",
             "Shelf Mode",
@@ -104,6 +105,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Date & Time",
             "Nickname",
             "Language",
+            "Boot Screen",
             "Lid Power Off",
             "Battery Display",
             "Check for Updates",
@@ -255,9 +257,9 @@ fn a_hidden_row_is_stepped_over_and_takes_no_place() {
     assert_eq!(QuickRow::Wallpaper.down(&hidden), QuickRow::ShelfMode);
     assert_eq!(QuickRow::ShelfMode.up(&hidden), QuickRow::Wallpaper);
     assert_eq!(QuickRow::Theme.up(&hidden), QuickRow::KidShelf);
-    assert_eq!(QuickRow::ShelfMode.position(&hidden), 2);
+    assert_eq!(QuickRow::ShelfMode.position(&hidden), 3);
     assert_eq!(QuickRow::Wallpaper.down(&[]), QuickRow::WallpaperTint);
-    assert_eq!(QuickRow::ShelfMode.position(&[]), 3);
+    assert_eq!(QuickRow::ShelfMode.position(&[]), 4);
     assert_eq!(
         slot_ui::quick_row_top(slot_ui::Canvas::FRAMED, QuickRow::ShelfMode, &hidden)
             - slot_ui::quick_row_top(slot_ui::Canvas::FRAMED, QuickRow::Wallpaper, &hidden),

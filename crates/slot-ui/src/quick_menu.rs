@@ -148,12 +148,14 @@ pub enum QuickRow {
     Overlay,
     BatteryDisplay,
     Language,
+    PixelMode,
+    BootScreen,
     SnesCore,
     System,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 139 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 141 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -293,6 +295,8 @@ impl QuickRow {
         QuickRow::Overlay,
         QuickRow::BatteryDisplay,
         QuickRow::Language,
+        QuickRow::PixelMode,
+        QuickRow::BootScreen,
         QuickRow::SnesCore,
         QuickRow::System,
     ];
@@ -306,8 +310,9 @@ impl QuickRow {
         QuickRow::System,
     ];
 
-    pub const GENERAL: [QuickRow; 8] = [
+    pub const GENERAL: [QuickRow; 9] = [
         QuickRow::Theme,
+        QuickRow::PixelMode,
         QuickRow::Wallpaper,
         QuickRow::WallpaperTint,
         QuickRow::ShelfMode,
@@ -317,11 +322,12 @@ impl QuickRow {
         QuickRow::KidShelf,
     ];
 
-    pub const SYSTEM: [QuickRow; 8] = [
+    pub const SYSTEM: [QuickRow; 9] = [
         QuickRow::Wifi,
         QuickRow::DateTime,
         QuickRow::Nickname,
         QuickRow::Language,
+        QuickRow::BootScreen,
         QuickRow::LidOff,
         QuickRow::BatteryDisplay,
         QuickRow::CheckUpdates,
@@ -556,6 +562,7 @@ impl QuickRow {
             QuickRow::Wallpaper
             | QuickRow::WallpaperTint
             | QuickRow::Theme
+            | QuickRow::PixelMode
             | QuickRow::Recents
             | QuickRow::ShelfMode
             | QuickRow::ShowTitles
@@ -566,6 +573,7 @@ impl QuickRow {
             | QuickRow::LidOff
             | QuickRow::BatteryDisplay
             | QuickRow::Language
+            | QuickRow::BootScreen
             | QuickRow::CheckUpdates
             | QuickRow::About
             | QuickRow::Nickname => &QuickRow::SYSTEM,
@@ -747,6 +755,8 @@ impl QuickRow {
             QuickRow::System => "System",
             QuickRow::BatteryDisplay => "Battery Display",
             QuickRow::Language => "Language",
+            QuickRow::PixelMode => "Pixel Mode",
+            QuickRow::BootScreen => "Boot Screen",
             QuickRow::SnesCore => "SNES Core",
             QuickRow::LidOff => "Lid Power Off",
             QuickRow::KidMode => "Kid Mode",
@@ -1758,6 +1768,7 @@ pub struct QuickMenu<'a> {
     pub romm: [Option<[(TexId, u32, u32); 2]>; 4],
     pub kid_shelf: Option<[(TexId, u32, u32); 2]>,
     pub nickname: Option<[(TexId, u32, u32); 2]>,
+    pub boot_screen: Option<[(TexId, u32, u32); 2]>,
     pub faces: Option<&'a QuickMenuFaces>,
     pub ground: Option<MenuGround>,
     pub palette: Option<[(TexId, u32, u32); 2]>,
@@ -1839,6 +1850,7 @@ impl QuickMenu<'_> {
                 QuickRow::RommStatus => self.romm[3].map(|c| c[lit as usize]),
                 QuickRow::KidShelf => self.kid_shelf.map(|c| c[lit as usize]),
                 QuickRow::Nickname => self.nickname.map(|c| c[lit as usize]),
+                QuickRow::BootScreen => self.boot_screen.map(|c| c[lit as usize]),
                 QuickRow::Palette | QuickRow::GbPalette => self.palette.map(|c| c[lit as usize]),
                 QuickRow::GbaBezel => self.gba_bezel.map(|c| c[lit as usize]),
                 QuickRow::GbBezel => self.gb_bezel.map(|c| c[lit as usize]),

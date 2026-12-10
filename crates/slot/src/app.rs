@@ -755,6 +755,7 @@ pub struct App {
     quick_romm_faces: [Option<[(TexId, u32, u32); 2]>; 4],
     quick_kid_shelf_faces: Option<[(TexId, u32, u32); 2]>,
     quick_nickname_faces: Option<[(TexId, u32, u32); 2]>,
+    quick_boot_screen_faces: Option<[(TexId, u32, u32); 2]>,
     kid_faces: Vec<(TexId, u32, u32)>,
     kid_prompt: Option<KidMode>,
     kid_unlocked: bool,
@@ -1293,6 +1294,7 @@ impl App {
             quick_romm_faces: [None; 4],
             quick_kid_shelf_faces: None,
             quick_nickname_faces: None,
+            quick_boot_screen_faces: None,
             kid_faces: Vec::new(),
             kid_prompt: None,
             kid_unlocked: false,
@@ -1387,6 +1389,7 @@ impl App {
         app.loading = loading;
         app.state = read_slot_state(root);
         slot_ui::i18n::set_lang(ui_lang(app.state.language));
+        slot_ui::text::set_pixel(app.state.pixel_ui);
         slot_store::set_default_snes_core(app.state.snes_core);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
@@ -3010,6 +3013,7 @@ impl App {
             QuickRow::LidOff => QuickValue::LID_OFF
                 .into_iter()
                 .find(|v| v.minutes() == Some(self.lid_off_min())),
+            QuickRow::PixelMode => Some(QuickValue::flag(self.state.pixel_ui)),
             QuickRow::Theme => Some(if self.light() {
                 QuickValue::Light
             } else {
@@ -3042,6 +3046,7 @@ impl App {
             | QuickRow::Screen
             | QuickRow::Game
             | QuickRow::Wallpaper
+            | QuickRow::BootScreen
             | QuickRow::Resume
             | QuickRow::UndoSave
             | QuickRow::UndoLoad
@@ -3142,6 +3147,45 @@ impl App {
 
     pub fn set_quick_nickname_faces(&mut self, dim: (TexId, u32, u32), lit: (TexId, u32, u32)) {
         self.quick_nickname_faces = Some([dim, lit]);
+    }
+
+    pub fn set_quick_boot_screen_faces(&mut self, dim: (TexId, u32, u32), lit: (TexId, u32, u32)) {
+        self.quick_boot_screen_faces = Some([dim, lit]);
+    }
+
+    /// The boot screens to pick from: slot's wordmark, BaseOS's own logo, then the shipped ones.
+    fn boot_screens(&self) -> Vec<String> {
+        let mut all = vec![String::new(), crate::bootlogo::ORIGINAL_SCREEN.to_string()];
+        all.extend(self.root().map(crate::bootlogo::screens).unwrap_or_default());
+        all
+    }
+
+    /// Asked every frame the menu is up, so it reads no folder: the name as it was picked.
+    pub fn boot_screen_text(&self) -> String {
+        match self.state.boot_screen.as_str() {
+            "" => "slot".to_string(),
+            crate::bootlogo::ORIGINAL_SCREEN => "Original".to_string(),
+            name => name.to_string(),
+        }
+    }
+
+    fn step_boot_screen(&mut self, right: bool) {
+        let all = self.boot_screens();
+        let n = all.len();
+        let at = all
+            .iter()
+            .position(|s| *s == self.state.boot_screen)
+            .unwrap_or(0);
+        let next = if right { at + 1 } else { at + n - 1 };
+        self.state.boot_screen = all[next % n].clone();
+        self.persist();
+        // Writing the boot partition takes a moment: it is done aside, the newest pick wins.
+        #[cfg(feature = "device")]
+        if let Some(root) = self.root().map(Path::to_path_buf) {
+            let _ = std::thread::Builder::new()
+                .name("slot-bootlogo".into())
+                .spawn(move || crate::bootlogo::refresh(&root));
+        }
     }
 
     pub fn nickname(&self) -> String {
@@ -6810,6 +6854,8 @@ impl App {
             | QuickRow::KidMode
             | QuickRow::KidShelf
             | QuickRow::Wallpaper
+            | QuickRow::PixelMode
+            | QuickRow::BootScreen
             | QuickRow::WallpaperTint
             | QuickRow::Resume
             | QuickRow::UndoSave
@@ -7020,6 +7066,9 @@ impl App {
             self.persist();
             return;
         }
+        if row == QuickRow::BootScreen {
+            return self.step_boot_screen(right);
+        }
         if row == QuickRow::Recents {
             self.state.show_recents = !self.state.show_recents;
             self.restock_recents();
@@ -7121,6 +7170,7 @@ impl App {
                 s.blending_gb = s.blending_gb.step(&Blending::ALL, right);
             }
             QuickRow::Theme => s.appearance = s.appearance.toggle(),
+            QuickRow::PixelMode => s.pixel_ui = !s.pixel_ui,
             QuickRow::BatteryDisplay => s.battery_display = s.battery_display.step(right),
             QuickRow::Language => s.language = s.language.toggle(),
             QuickRow::SnesCore => {
@@ -7141,6 +7191,7 @@ impl App {
             | QuickRow::PlaySaturation
             | QuickRow::PlayContrast
             | QuickRow::Wallpaper
+            | QuickRow::BootScreen
             | QuickRow::Recents
             | QuickRow::ShelfMode
             | QuickRow::ShowTitles
@@ -7256,12 +7307,25 @@ impl App {
         if row == QuickRow::Language {
             self.switch_language();
         }
+        if row == QuickRow::PixelMode {
+            self.switch_pixel();
+        }
     }
 
     /// Every face slot drew is in the old language, so outside a game slot starts again to draw
     /// them anew; in a game the new words come with the next start.
     fn switch_language(&mut self) {
         slot_ui::i18n::set_lang(ui_lang(self.state.language));
+        if self.root.is_some() && !matches!(self.phase, Phase::Playing { .. }) {
+            self.settle_saves();
+            self.relaunching = true;
+        }
+    }
+
+    /// Like the language, every face slot drew has the old letters: outside a game slot starts
+    /// again to draw them in the new ones.
+    fn switch_pixel(&mut self) {
+        slot_ui::text::set_pixel(self.state.pixel_ui);
         if self.root.is_some() && !matches!(self.phase, Phase::Playing { .. }) {
             self.settle_saves();
             self.relaunching = true;
@@ -8762,6 +8826,7 @@ impl App {
                     romm: self.quick_romm_faces,
                     kid_shelf: self.quick_kid_shelf_faces,
                     nickname: self.quick_nickname_faces,
+                    boot_screen: self.quick_boot_screen_faces,
                     faces: self.quick_menu_faces.as_ref(),
                     ground: self.menu_ground(),
                     palette: self.quick_palette_faces,
@@ -8984,6 +9049,7 @@ impl App {
                 romm: [None; 4],
                 kid_shelf: None,
                 nickname: None,
+                boot_screen: None,
                 faces: self.quick_menu_faces.as_ref(),
                 ground: None,
                 palette: self.quick_palette_faces,
