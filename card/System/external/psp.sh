@@ -113,16 +113,19 @@ fi
 
 # The lab (tools/LAB.md): with SSH on, WiFi is brought back while PPSSPP runs, so it can be
 # followed live. slot lets WiFi go as soon as a game goes in, and nothing else needs it here.
+# In the background: joining and the DHCP lease take up to half a minute, PPSSPP need not wait.
 lab=""
 if [ -s "$SD/Config/ssh/authorized_keys" ] && [ -f "$SD/Config/wifi.conf" ] \
 	&& [ -z "${AGS_NO_LAB:-}" ]; then
-	if sh "$SYS/slotlink.sh" wifi start "$SD/Config/wifi.conf" > /dev/null 2>&1; then
-		/sbin/udhcpc -i wlan0 -S -t 5 -T 7 -b -p /run/udhcpc.wlan0.pid > /dev/null 2>&1
-		lab=1
-		echo "lab: WiFi up for SSH while PPSSPP runs"
-	else
-		echo "lab: could not bring WiFi up"
-	fi
+	(
+		if sh "$SYS/slotlink.sh" wifi start "$SD/Config/wifi.conf" > /dev/null 2>&1; then
+			/sbin/udhcpc -i wlan0 -S -t 5 -T 7 -b -p /run/udhcpc.wlan0.pid > /dev/null 2>&1
+			echo "lab: WiFi up for SSH while PPSSPP runs"
+		else
+			echo "lab: could not bring WiFi up"
+		fi
+	) &
+	lab=$!
 fi
 
 gov=/sys/devices/system/cpu/cpufreq/policy0/scaling_governor
@@ -159,6 +162,10 @@ if [ "$code" -ne 0 ] && [ "$took" -lt 8 ]; then
 fi
 
 [ -n "$made" ] && rm -f $made
-[ -n "$lab" ] && sh "$SYS/slotlink.sh" wifi stop > /dev/null 2>&1
+if [ -n "$lab" ]; then
+	kill "$lab" 2> /dev/null
+	wait "$lab" 2> /dev/null
+	sh "$SYS/slotlink.sh" wifi stop > /dev/null 2>&1
+fi
 [ -n "$was" ] && { echo "$was" > "$gov"; } 2>/dev/null
 exit "$code"
