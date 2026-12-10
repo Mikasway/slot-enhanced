@@ -620,20 +620,32 @@ pub enum Shader {
 }
 
 impl Shader {
-    pub const GBA: [Shader; 5] = [
+    // LCD 1x and LCD PSP come last: the console filters, on a handheld's picture as well.
+    pub const GBA: [Shader; 7] = [
         Shader::Off,
         Shader::Lcd3x,
         Shader::Grid,
         Shader::Dot,
         Shader::Shimmerless,
+        Shader::Lcd,
+        Shader::LcdPsp,
     ];
-    pub const GBA_3_2: [Shader; 4] = [Shader::Off, Shader::Lcd3x, Shader::Grid, Shader::Dot];
-    pub const GB: [Shader; 5] = [
+    pub const GBA_3_2: [Shader; 6] = [
+        Shader::Off,
+        Shader::Lcd3x,
+        Shader::Grid,
+        Shader::Dot,
+        Shader::Lcd,
+        Shader::LcdPsp,
+    ];
+    pub const GB: [Shader; 7] = [
         Shader::Off,
         Shader::Lcd3x,
         Shader::Grid,
         Shader::Simpletex,
         Shader::Shimmerless,
+        Shader::Lcd,
+        Shader::LcdPsp,
     ];
 
     /// The scaling filters for a home console, whose picture is drawn at the core's own size.

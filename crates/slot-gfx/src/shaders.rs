@@ -92,6 +92,17 @@ void main() {
     vec3 c = texture2D(u_game, uv).rgb;
     bool inside = all(greaterThanEqual(uv, u_pic.xy)) && all(lessThan(uv, u_pic.zw));
     if (!inside) {
+    } else if (u_mode > 6.5) {
+        // lcd1x, and at 8 lcd1x_psp's colours: VIDEO_FRAG's console filters, on the game's pixels.
+        vec2 angle = 6.2831853 * (f - 0.25);
+        if (u_mode > 7.5) {
+            c = pow(c, vec3(2.21));
+            c = mat3(0.98, 0.04, 0.01,
+                     0.20, 0.795, 0.01,
+                     -0.18, 0.165, 0.98) * c;
+            c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+        }
+        c *= ((16.0 + sin(angle.y)) / 17.0) * ((4.0 + sin(angle.x)) / 5.0);
     } else if (u_mode > 5.5) {
         vec2 hp = 0.5 * u_uv.zw * u_src / (u_rect.zw * u_fbo);
         vec2 p = uv * u_src;

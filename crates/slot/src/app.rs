@@ -5109,7 +5109,10 @@ impl App {
             Shader::Dot => ScreenEffect::Dot,
             Shader::Simpletex => ScreenEffect::Simpletex,
             Shader::Shimmerless => ScreenEffect::Shimmerless,
-            // The console filters run in the video pass, not on the 240x160 picture.
+            // A home console's filters run in the video pass, not on the 240x160 picture; LCD 1x
+            // and LCD PSP also go on a handheld's, which has no video pass.
+            Shader::Lcd if !self.wants_hires() => ScreenEffect::Lcd1x,
+            Shader::LcdPsp if !self.wants_hires() => ScreenEffect::Lcd1xPsp,
             Shader::Crisp
             | Shader::Sharp
             | Shader::Smooth

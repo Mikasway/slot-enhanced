@@ -482,7 +482,11 @@ fn each_platform_keeps_its_own_shader_wraps_and_starts_on_grid_and_simpletex() {
     for (btn, want, shown) in [
         (Btn::Right, Shader::Dot, QuickValue::Dot),
         (Btn::Right, Shader::Shimmerless, QuickValue::Shimmerless),
+        (Btn::Right, Shader::Lcd, QuickValue::Lcd1x),
+        (Btn::Right, Shader::LcdPsp, QuickValue::Lcd1xPsp),
         (Btn::Right, Shader::Off, QuickValue::Off),
+        (Btn::Left, Shader::LcdPsp, QuickValue::Lcd1xPsp),
+        (Btn::Left, Shader::Lcd, QuickValue::Lcd1x),
         (Btn::Left, Shader::Shimmerless, QuickValue::Shimmerless),
         (Btn::Left, Shader::Dot, QuickValue::Dot),
         (Btn::Left, Shader::Grid, QuickValue::Grid),
@@ -1855,8 +1859,8 @@ fn gba_skips_shimmerless_on_a_three_by_two_panel_and_keeps_it_on_four_by_three()
     press(&mut a, Btn::Right);
     assert_eq!(a.quick_value(QuickRow::GbaShader), Some(QuickValue::Dot));
     press(&mut a, Btn::Right);
-    assert_eq!(a.quick_value(QuickRow::GbaShader), Some(QuickValue::Off));
-    assert_eq!(read_slot_state(d.path()).shader_gba, Shader::Off);
+    assert_eq!(a.quick_value(QuickRow::GbaShader), Some(QuickValue::Lcd1x));
+    assert_eq!(read_slot_state(d.path()).shader_gba, Shader::Lcd);
     press(&mut a, Btn::Left);
     assert_eq!(read_slot_state(d.path()).shader_gba, Shader::Dot);
 

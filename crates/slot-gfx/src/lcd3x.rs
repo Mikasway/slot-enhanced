@@ -18,6 +18,9 @@ pub enum ScreenEffect {
     Simpletex,
     Shimmerless,
     LcdGrid,
+    /// The console filters lcd1x and lcd1x_psp, on a handheld's picture.
+    Lcd1x,
+    Lcd1xPsp,
 }
 
 impl ScreenEffect {
