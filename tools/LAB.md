@@ -43,6 +43,11 @@ quinzaine de secondes après le lancement avant que la console réponde de nouve
 
 - **Boutons :** écrire des `input_event` (24 octets) dans `/dev/input/event1` (`ANBERNIC-keys`) les injecte comme de vrais appuis, pour slot comme pour PPSSPP. Codes : A `0x130`, B `0x131`, Y `0x132`, X `0x133`, L1 `0x134`, R1 `0x135`, SELECT `0x136`, START `0x137`, MENU `0x138` ; croix : `EV_ABS` `ABS_HAT0X`/`ABS_HAT0Y` (±1). Insérer une cartouche : maintenir A 0,8 s.
 - **Écran :** `/dev/fb0` (720x960, 32 bits BGRA, `stride` 2880) ; la moitié affichée est donnée par `/sys/class/graphics/fb0/pan` (`0,0` ou `0,480`). Marche aussi sous PPSSPP.
+- **Volume :** `KEY_VOLUMEUP` (115) et `KEY_VOLUMEDOWN` (114) passent aussi par `ANBERNIC-keys`. Vol+ et Vol- ensemble coupent le son (`muted=1` dans `Config/slot.state`) ; un appui sur l'une des deux le rend.
+- **Gestes de slot :** MENU bref ouvre le menu ; MENU maintenu 1 s éjecte la cartouche. Sur l'étagère, A (même bref) insère : ne jamais envoyer A sans avoir vu l'écran. SELECT puis R1/L1 dans les 600 ms : sauver/charger un état. Une page qui s'ouvre avale les appuis de sa courte animation : attendre 0,5 s avant de naviguer.
+- **Sans Wi-Fi :** une cartouche en place coupe le Wi-Fi, donc le SSH. Pour tester un jeu, copier `tools/lab/press.sh` et `tools/lab/qa.sh` dans `/tmp` et lancer `setsid nohup /tmp/qa.sh NOM "hold:a:0.8 wait:10" "menu wait:1.5" "b hold:menu:1.4 wait:5" &` : le script appuie, garde l'écran et l'état du son dans `/tmp/qa`, éjecte ; le Wi-Fi revient sur l'étagère (une vingtaine de secondes) et on récupère `/tmp/qa`. `press.sh` sait aussi `hold:NOM:SECONDES`, `wait:SECONDES` et `chord:select:r1`.
+- **Son :** slot libère la carte dès que le jeu se tait (`audio released after silence`) ; un écran titre muet laisse donc `closed`. Pendant la musique, `/proc/asound/card0/pcm0p/sub0/status` est `RUNNING` et `hw_ptr` avance de 48000 par seconde.
+- **États :** `States/<CONSOLE>/<cœur>/<jeu>/` (`resume.state` à l'éjection, `AAAA-MM-JJ_HH-MM-SS.state` et sa vignette pour SELECT+R1).
 
 ## 3. Problèmes ouverts
 
