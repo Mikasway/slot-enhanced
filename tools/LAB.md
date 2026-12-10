@@ -29,11 +29,15 @@ Copier un fichier vers la console (la console n'a ni sftp ni scp côté serveur)
 | Lanceur | `/mnt/sdcard/System/launch_frontend.sh` |
 | Passage d'un jeu PSP à PPSSPP | `/mnt/sdcard/System/external/psp.sh` (note laissée par slot dans `/run/slot-external`) |
 | PPSSPP autonome | `/mnt/sdcard/System/PPSSPP/` (`PPSSPPSDL`, `lib/`, `assets/`) |
-| Réglages et sauvegardes PPSSPP | `/mnt/sdcard/System/PPSSPP/PSP/` (`SYSTEM/ppsspp.ini`, `SYSTEM/controls.ini`, `SAVEDATA/`). PPSSPP le trouve via `XDG_CONFIG_HOME=/mnt/sdcard/System` (`System/ppsspp` est `System/PPSSPP` sur la carte, qui ignore la casse) |
+| Réglages et sauvegardes PPSSPP | `/mnt/sdcard/Saves/PSP/` (`SYSTEM/ppsspp.ini`, `SYSTEM/controls.ini`, `SAVEDATA/`). Le PPSSPP d'Anbernic a son Memory Stick écrit en dur, `/mnt/vendor/deep/ppsspp` (mémoire interne), sans tenir compte de `XDG_CONFIG_HOME` : `psp.sh` fait de `/mnt/vendor/deep/ppsspp/PSP` un lien vers `Saves/PSP`, et y copie une fois les réglages livrés dans `System/PPSSPP/PSP/SYSTEM` |
 | PPSSPP marqué en panne (slot rejoue alors la PSP sur son cœur) | `/mnt/sdcard/System/PPSSPP/broken` |
 
 Suivre PPSSPP en direct : lance le jeu PSP depuis l'étagère, puis
 `tail -f /mnt/sdcard/Logs/external.log`
+
+slot coupe le Wi-Fi dès qu'un jeu entre dans la fente. Quand le SSH est activé
+(`Config/ssh/authorized_keys`), `psp.sh` le rallume pendant que PPSSPP tourne : compte une
+quinzaine de secondes après le lancement avant que la console réponde de nouveau.
 
 ## 3. Problèmes ouverts
 

@@ -78,7 +78,9 @@ Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 - **Mega Drive** : manette 6 boutons (L1/X/R1 = X/Y/Z, SELECT = Mode).
 - **Super Nintendo** : un jeu commencé sous Snes9x y reste, pour garder sa sauvegarde de reprise.
 - **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
-  S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré.
+  S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré. Les sauvegardes et
+  les réglages de PPSSPP sont dans `Saves/PSP` (`SAVEDATA`, `SYSTEM/ppsspp.ini`), les mêmes que
+  ceux du cœur : une mise à jour n'y touche pas.
 
 ## Images des jeux
 
