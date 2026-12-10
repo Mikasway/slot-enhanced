@@ -1960,7 +1960,9 @@ pub struct QuickScroll {
 
 fn scrolls(page: &[QuickRow]) -> bool {
     [
-        &QuickRow::CONTROLS[..],
+        // Eight rows since the SNES core row: unscrolled, the first ran under the status bar.
+        &QuickRow::GAME[..],
+        &QuickRow::CONTROLS,
         &QuickRow::SHORTCUTS,
         &QuickRow::GENERAL,
         &QuickRow::PLAY_SCREEN,

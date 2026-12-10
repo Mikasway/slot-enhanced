@@ -171,5 +171,8 @@ mod tests {
         assert_eq!(french("SEL+UP"), "SEL+HAUT");
         assert_eq!(french("NONE"), "AUCUN");
         assert_eq!(french("Select Button"), "Bouton Select");
+        // The button bound to a control, not the verb "Select" (Sélectionner) of the legends.
+        assert_eq!(french("SELECT"), "SELECT");
+        assert_eq!(french("SEL+SELECT"), "SEL+SELECT");
     }
 }
