@@ -293,6 +293,7 @@ Screenshots|Captures
 Scroll|Défiler
 Select|Sélectionner
 SELECT|SELECT
+START|START
 Server|Serveur
 Set|Régler
 Set Automatically|Régler automatiquement
@@ -327,6 +328,7 @@ State Loaded|État chargé
 State Saved|État sauvegardé
 States|États
 Status|État
+Start|Lancer
 Stop|Arrêter
 Stopped|Arrêté
 Stopping|Arrêt

@@ -1533,7 +1533,8 @@ pub fn delete_legends(ink: [u8; 3]) -> [UndoFace; 2] {
     ]
 }
 
-pub fn fetch_choice_legends(ink: [u8; 3]) -> [UndoFace; 2] {
+/// Cancel, the pick between the two kinds of art, and A that starts the fetch.
+pub fn fetch_choice_legends(ink: [u8; 3]) -> [UndoFace; 3] {
     let hint = Some(ink);
     [
         with_hint(button_face(ButtonLegend::B), "Cancel", hint, true),
@@ -1543,6 +1544,7 @@ pub fn fetch_choice_legends(ink: [u8; 3]) -> [UndoFace; 2] {
             hint,
             false,
         ),
+        with_hint(button_face(ButtonLegend::A), "Start", hint, false),
     ]
 }
 

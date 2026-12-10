@@ -382,11 +382,11 @@ fn sync_fetch_art(app: &mut App, compositor: &mut Compositor, st: &mut FetchSync
         st.setup = true;
         let mut up = |f: slot_ui::UndoFace| (compositor.create_texture(f.w, f.h, &f.rgba), f.w);
         let mut set = |ink: [u8; 3]| {
-            let [cancel, pick] = slot_ui::fetch_choice_legends(ink);
+            let [cancel, pick, start] = slot_ui::fetch_choice_legends(ink);
             let stop = slot_ui::fetch_legends(ink);
             let [done, _] = prompt_legends(ink, "Done", "");
             let skip = slot_ui::fetch_skip_legend(ink);
-            [up(cancel), up(pick), up(stop), up(done), up(skip)]
+            [up(cancel), up(pick), up(stop), up(done), up(skip), up(start)]
         };
         let legends = [set(footer_ink(false)), set(footer_ink(true))];
         app.set_fetch_legends(legends);

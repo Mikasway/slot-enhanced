@@ -173,6 +173,8 @@ mod tests {
         assert_eq!(french("Select Button"), "Bouton Select");
         // The button bound to a control, not the verb "Select" (Sélectionner) of the legends.
         assert_eq!(french("SELECT"), "SELECT");
+        assert_eq!(french("START"), "START");
+        assert_eq!(french("Start"), "Lancer");
         // One word for the picture filters, menu row, shortcuts and toasts alike.
         assert_eq!(french("SHADER"), "FILTRE");
         assert_eq!(french("Shader: Simpletex"), "Filtre : Simpletex");

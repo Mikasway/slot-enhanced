@@ -740,10 +740,11 @@ fn system_holds_wifi_the_clock_lid_power_off_updates_and_about() {
 #[test]
 fn fetch_legends_are_built_like_the_other_prompts() {
     let ink = [240, 240, 232];
-    let [cancel, pick] = slot_ui::fetch_choice_legends(ink);
-    let [want_cancel, _] = slot_ui::prompt_legends(ink, "Cancel", "Start");
+    let [cancel, pick, start] = slot_ui::fetch_choice_legends(ink);
+    let [want_cancel, want_start] = slot_ui::prompt_legends(ink, "Cancel", "Start");
     assert_eq!((cancel.w, cancel.h), (want_cancel.w, want_cancel.h));
     assert_eq!(cancel.rgba, want_cancel.rgba);
+    assert_eq!(start.rgba, want_start.rgba, "A starts the fetch and says so");
     assert_eq!(pick.h, cancel.h);
     let [want_stop, _] = slot_ui::prompt_legends(ink, "Stop", "Start");
     assert_eq!(slot_ui::fetch_legends(ink).rgba, want_stop.rgba);

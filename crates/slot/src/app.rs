@@ -906,7 +906,7 @@ pub struct App {
     fetch_faces_required: bool,
     fetch_tex: Vec<(Platform, String, FetchTex)>,
     fetch_example_tex: Option<[(TexId, u32, u32); 2]>,
-    fetch_legends: Option<[[(TexId, u32); 5]; 2]>,
+    fetch_legends: Option<[[(TexId, u32); 6]; 2]>,
     fetch_text: Vec<(TexId, u32, u32)>,
     fetch_paper: Option<TexId>,
     update: Option<UpdateState>,
@@ -13180,7 +13180,7 @@ impl App {
         self.fetch_example_tex.is_some()
     }
 
-    pub fn set_fetch_legends(&mut self, legends: [[(TexId, u32); 5]; 2]) {
+    pub fn set_fetch_legends(&mut self, legends: [[(TexId, u32); 6]; 2]) {
         self.fetch_legends = Some(legends);
     }
 
@@ -13355,7 +13355,17 @@ impl App {
             let legends = legends[usize::from(self.light())];
             self.draw_side_legend(legends[legend], false, self.legend_y(), out);
             if legend == 0 {
-                self.draw_side_legend(legends[1], true, self.legend_y(), out);
+                // The choice: the pick between the two kinds in the middle, A to start on the right.
+                let (tex, w) = legends[1];
+                out.push(Draw::Tex {
+                    x: ((self.canvas().w - w as f32) / 2.0).round(),
+                    y: self.legend_y(),
+                    w: w as f32,
+                    h: MOUTH_H,
+                    tex,
+                    alpha: 1.0,
+                });
+                self.draw_side_legend(legends[5], true, self.legend_y(), out);
             }
             if self.fetch_can_skip() {
                 self.draw_side_legend(legends[4], true, self.legend_y(), out);
