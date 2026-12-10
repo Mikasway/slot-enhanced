@@ -775,14 +775,15 @@ impl QuickRow {
             QuickRow::ControlsInGame => "In-Game",
             QuickRow::PlayControls => "Controls",
             QuickRow::Shortcuts => "Shortcuts",
+            // Named as buttons: "Select" alone reads as the verb (and is translated as one).
+            QuickRow::GameSelect => "Select Button",
+            QuickRow::GameStart => "Start Button",
             QuickRow::GameUp
             | QuickRow::GameDown
             | QuickRow::GameLeft
             | QuickRow::GameRight
             | QuickRow::GameA
             | QuickRow::GameB
-            | QuickRow::GameSelect
-            | QuickRow::GameStart
             | QuickRow::GameL
             | QuickRow::GameR
             | QuickRow::GameTurboA

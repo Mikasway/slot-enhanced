@@ -154,7 +154,8 @@ impl Toast {
     pub fn text(self) -> String {
         match self {
             Toast::Duplicate(row) if row.game_button().is_some() => {
-                format!("Same as Console {}", row.label())
+                let button = row.game_button().map_or(row.label(), |b| b.label());
+                format!("Same as Console {button}")
             }
             Toast::Duplicate(row) => format!("Same as {}", row.label()),
             other => other.fixed_text().to_string(),

@@ -152,4 +152,24 @@ mod tests {
             assert_eq!(tr(fr), *fr, "{en} -> {fr} translates again");
         }
     }
+
+    #[test]
+    fn every_menu_row_and_control_value_is_in_french() {
+        // Names, and words French spells the same way.
+        let same = [
+            "Game Boy", "Game Boy Advance", "Game Boy Color", "Gamebit", "RomM", "Wi-Fi", "Port",
+            "Palette", "Saturation", "Shader",
+        ];
+        for row in crate::quick_menu::QuickRow::ALL {
+            let label = row.label();
+            if label.is_empty() || same.contains(&label) {
+                continue;
+            }
+            assert!(EXACT.iter().any(|(en, _)| *en == label), "{row:?}: {label:?} has no French");
+        }
+        assert_eq!(french("UP"), "HAUT");
+        assert_eq!(french("SEL+UP"), "SEL+HAUT");
+        assert_eq!(french("NONE"), "AUCUN");
+        assert_eq!(french("Select Button"), "Bouton Select");
+    }
 }

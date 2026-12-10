@@ -435,7 +435,7 @@ fn the_in_game_pages_hold_their_rows_in_order() {
     assert_eq!(
         QuickRow::CONTROLS.map(QuickRow::label),
         [
-            "Up", "Down", "Left", "Right", "A Button", "B Button", "Select", "Start", "L Button",
+            "Up", "Down", "Left", "Right", "A Button", "B Button", "Select Button", "Start Button", "L Button",
             "R Button", "Turbo A", "Turbo B"
         ]
     );

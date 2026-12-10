@@ -104,6 +104,9 @@ if [ -f "$logo" ] && ! cmp -s "$logo" "$SD/Cache/bootlogo.installed"; then
 	"$LOADER" "$SYS/slot" --install-bootlogo >> "$LOGS/slot-session.log" 2>&1
 fi
 
+# slot-enhanced: SSH for live debugging, only when Config/ssh/authorized_keys is on the card.
+[ -f "$SYS/dev/ssh.sh" ] && sh "$SYS/dev/ssh.sh" > /dev/null 2>&1
+
 # slot-enhanced: a game slot handed to another emulator (a PSP game to Anbernic's PPSSPP).
 # slot left a note and stepped aside; the game runs here, then slot starts again below.
 ext="$RUN/slot-external"

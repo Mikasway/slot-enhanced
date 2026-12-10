@@ -587,6 +587,10 @@ impl Session {
             Phase::Inserting { cart, .. } => cart.clone(),
             _ => return,
         };
+        // A PSP game going to Anbernic's PPSSPP loads no core here.
+        if self.app.hands_to_ppsspp() {
+            return;
+        }
         if self.emu.is_none() && self.opening.is_none() {
             let (_, serial) = self.app.link_mode(&stem);
             self.spawn_core(&stem, serial);

@@ -71,7 +71,7 @@ git diff v1.16.0..HEAD -- . ':(exclude)card/System/*-labels.txt' \
 for need in slot launch_frontend.sh mgba_libretro.so gpsp_libretro.so gambatte_libretro.so \
 	fceumm_libretro.so snes9x2005_plus_libretro.so snes9x_libretro.so pcsx_rearmed_libretro.so \
 	genesis_plus_gx_libretro.so psp-umd-labels.txt md-cart-labels.txt sms-cart-labels.txt \
-	gg-cart-labels.txt famicom-cart-labels.txt; do
+	gg-cart-labels.txt famicom-cart-labels.txt dev/dropbearmulti dev/ssh.sh; do
 	[ -f "$TREE/System/$need" ] || { echo "missing System/$need" >&2; exit 1; }
 done
 

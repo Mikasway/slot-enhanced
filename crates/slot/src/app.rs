@@ -687,6 +687,8 @@ pub struct App {
     link_transport: Option<(u16, Box<dyn LinkChannel>)>,
     restarting: bool,
     relaunching: bool,
+    /// The shelf place of a PSP game going in to be handed to PPSSPP once it is seated.
+    ppsspp_at: Option<usize>,
     repairing: bool,
     repair_prompt: bool,
     reset_prompt: Option<QuickRow>,
@@ -1224,6 +1226,7 @@ impl App {
             link_transport: None,
             restarting: false,
             relaunching: false,
+            ppsspp_at: None,
             repairing: false,
             repair_prompt: false,
             reset_prompt: None,
@@ -7627,6 +7630,7 @@ impl App {
             }
         }
         let mut touched = false;
+        let mut handing = None;
         let at = self.shelf_at;
         let fly = self.ds_fly_rates();
         let clicks = self.cart_clicks();
@@ -7655,6 +7659,9 @@ impl App {
                 };
                 let at = SEATED_AT - clicks.0.lead() * fly.0;
                 touched = !*resumed && was < at && *t >= at;
+                if *t >= INSERT_S && self.ppsspp_at.is_some() {
+                    handing = self.ppsspp_at.take();
+                }
                 (*t >= INSERT_S && *core_ready).then(|| Phase::Playing {
                     cart: std::mem::take(cart),
                 })
@@ -7678,6 +7685,12 @@ impl App {
                 Phase::Ejecting { .. } => clicks.1,
                 _ => clicks.0,
             });
+        }
+        if let Some(at) = handing {
+            // Seated: PPSSPP takes it from here. If it cannot, the core loads it as usual.
+            if !self.hand_to_ppsspp(at) {
+                eprintln!("slot: psp: could not hand the game to PPSSPP, playing on the core");
+            }
         }
         if let Some(phase) = next {
             if matches!(self.phase, Phase::Ejecting { .. }) && self.two_panels && self.ds_seated() {
@@ -11029,9 +11042,8 @@ impl App {
         }) else {
             return;
         };
-        if platform == Platform::Psp && self.hand_to_ppsspp(at) {
-            return;
-        }
+        // A PSP game goes in as any other, then is handed to PPSSPP once it is seated.
+        self.ppsspp_at = (platform == Platform::Psp && self.ppsspp_ready()).then_some(at);
         self.seated_platform = Some(platform);
         eprintln!(
             "slot: launch: insert {cart} at {:.1} ms",
@@ -11042,7 +11054,7 @@ impl App {
         self.refused_from = None;
         self.sunlight_manual = None;
         self.stop_romm();
-        if let Some(mark) = &self.loading {
+        if let Some(mark) = self.loading.as_ref().filter(|_| self.ppsspp_at.is_none()) {
             mark.set(&cart);
             self.marked = true;
             self.playing_since = None;
@@ -11059,15 +11071,13 @@ impl App {
     /// A PSP game goes to Anbernic's own PPSSPP when the card has it (System/PPSSPP/): it
     /// draws with the GPU, which the core slot hosts cannot. slot leaves a note for
     /// launch_frontend.sh and steps aside; the script runs the game and starts slot again.
-    fn hand_to_ppsspp(&mut self, at: usize) -> bool {
-        let Some(root) = self.root.clone() else {
+    fn ppsspp_ready(&self) -> bool {
+        let Some(root) = &self.root else {
             return false;
         };
-        let (app, script) = (
-            root.join("System/PPSSPP/PPSSPPSDL"),
-            root.join("System/external/psp.sh"),
-        );
-        if !app.is_file() || !script.is_file() {
+        if !root.join("System/PPSSPP/PPSSPPSDL").is_file()
+            || !root.join("System/external/psp.sh").is_file()
+        {
             return false;
         }
         // psp.sh leaves this when PPSSPP could not start at all: the core plays instead.
@@ -11075,6 +11085,18 @@ impl App {
             eprintln!("slot: psp: PPSSPP is marked broken, playing on the core");
             return false;
         }
+        true
+    }
+
+    /// The UMD going in is PPSSPP's: no core is loaded for it.
+    pub fn hands_to_ppsspp(&self) -> bool {
+        self.ppsspp_at.is_some()
+    }
+
+    fn hand_to_ppsspp(&mut self, at: usize) -> bool {
+        let Some(root) = self.root.clone() else {
+            return false;
+        };
         let Some(rom) = self.shelf().carts.get(at).map(|c| c.rom.clone()) else {
             return false;
         };
@@ -11123,6 +11145,7 @@ impl App {
         if self.single_cart() {
             return self.refuse();
         }
+        self.ppsspp_at = None;
         self.shot_wanted = false;
         self.eject_overlay = match self.shows_game() {
             true => self.overlay_slide(),

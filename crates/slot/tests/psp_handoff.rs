@@ -34,13 +34,22 @@ fn a_psp_game_goes_to_ppsspp_and_slot_comes_back_on_the_shelf() {
     let d = psp_card(true);
     let run = tempfile::tempdir().unwrap();
     std::env::set_var("SLOT_RUN", run.path());
-    let a = App::boot(d.path());
+    let mut a = App::boot(d.path());
+    assert!(a.hands_to_ppsspp(), "no core is to load for a game going to PPSSPP");
+    assert!(
+        !run.path().join("slot-external").exists(),
+        "handed over before the UMD went in"
+    );
+    for _ in 0..120 {
+        a.update(1.0 / 60.0);
+    }
     let note = std::fs::read_to_string(run.path().join("slot-external")).expect("no note left");
     let mut lines = note.lines();
     assert_eq!(lines.next(), Some("psp"));
     assert!(lines.next().unwrap().ends_with("Games/PSP/Game.iso"), "{note}");
     assert!(a.relaunching(), "slot did not step aside for PPSSPP");
-    assert!(!matches!(a.phase(), Phase::Inserting { .. } | Phase::Playing { .. }));
+    assert!(!a.hands_to_ppsspp());
+    assert!(!matches!(a.phase(), Phase::Playing { .. }));
     let state = read_slot_state(d.path());
     assert_eq!(state.cart, None, "the PSP game stays seated: slot would hand it over forever");
 }
@@ -50,6 +59,7 @@ fn without_ppsspp_a_psp_game_plays_on_the_core() {
     let d = psp_card(false);
     let a = App::boot(d.path());
     assert!(!a.relaunching());
+    assert!(!a.hands_to_ppsspp());
     assert!(matches!(a.phase(), Phase::Inserting { .. }), "{:?}", a.phase());
 }
 
@@ -57,6 +67,8 @@ fn without_ppsspp_a_psp_game_plays_on_the_core() {
 fn a_ppsspp_that_could_not_start_leaves_psp_games_to_the_core() {
     let d = psp_card(true);
     std::fs::write(d.path().join("System/PPSSPP/broken"), b"exit 127").unwrap();
-    let a = App::boot(d.path());
+    let mut a = App::boot(d.path());
+    a.update(1.0);
+    assert!(!a.hands_to_ppsspp());
     assert!(!a.relaunching(), "slot handed a game to a PPSSPP marked broken");
 }
