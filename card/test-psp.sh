@@ -55,6 +55,25 @@ grep -qx mine "$TMP/read.ini" || fail "the player's settings were overwritten by
 grep -qx "PauseMenuExitsEmulator = True" "$TMP/read.ini" || fail "PauseMenuExitsEmulator was left off"
 [ -L "$VENDOR/PSP" ] || fail "a second run broke the link"
 
+# slot's shortcuts, added once to what PPSSPP maps (its controls.ini has CRLF lines and a BOM).
+setup
+mkdir -p "$CARD/Saves/PSP/SYSTEM"
+printf '\357\273\277[ControlMapping]\r\nUp = 1-19\r\nFast-forward = 1-61\r\n' > "$CARD/Saves/PSP/SYSTEM/controls.ini"
+play
+keys="$CARD/Saves/PSP/SYSTEM/controls.ini"
+grep -qx "Save State = 10-196:10-192" "$keys" || fail "SELECT+R1 does not save a state: $(cat "$keys")"
+grep -qx "Load State = 10-196:10-193" "$keys" || fail "SELECT+L1 does not load a state"
+grep -qx "Fast-forward = 1-61,10-4010" "$keys" || fail "R2 does not fast-forward: $(cat "$keys")"
+grep -q "^Up = 1-19" "$keys" || fail "the player's mapping was lost"
+sed -i '/^Save State/d' "$keys"
+play
+grep -q "^Save State" "$keys" && fail "a shortcut the player took out came back"
+# Settings seeded from the release, which may have no [ControlMapping] yet.
+setup
+play
+grep -qx "Save State = 10-196:10-192" "$CARD/Saves/PSP/SYSTEM/controls.ini" \
+	|| fail "no shortcuts without a [ControlMapping] section: $(cat "$CARD/Saves/PSP/SYSTEM/controls.ini")"
+
 # An earlier PPSSPP left a real memory stick on the console.
 setup
 mkdir -p "$VENDOR/PSP/SAVEDATA/OLD" "$VENDOR/PSP/SAVEDATA/BOTH" "$CARD/Saves/PSP/SAVEDATA/BOTH"

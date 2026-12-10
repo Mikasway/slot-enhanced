@@ -111,6 +111,27 @@ if [ -f "$ini" ]; then
 	fi
 fi
 
+# The shortcuts of slot's other consoles: SELECT+R1 saves a state, SELECT+L1 loads it, R2 held
+# fast-forwards (a PSP has no L2/R2 of its own). Device 10 is the pad: 196 SELECT, 192 R1,
+# 193 L1, 4010 the right trigger; ":" makes a combo, "," adds to what is mapped already. Once per
+# card (the marker), so a mapping changed later in PPSSPP's own settings stays as it is.
+keys="$STICK/SYSTEM/controls.ini"
+mark="$STICK/SYSTEM/slot-shortcuts"
+hotkey() {
+	if grep -q "^$1 = " "$keys"; then
+		grep -q "^$1 = .*$2" "$keys" || sed -i "/^$1 = /{s/\r\$//;s/\$/,$2/}" "$keys"
+	else
+		grep -q '\[ControlMapping\]' "$keys" || echo "[ControlMapping]" >> "$keys"
+		sed -i "/\[ControlMapping\]/a $1 = $2" "$keys"
+	fi
+}
+if [ -f "$keys" ] && [ ! -e "$mark" ] \
+	&& hotkey "Save State" "10-196:10-192" && hotkey "Load State" "10-196:10-193" \
+	&& hotkey "Fast-forward" "10-4010"; then
+	echo "slot's shortcuts, mapped once: SELECT+R1, SELECT+L1, R2" > "$mark"
+	echo "controls: SELECT+R1 saves a state, SELECT+L1 loads it, R2 fast-forwards"
+fi
+
 # The lab (tools/LAB.md): with SSH on, WiFi is brought back while PPSSPP runs, so it can be
 # followed live. slot lets WiFi go as soon as a game goes in, and nothing else needs it here.
 # In the background: joining and the DHCP lease take up to half a minute, PPSSPP need not wait.
