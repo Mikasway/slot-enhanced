@@ -5,6 +5,9 @@ Add .png files here. Pick one in Settings > Shelf > Wallpaper.
 Slot.png and Slot Blur.png are slot's own. Delete them if you don't
 want them; they won't come back.
 
+Cosmos, Crépuscule, Désert, Forêt, Montagnes and Ville la nuit are
+pixel art, drawn at 240 x 160 and scaled up three times.
+
 Make it your screen size:
 
   Device         Size
