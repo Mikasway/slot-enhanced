@@ -158,7 +158,7 @@ mod tests {
         // Names, and words French spells the same way.
         let same = [
             "Game Boy", "Game Boy Advance", "Game Boy Color", "Gamebit", "RomM", "Wi-Fi", "Port",
-            "Palette", "Saturation", "Shader",
+            "Palette", "Saturation",
         ];
         for row in crate::quick_menu::QuickRow::ALL {
             let label = row.label();
@@ -173,6 +173,9 @@ mod tests {
         assert_eq!(french("Select Button"), "Bouton Select");
         // The button bound to a control, not the verb "Select" (Sélectionner) of the legends.
         assert_eq!(french("SELECT"), "SELECT");
+        // One word for the picture filters, menu row, shortcuts and toasts alike.
+        assert_eq!(french("SHADER"), "FILTRE");
+        assert_eq!(french("Shader: Simpletex"), "Filtre : Simpletex");
         assert_eq!(french("SEL+SELECT"), "SEL+SELECT");
     }
 }
