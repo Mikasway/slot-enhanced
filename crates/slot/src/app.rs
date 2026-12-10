@@ -7659,8 +7659,10 @@ impl App {
                 };
                 let at = SEATED_AT - clicks.0.lead() * fly.0;
                 touched = !*resumed && was < at && *t >= at;
-                if *t >= INSERT_S && self.ppsspp_at.is_some() {
-                    handing = self.ppsspp_at.take();
+                // ppsspp_at stays set while slot steps aside: the session must not load the
+                // PSP core for a game PPSSPP is about to play.
+                if *t >= INSERT_S && !self.relaunching {
+                    handing = self.ppsspp_at;
                 }
                 (*t >= INSERT_S && *core_ready).then(|| Phase::Playing {
                     cart: std::mem::take(cart),
@@ -7689,6 +7691,7 @@ impl App {
         if let Some(at) = handing {
             // Seated: PPSSPP takes it from here. If it cannot, the core loads it as usual.
             if !self.hand_to_ppsspp(at) {
+                self.ppsspp_at = None;
                 eprintln!("slot: psp: could not hand the game to PPSSPP, playing on the core");
             }
         }

@@ -48,7 +48,10 @@ fn a_psp_game_goes_to_ppsspp_and_slot_comes_back_on_the_shelf() {
     assert_eq!(lines.next(), Some("psp"));
     assert!(lines.next().unwrap().ends_with("Games/PSP/Game.iso"), "{note}");
     assert!(a.relaunching(), "slot did not step aside for PPSSPP");
-    assert!(!a.hands_to_ppsspp());
+    assert!(
+        a.hands_to_ppsspp(),
+        "once handed over, the PSP core would load while slot steps aside"
+    );
     assert!(!matches!(a.phase(), Phase::Playing { .. }));
     let state = read_slot_state(d.path());
     assert_eq!(state.cart, None, "the PSP game stays seated: slot would hand it over forever");
