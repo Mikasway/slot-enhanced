@@ -29,7 +29,7 @@ Copier un fichier vers la console (la console n'a ni sftp ni scp côté serveur)
 | Lanceur | `/mnt/sdcard/System/launch_frontend.sh` |
 | Passage d'un jeu PSP à PPSSPP | `/mnt/sdcard/System/external/psp.sh` (note laissée par slot dans `/run/slot-external`) |
 | PPSSPP autonome | `/mnt/sdcard/System/PPSSPP/` (`PPSSPPSDL`, `lib/`, `assets/`) |
-| Réglages et sauvegardes PPSSPP | `/mnt/sdcard/Saves/PSP/` (`SYSTEM/ppsspp.ini`, `SYSTEM/controls.ini`, `SAVEDATA/`). Le PPSSPP d'Anbernic a son Memory Stick écrit en dur, `/mnt/vendor/deep/ppsspp` (mémoire interne), sans tenir compte de `XDG_CONFIG_HOME` : `psp.sh` fait de `/mnt/vendor/deep/ppsspp/PSP` un lien vers `Saves/PSP`, et y copie une fois les réglages livrés dans `System/PPSSPP/PSP/SYSTEM` |
+| Réglages et sauvegardes PPSSPP | `/mnt/sdcard/Saves/PSP/` (`SYSTEM/ppsspp.ini`, `SYSTEM/controls.ini`, `SAVEDATA/`, `PPSSPP_STATE/`). Le PPSSPP d'Anbernic lit ses réglages sous `/mnt/vendor/deep/ppsspp/PSP` (écrit en dur, mémoire interne) et écrit ses données sous `$XDG_CONFIG_HOME/ppsspp/PSP` : `psp.sh` fait des deux des liens vers `Saves/PSP` (`XDG_CONFIG_HOME=/run/slot-ppsspp`, le FAT n'ayant pas de liens), y copie une fois les réglages livrés dans `System/PPSSPP/PSP/SYSTEM`, et y déplace ce qu'un ancien PPSSPP a laissé dans `System/PPSSPP/PSP` |
 | PPSSPP marqué en panne (slot rejoue alors la PSP sur son cœur) | `/mnt/sdcard/System/PPSSPP/broken` |
 
 Suivre PPSSPP en direct : lance le jeu PSP depuis l'étagère, puis
@@ -39,14 +39,14 @@ slot coupe le Wi-Fi dès qu'un jeu entre dans la fente. Quand le SSH est activé
 (`Config/ssh/authorized_keys`), `psp.sh` le rallume pendant que PPSSPP tourne : compte une
 quinzaine de secondes après le lancement avant que la console réponde de nouveau.
 
+## Piloter la console à distance
+
+- **Boutons :** écrire des `input_event` (24 octets) dans `/dev/input/event1` (`ANBERNIC-keys`) les injecte comme de vrais appuis, pour slot comme pour PPSSPP. Codes : A `0x130`, B `0x131`, Y `0x132`, X `0x133`, L1 `0x134`, R1 `0x135`, SELECT `0x136`, START `0x137`, MENU `0x138` ; croix : `EV_ABS` `ABS_HAT0X`/`ABS_HAT0Y` (±1). Insérer une cartouche : maintenir A 0,8 s.
+- **Écran :** `/dev/fb0` (720x960, 32 bits BGRA, `stride` 2880) ; la moitié affichée est donnée par `/sys/class/graphics/fb0/pan` (`0,0` ou `0,480`). Marche aussi sous PPSSPP.
+
 ## 3. Problèmes ouverts
 
-- **PPSSPP se bloque à la boîte « sauvegarder sur le Memory Stick ? »** d'un jeu. À vérifier :
-  - `Logs/external.log` ;
-  - les droits d'écriture et la place dans `System/PPSSPP/PSP/SAVEDATA` ;
-  - `ButtonPreference` dans `ppsspp.ini` (`0` : c'est Rond qui valide) ;
-  - le mappage des boutons dans `controls.ini` ;
-  - les polices `assets/flash0/font`.
+- ~~PPSSPP se bloque à la boîte « sauvegarder sur le Memory Stick ? »~~ Réglé : PPSSPP ne recevait aucun bouton. BaseOS n'a pas `udevd`, et la SDL d'Anbernic prenait les boutons de la console pour un clavier. `psp.sh` écrit les entrées `/run/udev/data` qu'`udevd` aurait faites. MENU ouvre le menu de PPSSPP, dont « Quitter » ramène à slot (`PauseMenuExitsEmulator`).
 - **UMD :** depuis la v2.1.1, l'UMD doit entrer dans la fente avant que PPSSPP prenne le relais. Dans `slot.log`, la ligne `slot: psp: handing … to PPSSPP` doit venir après l'animation.
 
 ## 4. Construire et publier

@@ -8,44 +8,51 @@ trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
 CARD="$TMP/card"
 VENDOR="$TMP/vendor/deep/ppsspp"
+XDGH="$TMP/run/slot-ppsspp"
 
 fail() {
 	echo "psp: $*" >&2
 	exit 1
 }
 
-# A card with a stand-in PPSSPP: it reads its settings and writes a save through the memory
-# stick written into it, as Anbernic's does with /mnt/vendor/deep/ppsspp.
+# A card with a stand-in PPSSPP that does what Anbernic's does: it reads its settings under the
+# path written into it (/mnt/vendor/deep/ppsspp) and writes saves under $XDG_CONFIG_HOME/ppsspp.
 setup() {
-	rm -rf "$TMP/card" "$TMP/vendor"
+	rm -rf "$TMP/card" "$TMP/vendor" "$TMP/run"
 	mkdir -p "$CARD/System/external" "$CARD/System/PPSSPP/lib" "$CARD/System/PPSSPP/PSP/SYSTEM"
 	cp "$SCRIPT" "$CARD/System/external/psp.sh"
-	echo shipped > "$CARD/System/PPSSPP/PSP/SYSTEM/ppsspp.ini"
+	printf '[General]\nshipped\n' > "$CARD/System/PPSSPP/PSP/SYSTEM/ppsspp.ini"
 	echo shipped > "$CARD/System/PPSSPP/PSP/SYSTEM/controls.ini"
 	printf '#!/bin/sh\nshift 2\nexec sh "$@"\n' > "$CARD/System/PPSSPP/lib/ld-linux-aarch64.so.1"
 	cat > "$CARD/System/PPSSPP/PPSSPPSDL" <<EOF
 cat "$VENDOR/PSP/SYSTEM/ppsspp.ini" > "$TMP/read.ini"
-mkdir -p "$VENDOR/PSP/SAVEDATA/ULES01367"
-echo "\$1" > "$VENDOR/PSP/SAVEDATA/ULES01367/DATA.BIN"
+mkdir -p "\$XDG_CONFIG_HOME/ppsspp/PSP/SAVEDATA/ULES01367"
+echo "\$1" > "\$XDG_CONFIG_HOME/ppsspp/PSP/SAVEDATA/ULES01367/DATA.BIN"
 EOF
 }
 
 play() {
-	AGS_PPSSPP_STICK="$VENDOR" AGS_NO_LAB=1 sh "$CARD/System/external/psp.sh" "/games/A Game.iso" \
+	AGS_PPSSPP_STICK="$VENDOR" AGS_PPSSPP_XDG="$XDGH" AGS_NO_LAB=1 sh "$CARD/System/external/psp.sh" "/games/A Game.iso" \
 		> "$TMP/out.log" 2>&1 || fail "psp.sh failed: $(cat "$TMP/out.log")"
 }
 
 setup
 play
 [ -L "$VENDOR/PSP" ] || fail "the memory stick was not pointed at the card"
-[ "$(cat "$TMP/read.ini")" = shipped ] || fail "PPSSPP did not read the settings shipped on the card"
+grep -qx shipped "$TMP/read.ini" || fail "PPSSPP did not read the settings shipped on the card"
+grep -qx "PauseMenuExitsEmulator = True" "$TMP/read.ini" || fail "PPSSPP's menu does not quit back to slot"
 [ "$(cat "$CARD/Saves/PSP/SAVEDATA/ULES01367/DATA.BIN" 2>/dev/null)" = "/games/A Game.iso" ] \
 	|| fail "the save did not land in Saves/PSP on the card"
 [ -d "$CARD/Saves/PSP/PPSSPP_STATE" ] || fail "no PPSSPP_STATE folder for the states"
 
-echo mine > "$CARD/Saves/PSP/SYSTEM/ppsspp.ini"
+# PPSSPP writes its ini back with a UTF-8 BOM before [General].
+printf '\357\273\277[General]\nPauseMenuExitsEmulator = False\nmine\n' > "$CARD/Saves/PSP/SYSTEM/ppsspp.ini"
 play
-[ "$(cat "$TMP/read.ini")" = mine ] || fail "the player's settings were overwritten by the shipped ones"
+play
+grep -qx mine "$TMP/read.ini" || fail "the player's settings were overwritten by the shipped ones"
+[ "$(grep -c PauseMenuExitsEmulator "$TMP/read.ini")" = 1 ] \
+	|| fail "PauseMenuExitsEmulator was not set once: $(cat "$TMP/read.ini")"
+grep -qx "PauseMenuExitsEmulator = True" "$TMP/read.ini" || fail "PauseMenuExitsEmulator was left off"
 [ -L "$VENDOR/PSP" ] || fail "a second run broke the link"
 
 # An earlier PPSSPP left a real memory stick on the console.
@@ -61,6 +68,18 @@ play
 	|| fail "a save on the card was overwritten by the console's"
 ls -d "$VENDOR"/PSP.old.* > /dev/null 2>&1 || fail "the console's memory stick was not kept aside"
 [ -L "$VENDOR/PSP" ] || fail "the memory stick was not pointed at the card after the move"
+
+# Saves an earlier psp.sh let PPSSPP write in System/PPSSPP/PSP, which an update clears.
+setup
+mkdir -p "$CARD/System/PPSSPP/PSP/SAVEDATA/OLDGAME" "$CARD/System/PPSSPP/PSP/PPSSPP_STATE"
+echo old > "$CARD/System/PPSSPP/PSP/SAVEDATA/OLDGAME/DATA.BIN"
+echo state > "$CARD/System/PPSSPP/PSP/PPSSPP_STATE/OLDGAME_1.00.ppst"
+play
+[ "$(cat "$CARD/Saves/PSP/SAVEDATA/OLDGAME/DATA.BIN" 2>/dev/null)" = old ] \
+	|| fail "a save in System/PPSSPP/PSP was not moved to Saves/PSP"
+[ -f "$CARD/Saves/PSP/PPSSPP_STATE/OLDGAME_1.00.ppst" ] || fail "a state in System/PPSSPP/PSP was not moved"
+grep -qx shipped "$CARD/Saves/PSP/SYSTEM/ppsspp.ini" || fail "the shipped settings were not seeded"
+[ "$(readlink "$XDGH/ppsspp/PSP")" = "$CARD/Saves/PSP" ] || fail "PPSSPP's data folder is not Saves/PSP"
 
 # A link left pointing somewhere else is put right.
 setup
