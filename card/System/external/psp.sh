@@ -132,6 +132,14 @@ if [ -f "$keys" ] && [ ! -e "$mark" ] \
 	echo "controls: SELECT+R1 saves a state, SELECT+L1 loads it, R2 fast-forwards"
 fi
 
+# PPSSPP's French leaves its pause menu's undo buttons in English.
+lang="$DIR/assets/lang/fr_FR.ini"
+if [ -f "$lang" ] && grep -q '^Undo last load = Undo last load' "$lang"; then
+	sed -i -e 's/^Undo last load = Undo last load.*/Undo last load = Annuler chargement/' \
+		-e 's/^Undo last save = Undo last save.*/Undo last save = Annuler sauvegarde/' \
+		-e 's/^State load undone = State load undone.*/State load undone = Chargement annulé/' "$lang"
+fi
+
 # slot's LCD 1x and LCD PSP filters on the PSP too: they ship as PPSSPP shaders (PPSSPP reads
 # custom ones from the memory stick's PSP/shaders), and PPSSPP plays with the one slot's console
 # filter names. Another filter in slot leaves PPSSPP's own choice alone, unless it was ours.

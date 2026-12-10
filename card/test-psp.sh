@@ -69,6 +69,17 @@ grep -q "^Up = 1-19" "$keys" || fail "the player's mapping was lost"
 sed -i '/^Save State/d' "$keys"
 play
 grep -q "^Save State" "$keys" && fail "a shortcut the player took out came back"
+# The undo buttons PPSSPP's French left in English.
+setup
+mkdir -p "$CARD/System/PPSSPP/assets/lang"
+printf '[Pause]\r\nUndo last load = Undo last load\r\nUndo last save = Undo last save\r\nSave State = Sauvegarder\r\n' \
+	> "$CARD/System/PPSSPP/assets/lang/fr_FR.ini"
+play
+lang="$CARD/System/PPSSPP/assets/lang/fr_FR.ini"
+grep -qx "Undo last load = Annuler chargement" "$lang" || fail "Undo last load stayed English: $(cat "$lang")"
+grep -qx "Undo last save = Annuler sauvegarde" "$lang" || fail "Undo last save stayed English"
+grep -q "^Save State = Sauvegarder" "$lang" || fail "the rest of PPSSPP's French was touched"
+
 # slot's console filter carries over to PPSSPP when it is LCD 1x or LCD PSP.
 setup
 mkdir -p "$CARD/Config" "$CARD/Saves/PSP/SYSTEM"
