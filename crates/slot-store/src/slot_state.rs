@@ -540,6 +540,8 @@ pub struct SlotState {
     pub blending_gbc: Blending,
     pub recents: Vec<Recent>,
     pub favorites: Vec<Recent>,
+    /// Games marked finished, drawn with a check on the shelf (`Config/finished.txt`).
+    pub finished: Vec<Recent>,
     pub shelf: Option<String>,
     pub shelf_cart: Option<Recent>,
     pub shelf_mode: ShelfMode,
@@ -598,6 +600,26 @@ impl SlotState {
             return false;
         }
         self.favorites.push(Recent {
+            platform,
+            stem: stem.to_string(),
+        });
+        true
+    }
+
+    pub fn is_finished(&self, platform: Platform, stem: &str) -> bool {
+        self.finished
+            .iter()
+            .any(|f| f.platform == platform && f.stem == stem)
+    }
+
+    /// Marks a game finished, or takes the mark off; true when it is now finished.
+    pub fn toggle_finished(&mut self, platform: Platform, stem: &str) -> bool {
+        if self.is_finished(platform, stem) {
+            self.finished
+                .retain(|f| !(f.platform == platform && f.stem == stem));
+            return false;
+        }
+        self.finished.push(Recent {
             platform,
             stem: stem.to_string(),
         });
@@ -781,6 +803,7 @@ impl Default for SlotState {
             blending_gbc: Blending::Off,
             recents: Vec::new(),
             favorites: Vec::new(),
+            finished: Vec::new(),
             shelf: None,
             shelf_cart: None,
             shelf_mode: ShelfMode::All,
@@ -806,6 +829,7 @@ pub fn legacy_turbo_off(root: &Path) -> bool {
 
 const RECENTS_FILE: &str = "recents.txt";
 const FAVORITES_FILE: &str = "favorites.txt";
+const FINISHED_FILE: &str = "finished.txt";
 
 fn list_path(root: &Path, name: &str) -> PathBuf {
     root.join("Config").join(name)
@@ -820,6 +844,7 @@ pub fn read_slot_state(root: &Path) -> SlotState {
     s.recents = read_list(root, RECENTS_FILE);
     s.recents.truncate(RECENTS_MAX);
     s.favorites = read_list(root, FAVORITES_FILE);
+    s.finished = read_list(root, FINISHED_FILE);
     s
 }
 
@@ -961,7 +986,8 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("gba_video={}\n", s.gba_video as u8));
     atomic_write(&state_path(root), text.as_bytes())?;
     write_list(root, RECENTS_FILE, &s.recents)?;
-    write_list(root, FAVORITES_FILE, &s.favorites)
+    write_list(root, FAVORITES_FILE, &s.favorites)?;
+    write_list(root, FINISHED_FILE, &s.finished)
 }
 
 fn auto_load_value(value: &str) -> Option<(bool, bool)> {
@@ -1215,6 +1241,7 @@ fn parse(text: &str) -> Option<SlotState> {
         blending_gbc: blending_gbc.unwrap_or(fallback.blending_gbc),
         recents: Vec::new(),
         favorites: Vec::new(),
+        finished: Vec::new(),
         shelf,
         shelf_cart,
         shelf_mode: shelf_mode.unwrap_or(fallback.shelf_mode),

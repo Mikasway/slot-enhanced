@@ -54,6 +54,10 @@ const SLOTS: i32 = 3;
 pub const REPEAT_DELAY_MS: Millis = 400;
 
 pub const HEART_SCALE: u32 = 2;
+/// The finished check is drawn bigger than the heart: it is the one to see from afar.
+pub const CHECK_SCALE: u32 = 4;
+/// How much of the check hangs past the cart's top-right corner, as a share of its size.
+const CHECK_OVERHANG: (f32, f32) = (0.2, 0.35);
 pub const HEART_INK: [u8; 3] = [0xe8, 0x3a, 0x3f];
 const HEART_INSET: f32 = 5.0;
 const REPEAT_MS: [Millis; 4] = [110, 85, 65, 50];
@@ -77,6 +81,8 @@ pub struct Shelf {
     gbc_backing: Option<TexId>,
     hearted: Vec<bool>,
     heart: Option<(TexId, f32, f32)>,
+    finished: Vec<bool>,
+    check: Option<(TexId, f32, f32)>,
     ride: f32,
     vel: f32,
     held: Option<(i32, Millis, usize)>,
@@ -91,6 +97,8 @@ impl Shelf {
             interiors: vec![None; carts.len()],
             hearted: vec![false; carts.len()],
             heart: None,
+            finished: vec![false; carts.len()],
+            check: None,
             carts,
             index: 0,
             scroll: 0.0,
@@ -142,6 +150,7 @@ impl Shelf {
         self.wrapped = wrapped;
         self.interiors = interiors;
         self.hearted = vec![false; carts.len()];
+        self.finished = vec![false; carts.len()];
         self.carts = carts;
         self.held = None;
         self.select(0);
@@ -157,6 +166,7 @@ impl Shelf {
             gb_backing: self.gb_backing,
             gbc_backing: self.gbc_backing,
             heart: self.heart,
+            check: self.check,
             ..Shelf::new(Vec::new())
         }
     }
@@ -173,6 +183,7 @@ impl Shelf {
         self.wrapped.swap(at, to);
         self.interiors.swap(at, to);
         self.hearted.swap(at, to);
+        self.finished.swap(at, to);
         self.index = to;
         self.ride += by as f32;
         Some((at, to))
@@ -187,6 +198,7 @@ impl Shelf {
         self.wrapped.swap(at, to);
         self.interiors.swap(at, to);
         self.hearted.swap(at, to);
+        self.finished.swap(at, to);
         if self.index == at {
             self.ride += to as f32 - at as f32;
             self.index = to;
@@ -206,6 +218,14 @@ impl Shelf {
 
     pub fn mark_hearted(&mut self, hearted: impl Fn(&Cart) -> bool) {
         self.hearted = self.carts.iter().map(hearted).collect();
+    }
+
+    pub fn set_check(&mut self, face: TexId, w: u32, h: u32) {
+        self.check = Some((face, w as f32, h as f32));
+    }
+
+    pub fn mark_finished(&mut self, finished: impl Fn(&Cart) -> bool) {
+        self.finished = self.carts.iter().map(finished).collect();
     }
 
     pub fn set_shadow(&mut self, face: TexId) {
@@ -746,6 +766,18 @@ impl Shelf {
                 out.push(Draw::Tex {
                     x: (x + (lx + lw) * w - sw - HEART_INSET).round(),
                     y: (y + ly * h + HEART_INSET).round(),
+                    w: sw,
+                    h: sh,
+                    tex,
+                    alpha: alpha * dim,
+                });
+            }
+            // A finished game wears a check stamped on its top-right corner, whatever its
+            // shape, above the favorite heart.
+            if let (Some(true), Some((tex, sw, sh))) = (self.finished.get(i), self.check) {
+                out.push(Draw::Tex {
+                    x: (x + w - sw * (1.0 - CHECK_OVERHANG.0)).round(),
+                    y: (y - sh * CHECK_OVERHANG.1).round(),
                     w: sw,
                     h: sh,
                     tex,

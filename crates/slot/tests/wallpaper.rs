@@ -449,6 +449,21 @@ fn the_first_boot_puts_slots_wallpapers_on_the_card() {
 }
 
 #[test]
+fn the_pixel_wallpapers_are_given_once_and_stay_deleted() {
+    let (d, a) = booted_with(WallpaperPick::Default);
+    let dir = d.path().join("Wallpapers");
+    for (name, bytes) in slot_ui::PIXEL_WALLPAPERS {
+        assert_eq!(std::fs::read(dir.join(name)).unwrap(), bytes, "{name}");
+    }
+    assert!(slot_store::read_slot_state(d.path()).pixel_wallpapers_given);
+    drop(a);
+    let gone = slot_ui::PIXEL_WALLPAPERS[0].0;
+    std::fs::remove_file(dir.join(gone)).unwrap();
+    App::boot(d.path());
+    assert!(!dir.join(gone).exists());
+}
+
+#[test]
 fn default_blur_moves_to_slot_blur_png() {
     let (_d, a) = booted_with(WallpaperPick::Blur);
     assert_eq!(a.wallpaper(), WallpaperPick::File("Slot Blur.png".into()));

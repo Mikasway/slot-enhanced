@@ -281,6 +281,7 @@ fn a_card_from_before_the_settings_keeps_all_its_values() {
             gb_core: Core::Mgba,
             recents: Vec::new(),
             favorites: Vec::new(),
+            finished: Vec::new(),
             shelf: None,
             shelf_cart: None,
             ..SlotState::default()

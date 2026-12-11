@@ -797,6 +797,9 @@ impl Frontend {
         let heart = slot_ui::heart_face(slot_ui::HEART_SCALE, slot_ui::HEART_INK);
         let id = compositor.create_texture_nearest(heart.w, heart.h, &heart.rgba);
         self.session.app_mut().set_heart_face(id, heart.w, heart.h);
+        let check = slot_ui::check_face(slot_ui::CHECK_SCALE);
+        let id = compositor.create_texture_nearest(check.w, check.h, &check.rgba);
+        self.session.app_mut().set_check_face(id, check.w, check.h);
         let shadow = cart_shadow();
         let id = compositor.create_texture(shadow.w, shadow.h, &shadow.rgba);
         self.session.app_mut().set_cart_shadow(id);

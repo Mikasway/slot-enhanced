@@ -85,18 +85,20 @@ fn the_banner_says_what_happened_and_never_what_is_on_screen() {
             Toast::FilterLcdPsp,
             Toast::PictureFit,
             Toast::PictureFill,
+            Toast::Finished,
+            Toast::Unfinished,
         ],
         "a banner was added or dropped: every face is uploaded by its place in this list"
     );
     let palettes = GbColors::all().count();
     assert_eq!(palettes, 49);
     assert_eq!(
-        all[41..41 + palettes],
+        all[43..43 + palettes],
         GbColors::all().map(Toast::Palette).collect::<Vec<_>>()[..],
         "the palette banners do not follow the fixed ones in palette order"
     );
     assert_eq!(
-        all[41 + palettes..],
+        all[43 + palettes..],
         QuickRow::ALL
             .into_iter()
             .filter(|r| r.binds())
