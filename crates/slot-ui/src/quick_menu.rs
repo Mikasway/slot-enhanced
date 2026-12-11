@@ -274,7 +274,6 @@ impl QuickRow {
         QuickRow::GbBlending,
         QuickRow::Blending,
         QuickRow::Guide,
-        QuickRow::Cheats,
         QuickRow::ScGuide,
         QuickRow::Network,
         QuickRow::Wifi,
@@ -302,6 +301,7 @@ impl QuickRow {
         QuickRow::BootScreen,
         QuickRow::Finished,
         QuickRow::SnesCore,
+        QuickRow::Cheats,
         QuickRow::System,
     ];
 

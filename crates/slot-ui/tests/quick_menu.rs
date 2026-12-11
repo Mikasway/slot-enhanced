@@ -885,3 +885,10 @@ fn every_row_sits_in_all_at_its_own_index() {
         );
     }
 }
+
+#[test]
+fn every_row_sits_in_all_at_its_own_index_so_its_label_is_its_own() {
+    for (i, row) in QuickRow::ALL.into_iter().enumerate() {
+        assert_eq!(row.index(), i, "{row:?} is out of place in QuickRow::ALL");
+    }
+}
