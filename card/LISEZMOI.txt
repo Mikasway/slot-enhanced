@@ -24,7 +24,8 @@ NOUVEAU : MODE PIXEL, FONDS D'ÉCRAN, ÉCRAN DE DÉMARRAGE
     240 x 160 reste net. Un Config/bootlogo.bmp reste prioritaire.
 
 SUR L'ÉTAGÈRE (TOUTES LES CONSOLES)
-  START        choisir l'émulateur du jeu : la cartouche s'ouvre et on déplace la puce
+  START        choisir l'émulateur du jeu : la cartouche s'ouvre sur la carte de sa
+               console (circuit de la cartouche, ou carte mère PS1 / PSP) et on déplace la puce
                avec Gauche / Droite, A pour garder, B pour annuler. Le choix est gardé
                pour ce jeu (Config/selected_core.txt).
                Game Boy / Color : mGBA ou Gambatte. GBA : mGBA ou gpSP.
@@ -38,6 +39,8 @@ SUR L'ÉTAGÈRE (TOUTES LES CONSOLES)
                seulement). Wi-Fi requis pour les photos et jaquettes.
   X maintenu   marquer le jeu comme Terminé : un ✔ jaune s'affiche sur le jeu.
                Recommencer enlève la marque. Aussi dans le menu en jeu > Terminé.
+               Les jeux terminés vont tout seuls dans la collection "Jeux terminés", et
+               le nom de la console affiche le compte : SUPER NINTENDO · 3/36 TERMINÉS.
                La liste est dans Config/finished.txt.
   Y            favori ; Y maintenu : ajouter à une collection.
   SELECT maintenu : choisir plusieurs jeux (collections).
@@ -114,7 +117,8 @@ IMAGES AUTOMATIQUES (Réglages > Réseau > Récupérer les images, Wi-Fi requis)
 
 CHEATS
   Récupérer les images télécharge aussi les cheats de chaque jeu depuis la base libretro,
-  dans Cheats/<CONSOLE>/<nom du jeu>.cht (format RetroArch).
+  dans Cheats/<CONSOLE>/<nom du jeu>.cht (format RetroArch). L'écran de fin affiche
+  "Cheats ajoutés" avec le nombre de jeux qui en ont reçu.
   En jeu : Menu > Cheats. A (ou Gauche/Droite) active ou coupe le code sélectionné,
   L1/R1 sautent d'une page, B revient au menu. Les cheats actifs restent actifs au
   prochain lancement du jeu.

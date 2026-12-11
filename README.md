@@ -82,14 +82,19 @@ Un `Config/bootlogo.bmp` reste prioritaire sur ce réglage.
 
 | Touche | Action |
 |---|---|
-| **START** | choisir l'émulateur du jeu : la cartouche s'ouvre, Gauche / Droite déplace la puce, A garde le choix pour ce jeu |
+| **START** | choisir l'émulateur du jeu : la cartouche s'ouvre sur sa carte, Gauche / Droite déplace la puce, A garde le choix pour ce jeu |
 | **SELECT** | le Studio : changer l'étiquette du jeu (vraie étiquette découpée dans une photo, jaquette, ou titre écrit à la main) |
 | **X maintenu** | marquer le jeu **Terminé** : un ✔ jaune en pixel art s'affiche sur le jeu ; recommencer l'enlève |
 | **Y** / **Y maintenu** | favori / ajouter à une collection |
 
 Sur Super Nintendo, START propose Snes9x 2005 Plus (rapide) ou Snes9x (précis), comme mGBA / gpSP
-sur GBA. Les consoles qui n'ont qu'un émulateur montrent leur puce seule. *Terminé* est aussi dans
-le menu en jeu ; la liste est gardée dans `Config/finished.txt`.
+sur GBA. Les consoles qui n'ont qu'un émulateur montrent leur puce seule. Chaque console a sa
+carte : le circuit de la cartouche NES, SNES, Mega Drive, Master System ou Game Gear (avec les
+contacts de son port), la carte mère de la PlayStation ou de la PSP pour un disque ou un UMD.
+
+*Terminé* est aussi dans le menu en jeu. Les jeux terminés se rangent tout seuls dans la collection
+**Jeux terminés** (créée au premier, retirée avec le dernier), et le nom de chaque console, en
+arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS*.
 
 ## Points forts
 
@@ -102,9 +107,12 @@ le menu en jeu ; la liste est gardée dans `Config/finished.txt`.
 - 🏷️ **De vraies étiquettes.** *Récupérer les images* découpe l'étiquette dans une photo de la vraie
   cartouche, la sérigraphie dans une photo du vrai disque PS1, et pose la photo du vrai UMD sur les
   jeux PSP. SELECT sur un jeu permet d'en choisir une autre.
-- ✔️ **Jeux terminés** : X maintenu pose un ✔ jaune sur les jeux finis.
+- ✔️ **Jeux terminés** : X maintenu pose un ✔ jaune sur les jeux finis, les range dans la
+  collection *Jeux terminés* et compte, console par console, combien tu en as fini.
 - 🪄 **Cheats** : les codes de la base libretro (Game Genie, Action Replay, GameShark…)
   arrivent avec les images, et se cochent dans le menu en jeu.
+- 🔌 **Une carte par console** : START ouvre la cartouche (ou le disque) sur le circuit de sa
+  console, de la NES à la carte mère de la PSP.
 - 🚀 **La PSP à pleine vitesse.** Les jeux PSP passent par le PPSSPP de l'OS Anbernic, qui utilise
   le GPU ; slot revient tout seul quand on quitte le jeu.
 - ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
@@ -173,6 +181,7 @@ serveur de libretro ne répond pas.
 
 *Récupérer les images* télécharge aussi les cheats de chaque jeu qui n'en a pas encore, depuis la
 base de libretro (les fichiers `.cht` de RetroArch), dans `Cheats/<CONSOLE>/<nom du jeu>.cht`.
+L'écran de fin dit combien de jeux ont reçu leurs cheats.
 En jeu, **Menu > Cheats** liste les codes du jeu : A (ou Gauche / Droite) active ou coupe le code
 sélectionné, L1 / R1 sautent d'une page, B revient au menu. Le choix est gardé dans le fichier et
 les cheats actifs reviennent au prochain lancement du jeu.
