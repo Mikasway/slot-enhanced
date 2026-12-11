@@ -3,7 +3,7 @@
 <h1 align="center">slot-enhanced</h1>
 
 <p align="center">
-<b>slot., avec dix consoles sur ses étagères.</b><br>
+<b>slot., avec dix consoles sur ses étagères… et un mode pixel.</b><br>
 Un fork de <a href="https://github.com/slot-cfw/slot">slot.</a> pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP…
 </p>
 
@@ -16,6 +16,7 @@ Un fork de <a href="https://github.com/slot-cfw/slot">slot.</a> pour les Anberni
 
 <p align="center">
 <a href="https://github.com/Mikasway/slot-enhanced/releases/latest"><b>⬇ Télécharger</b></a> ·
+<a href="#-nouveau--le-mode-pixel"><b>Nouveautés</b></a> ·
 <a href="#installation"><b>Installer</b></a> ·
 <a href="#consoles"><b>Consoles</b></a> ·
 <a href="#sources-et-crédits"><b>Crédits</b></a>
@@ -27,6 +28,50 @@ Dans slot., chaque jeu est une **cartouche sur une étagère** : on la choisit, 
 slot-enhanced garde tout ce que slot fait pour le Game Boy, le Game Boy Color et la GBA, et range
 à côté **la NES, la Super Nintendo, la Mega Drive, la Master System, la Game Gear, la PlayStation et
 la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
+
+## ✨ Nouveau : le mode pixel
+
+<p align="center"><img src=".github/resources/pixel/ecrans.png" alt="Sur la console : l'écran de démarrage Pixel Aube, le menu Système en police pixel, et l'étagère PSP sur le fond Crépuscule" width="100%"></p>
+<p align="center"><i>Écran de démarrage « Pixel Aube », réglages en police pixel, étagère sur le fond « Crépuscule ».</i></p>
+
+Trois réglages pour faire de la console un petit objet pixel art, du démarrage jusqu'à l'étagère.
+
+### 🕹️ Mode pixel
+
+*Réglages > Étagère > Mode pixel*
+
+Tout le texte de slot passe en **police pixel** : menus, légendes des boutons, barre d'état,
+étiquettes. Les lettres sont dessinées à leur taille d'origine puis agrandies case par case, sans
+lissage : elles restent nettes à toutes les tailles, avec les accents, le Œ et le −. slot redémarre
+quand on change le réglage, comme pour la langue.
+
+### 🌆 Six fonds d'écran pixel art
+
+*Réglages > Étagère > Fond d'écran*
+
+<p align="center"><img src=".github/resources/pixel/fonds.png" alt="Les six fonds d'écran pixel art : Crépuscule, Cosmos, Ville la nuit, Forêt, Montagnes, Désert" width="100%"></p>
+
+**Crépuscule**, **Cosmos**, **Ville la nuit**, **Forêt**, **Montagnes** et **Désert**, dessinés en
+240 × 160 puis agrandis trois fois. Tous de nuit ou au crépuscule, pour que les cartouches et le
+texte blanc restent lisibles par-dessus. Ils s'ajoutent à *Slot* et *Slot Blur* dans `Wallpapers/` ;
+on peut en supprimer ou y poser ses propres `.png`.
+
+### 🚀 Écran de démarrage au choix
+
+*Réglages > Système > Écran de démarrage*
+
+<p align="center"><img src=".github/resources/pixel/demarrage.png" alt="Les quatre écrans de démarrage pixel : Pixel Aube, Pixel Nuit, Pixel Cosmos, Pixel Rétro" width="100%"></p>
+
+| Choix | Ce qui s'affiche à l'allumage |
+|---|---|
+| **slot** | le logo de slot |
+| **Original** | le logo d'origine de la console, que slot garde de côté |
+| **Pixel Aube**, **Pixel Nuit**, **Pixel Cosmos**, **Pixel Rétro** | un des quatre écrans pixel art |
+
+Le choix est écrit sur la partition de démarrage dès qu'on le change et s'affiche au prochain
+allumage. Pour ajouter les siens, poser un `.bmp` 24 bits dans `System/Bootscreens` : il est agrandi
+par pixels entiers jusqu'à remplir l'écran, puis recadré au centre (un dessin en 240 × 160 reste net).
+Un `Config/bootlogo.bmp` reste prioritaire sur ce réglage.
 
 ## Points forts
 
@@ -45,7 +90,9 @@ la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
   PS1 sur un second cœur, avance rapide réelle.
 - 🖼️ **Filtres d'image** : Net, Brut, Lisse, Lignes, CRT, LCD 1x et LCD PSP, plein écran ou format
   d'origine.
-- 🇫🇷 **En français**, ou en anglais au choix.
+- 👾 **Mode pixel** : police pixel partout, six fonds d'écran pixel art et quatre écrans de
+  démarrage, ou le logo d'origine de la console.
+- 🇫🇷 **En français**, ou en anglais au choix, jusque dans le menu pause de PPSSPP.
 - 🔄 **Mises à jour depuis la console**, directement depuis ce dépôt.
 
 ## Installation
@@ -141,6 +188,11 @@ slot-enhanced réunit le travail de beaucoup de monde :
   (jaquettes et écrans titres). Les photos sont téléchargées par la console et restent la propriété
   de leurs auteurs.
 - Filtres : lcd1x de jdgleaver (d'après lcd3x de Gigaherz) et psp_color de hunterk et Pokefan531.
+- Police du mode pixel : [Jersey 10](https://github.com/scfried/soft-type-jersey) (The Soft Type
+  Project, licence SIL OFL 1.1), avec son em ajusté pour tomber sur la grille de pixels ; renommée
+  « Slot Pixel » comme le demande la licence.
+- Fonds d'écran et écrans de démarrage pixel art : dessinés pour slot-enhanced par
+  `tools/pixel-art/make_art.py`.
 
 Le détail des licences est dans `System/licenses/` de chaque release, avec le patch complet de
 slot-enhanced par rapport à slot v1.16.0. slot-enhanced est un projet non officiel, sans lien avec
@@ -155,3 +207,5 @@ les auteurs de slot. ni avec Anbernic.
   *Cart label lists* lance `tools/make-cart-labels.py` et y ajoute les listes et des photos
   d'exemple pour vérifier les découpes.
 - Le cœur PPSSPP libretro se construit avec `cores/ppsspp/build.sh`.
+- Les fonds d'écran et écrans de démarrage pixel art se redessinent avec
+  `python tools/pixel-art/make_art.py` (Pillow seulement) ; voir `tools/pixel-art/README.md`.
