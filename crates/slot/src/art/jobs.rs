@@ -60,6 +60,8 @@ pub enum ArtEvent {
         stem: String,
         platform: Platform,
     },
+    /// How many games got a cheat file on this run, sent just before `Done`.
+    Cheats(usize),
     Done {
         landed: usize,
         missed: Vec<String>,
@@ -881,8 +883,12 @@ fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<
     }
     // The games' cheats come along with their pictures: a game is played with Wi-Fi off.
     match super::cheats::fetch_missing(root, &fetch, &|| cancel.load(Ordering::SeqCst)) {
-        Ok(n) if n > 0 => eprintln!("slot: cheats: {n} games got theirs"),
-        Ok(_) => {}
+        Ok(n) => {
+            if n > 0 {
+                eprintln!("slot: cheats: {n} games got theirs");
+            }
+            let _ = tx.send(ArtEvent::Cheats(n));
+        }
         Err(e) => eprintln!("slot: cheats: {e:?}"),
     }
     let _ = tx.send(ArtEvent::Done { landed, missed });

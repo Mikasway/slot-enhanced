@@ -13461,6 +13461,7 @@ impl App {
                 landed,
                 missed,
                 failed,
+                cheats,
                 ..
             }) => {
                 let heading = match failed {
@@ -13474,6 +13475,10 @@ impl App {
                 if !missed.is_empty() {
                     lines.push("No Art Found".into());
                     lines.push(missed.len().to_string());
+                }
+                if *cheats > 0 {
+                    lines.push("Cheats Added".into());
+                    lines.push(cheats.to_string());
                 }
                 lines
             }
@@ -14019,6 +14024,7 @@ impl App {
             landed: run.landed,
             missed: run.missed.clone(),
             failed: run.failed.clone(),
+            cheats: run.cheats,
         });
         self.fetch_landed.extend(done);
         if let Some(summary) = over {

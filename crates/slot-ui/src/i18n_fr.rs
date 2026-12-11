@@ -130,6 +130,7 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
     ("Cheats", "Cheats"),
     ("Cheat on", "Cheat activé"),
     ("Cheat off", "Cheat désactivé"),
+    ("Cheats Added", "Cheats ajoutés"),
     ("Exit Game", "Quitter le jeu"),
     ("Expired", "Expiré"),
     ("Fast Forward", "Avance rapide"),

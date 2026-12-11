@@ -82,6 +82,8 @@ pub struct Run {
     pub skipping: bool,
     pub closing: Option<(Landed, f64)>,
     pub failed: Option<UpdateFail>,
+    /// Games that got a cheat file on this run.
+    pub cheats: usize,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -99,6 +101,7 @@ pub enum FetchArt {
         landed: usize,
         missed: Vec<String>,
         failed: Option<UpdateFail>,
+        cheats: usize,
     },
 }
 
@@ -139,6 +142,7 @@ impl Run {
             }
             ArtEvent::BoxLanded { .. } => self.landed += 1,
             ArtEvent::Missed { stem } => self.missed.push(stem),
+            ArtEvent::Cheats(n) => self.cheats = n,
             ArtEvent::Done { .. } => self.finished = true,
             ArtEvent::StudioArt(_) | ArtEvent::StudioSaved(_) => {}
             ArtEvent::Failed(f) => {

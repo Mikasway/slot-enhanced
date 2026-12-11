@@ -420,6 +420,27 @@ fn summary_reads_as_rows() {
 }
 
 #[test]
+fn the_summary_counts_the_games_that_got_cheats() {
+    let (_d, mut a, art) = running();
+    art.send(&mut a, ArtEvent::Counted(0));
+    art.send(&mut a, ArtEvent::Cheats(206));
+    art.send(
+        &mut a,
+        ArtEvent::Done {
+            landed: 0,
+            missed: Vec::new(),
+        },
+    );
+    advance(&mut a, 100.0);
+    assert_eq!(
+        a.fetch_art_lines(),
+        ["All Done", "Added", "0", "Cheats Added", "206"]
+            .map(String::from)
+            .to_vec()
+    );
+}
+
+#[test]
 fn a_stopped_run_says_so() {
     let (_d, mut a, art) = running();
     art.send(&mut a, ArtEvent::Counted(3));
