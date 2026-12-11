@@ -466,3 +466,21 @@ fn a_gba_cart_keeps_the_gba_picker_geometry() {
     }
     assert_eq!(slot_ui::seats(None), slot_ui::GBA_SEATS);
 }
+
+#[test]
+fn a_disc_and_a_umd_open_on_their_own_mainboard_with_the_title_chip_where_the_gba_has_it() {
+    let gba = board_face(&cart(EMERALD, "BPEE"));
+    let on = |platform| board_face(&Cart { platform, ..cart(EMERALD, "") });
+    let (ps1, psp) = (on(Platform::Ps1), on(Platform::Psp));
+    assert_ne!(ps1.rgba, gba.rgba, "the PlayStation opened on the GBA's board");
+    assert_ne!(psp.rgba, gba.rgba, "the PSP opened on the GBA's board");
+    assert_ne!(ps1.rgba, psp.rgba);
+    assert_eq!(on(Platform::Snes).rgba, gba.rgba, "a SNES cart left the GBA's board");
+    for face in [&ps1, &psp] {
+        assert_eq!((face.w, face.h), (BOARD_W, BOARD_H));
+        // The title chip is dark for the light marking, the socket's spot is the board.
+        let [r, g, b] = rgb(face, ROM_X + 4, ROM_Y + ROM_H - 4);
+        assert!(r < 60 && g < 60 && b < 60, "the title chip is not dark");
+        assert!(alpha(face, 235, 112) > 200, "no board under the core socket");
+    }
+}

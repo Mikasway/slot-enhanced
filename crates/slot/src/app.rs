@@ -11004,7 +11004,7 @@ impl App {
         let lift = lift_of(progress);
         let (rest, scale) = self.shelf().selected_at(self.canvas());
         let shell = self.shelf().selected_shell();
-        // A console cart, disc or UMD opens on the GBA's board, from its own outline.
+        // A console cart opens on the GBA's board, a disc or UMD on its own mainboard, from its outline.
         let boxed = self
             .selected_cart()
             .filter(|c| c.platform.is_console())
