@@ -26,7 +26,7 @@ fn pixel_mode_draws_hard_square_letters_in_every_word_slot_says() {
         for ch in "ÉCRAN ŒUF 87% −".chars().filter(|c| *c != ' ') {
             let (m, cov) = glyph(font, ch, px);
             assert_eq!(cov.len(), m.width * m.height);
-            assert!(cov.iter().any(|a| *a == 255), "{ch} at {px} is empty");
+            assert!(cov.contains(&255), "{ch} at {px} is empty");
             assert!(
                 cov.iter().all(|a| *a == 0 || *a == 255),
                 "{ch} at {px} has soft edges"
