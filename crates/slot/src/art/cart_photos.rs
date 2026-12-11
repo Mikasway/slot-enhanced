@@ -236,33 +236,48 @@ pub fn fetch_label(
     index: &PhotoIndex,
     fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
 ) -> Cut {
+    let label = match cut_label(cart, spec, index, fetch) {
+        Ok(Some(label)) => label,
+        Ok(None) => return Cut::NoMatch,
+        Err(e) => return Cut::Lost(e),
+    };
+    let dir = root.join("Labels").join(cart.platform.dir_name());
+    let path = dir.join(format!("{}.png", cart.stem));
+    if std::fs::create_dir_all(&dir).is_err()
+        || super::make::write_replacing(&path, &label).is_err()
+    {
+        return Cut::Lost(UpdateFail::Space);
+    }
+    Cut::Saved(path)
+}
+
+/// The first good cut of the game's pictures in the spec's list, as a PNG: none when the game
+/// is not in it or no picture cuts cleanly.
+pub fn cut_label(
+    cart: &Cart,
+    spec: &CartPhoto,
+    index: &PhotoIndex,
+    fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
+) -> Result<Option<Vec<u8>>, UpdateFail> {
     let Some((name, files)) = index.files_for(&cart.stem) else {
-        return Cut::NoMatch;
+        return Ok(None);
     };
     for file in files.iter().filter(|f| photo_file_ok(f)).take(PHOTO_TRIES) {
         let png = match fetch(&format!("{PHOTOS}{file}")) {
             Ok(png) => png,
             Err(UpdateFail::Download) => continue,
-            Err(e) => return Cut::Lost(e),
+            Err(e) => return Err(e),
         };
         let made = match spec.disc {
             true => disc_from_photo(&png, spec),
             false => label_from_photo(&png, spec),
         };
-        let Ok(label) = made else {
-            continue;
-        };
-        let dir = root.join("Labels").join(cart.platform.dir_name());
-        let path = dir.join(format!("{}.png", cart.stem));
-        if std::fs::create_dir_all(&dir).is_err()
-            || super::make::write_replacing(&path, &label).is_err()
-        {
-            return Cut::Lost(UpdateFail::Space);
+        if let Ok(label) = made {
+            eprintln!("slot: art: {} <- {name} {file}", cart.stem);
+            return Ok(Some(label));
         }
-        eprintln!("slot: art: {} <- {name} {file}", cart.stem);
-        return Cut::Saved(path);
     }
-    Cut::NoMatch
+    Ok(None)
 }
 
 /// A disc picture, cut to the disc: what is not see-through around it, which must be round
