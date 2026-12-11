@@ -571,7 +571,7 @@ fn exit_game_is_not_offered_with_only_one_cart() {
     a.apply(Action::SaveState);
     a.apply(Action::QuickMenu);
     let mut seen = Vec::new();
-    for _ in 0..5 {
+    for _ in 0..6 {
         seen.push(a.in_game_menu().expect("the menu closed"));
         press(&mut a, Btn::Down);
     }
@@ -581,6 +581,7 @@ fn exit_game_is_not_offered_with_only_one_cart() {
             QuickRow::Resume,
             QuickRow::UndoSave,
             QuickRow::States,
+            QuickRow::Finished,
             QuickRow::Settings,
             QuickRow::Resume
         ]
