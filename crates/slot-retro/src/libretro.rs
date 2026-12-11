@@ -883,6 +883,25 @@ impl RetroCore for LibretroCore {
         unsafe { eject(true) && set(at) && eject(false) }
     }
 
+    fn set_cheats(&mut self, codes: &[String]) {
+        if !self.loaded {
+            return;
+        }
+        let _a = Active::bind(&mut self.host);
+        if let Some(reset) = self.api.cheat_reset {
+            unsafe { reset() };
+        }
+        let Some(set) = self.api.cheat_set else {
+            return;
+        };
+        for (at, code) in codes.iter().enumerate() {
+            let Ok(code) = std::ffi::CString::new(code.as_str()) else {
+                continue;
+            };
+            unsafe { set(at as c_uint, true, code.as_ptr()) };
+        }
+    }
+
     fn take_audio(&mut self) -> Vec<i16> {
         std::mem::take(&mut self.host.audio)
     }

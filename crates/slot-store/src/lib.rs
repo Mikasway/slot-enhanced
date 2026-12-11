@@ -9,6 +9,7 @@ mod thumbs;
 mod atomic;
 mod bindings;
 pub mod cart_shell;
+mod cheats;
 mod collections;
 mod config;
 mod core;
@@ -34,6 +35,10 @@ pub use bindings::{
     read_carousel, read_controls, read_shortcuts, write_carousel, write_controls, write_shortcuts,
     Binding, CarouselAction, CarouselKeys, Controls, Device, GameButton, Modifier, Shortcut,
     ShortcutKeys, COLLECTION_ACTIONS, SHELF_ACTIONS,
+};
+pub use cheats::{
+    cheat_path, enabled_codes, find_cheats, format_cheats, parse_cheats, read_cheats,
+    write_cheats, Cheat, CHEATS_DIR,
 };
 pub use cart_shell::{Outline, ShellChoice, ShellFinish, CART_SHELL_FILE, LABELS_SHELL_FILE};
 pub use collections::{
