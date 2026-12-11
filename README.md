@@ -73,9 +73,23 @@ on peut en supprimer ou y poser ses propres `.png`.
 | **Pixel Aube**, **Pixel Nuit**, **Pixel Cosmos**, **Pixel Rétro** | un des quatre écrans pixel art |
 
 Le choix est écrit sur la partition de démarrage dès qu'on le change et s'affiche au prochain
-allumage. Pour ajouter les siens, poser un `.bmp` 24 bits dans `System/Bootscreens` : il est agrandi
-par pixels entiers jusqu'à remplir l'écran, puis recadré au centre (un dessin en 240 × 160 reste net).
+allumage. Pour ajouter les siens, poser un `.bmp` 24 bits dans un dossier `Bootscreens/` à la racine
+de la carte (pas dans `System/`, qu'une mise à jour remplace) : il est agrandi par pixels entiers
+jusqu'à remplir l'écran, puis recadré au centre (un dessin en 240 × 160 reste net).
 Un `Config/bootlogo.bmp` reste prioritaire sur ce réglage.
+
+## Sur l'étagère, pareil pour toutes les consoles
+
+| Touche | Action |
+|---|---|
+| **START** | choisir l'émulateur du jeu : la cartouche s'ouvre, Gauche / Droite déplace la puce, A garde le choix pour ce jeu |
+| **SELECT** | le Studio : changer l'étiquette du jeu (vraie étiquette découpée dans une photo, jaquette, ou titre écrit à la main) |
+| **X maintenu** | marquer le jeu **Terminé** : un ✔ jaune en pixel art s'affiche sur le jeu ; recommencer l'enlève |
+| **Y** / **Y maintenu** | favori / ajouter à une collection |
+
+Sur Super Nintendo, START propose Snes9x 2005 Plus (rapide) ou Snes9x (précis), comme mGBA / gpSP
+sur GBA. Les consoles qui n'ont qu'un émulateur montrent leur puce seule. *Terminé* est aussi dans
+le menu en jeu ; la liste est gardée dans `Config/finished.txt`.
 
 ## Points forts
 
@@ -87,7 +101,8 @@ Un `Config/bootlogo.bmp` reste prioritaire sur ce réglage.
   Master System ou Mark III… et Zelda en or.
 - 🏷️ **De vraies étiquettes.** *Récupérer les images* découpe l'étiquette dans une photo de la vraie
   cartouche, la sérigraphie dans une photo du vrai disque PS1, et pose la photo du vrai UMD sur les
-  jeux PSP.
+  jeux PSP. SELECT sur un jeu permet d'en choisir une autre.
+- ✔️ **Jeux terminés** : X maintenu pose un ✔ jaune sur les jeux finis.
 - 🚀 **La PSP à pleine vitesse.** Les jeux PSP passent par le PPSSPP de l'OS Anbernic, qui utilise
   le GPU ; slot revient tout seul quand on quitte le jeu.
 - ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
@@ -127,7 +142,8 @@ Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 - **PlayStation** : changement de disque (`.m3u`, menu en jeu > Disque), sticks analogiques
   (manette DualShock), L2/R2, avance rapide (SELECT + R2).
 - **Mega Drive** : manette 6 boutons (L1/X/R1 = X/Y/Z, SELECT = Mode).
-- **Super Nintendo** : un jeu commencé sous Snes9x y reste, pour garder sa sauvegarde de reprise.
+- **Super Nintendo** : l'émulateur se choisit par jeu avec START. Un jeu laissé en cours sous Snes9x y
+  reste, pour garder sa sauvegarde de reprise.
 - **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
   S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré. Les sauvegardes et
   les réglages de PPSSPP sont dans `Saves/PSP` (`SAVEDATA`, `SYSTEM/ppsspp.ini`), les mêmes que
@@ -146,8 +162,10 @@ Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 | PlayStation | la vraie sérigraphie du disque (sinon la jaquette) |
 | PSP | la photo du vrai UMD (sinon l'écran titre) |
 
-*Remplacer les images*, juste en dessous, refait tout, images existantes comprises. On peut aussi
-poser ses propres images dans `Labels/<CONSOLE>/<nom du jeu>.png`.
+*Remplacer les images*, juste en dessous, refait tout, images existantes comprises. Pour un seul jeu,
+SELECT ouvre le Studio. On peut aussi poser ses propres images dans `Labels/<CONSOLE>/<nom du jeu>.png`.
+Les jaquettes et écrans titres viennent de libretro-thumbnails, ou de son miroir GitHub quand le
+serveur de libretro ne répond pas.
 
 ## Commandes en jeu
 
@@ -157,7 +175,7 @@ poser ses propres images dans `Labels/<CONSOLE>/<nom du jeu>.png`.
 | **SELECT + Y** | plein écran ⇄ format d'origine |
 | **SELECT + R1 / L1** | sauvegarder / charger un état (PSP comprise) |
 | **SELECT + R2** | avance rapide (PS1) ; sur PSP, **R2** maintenu |
-| **Menu en jeu** | écran, filtres, disque (PS1), cœur SNES, retour arrière… |
+| **Menu en jeu** | écran, filtres, disque (PS1), retour arrière, Terminé… |
 | **MENU** (PSP) | menu de PPSSPP ; *Quitter* ramène à slot |
 
 ## Sources et crédits

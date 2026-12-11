@@ -1,0 +1,153 @@
+slot-enhanced (base slot v1.16.0, build H700 : RG34XXSP, RG35XXH, RG35XXSP...)
+Game Boy, Game Boy Color, GBA + NES, Super Nintendo, Mega Drive, Master System, Game Gear,
+PlayStation et PSP
+==========================================================================================
+
+INSTALLATION
+Copie le contenu de ce dossier à la racine de ta carte SD slot, par-dessus l'installation
+v1.16.0 existante. System/slot est remplacé ; tes jeux, sauvegardes et réglages restent.
+
+NOUVEAU : MODE PIXEL, FONDS D'ÉCRAN, ÉCRAN DE DÉMARRAGE
+  Mode pixel (Réglages > Étagère > Mode pixel)
+    Tout le texte de slot passe en police pixel : menus, légendes, barre d'état, étiquettes.
+    slot redémarre tout seul quand on change ce réglage.
+  Fonds d'écran (Réglages > Étagère > Fond d'écran)
+    Six fonds pixel art : Cosmos, Crépuscule, Désert, Forêt, Montagnes, Ville la nuit.
+    slot les pose une fois dans Wallpapers/ ; supprimés, ils ne reviennent pas. Tes propres
+    .png vont dans Wallpapers/ (720 x 480 sur RG34XXSP, 640 x 480 sur RG35XX).
+  Écran de démarrage (Réglages > Système > Écran de démarrage)
+    slot (le logo de slot), Original (le logo d'origine de la console, gardé de côté) ou
+    l'un des écrans pixel : Pixel Aube, Pixel Nuit, Pixel Cosmos, Pixel Rétro.
+    Il s'affiche au prochain allumage. Pour ajouter les tiens : un .bmp 24 bits dans un
+    dossier Bootscreens/ à la racine de la carte (pas dans System/, qu'une mise à jour
+    remplace). Il est agrandi par pixels entiers puis recadré au centre : un dessin en
+    240 x 160 reste net. Un Config/bootlogo.bmp reste prioritaire.
+
+SUR L'ÉTAGÈRE (TOUTES LES CONSOLES)
+  START        choisir l'émulateur du jeu : la cartouche s'ouvre et on déplace la puce
+               avec Gauche / Droite, A pour garder, B pour annuler. Le choix est gardé
+               pour ce jeu (Config/selected_core.txt).
+               Game Boy / Color : mGBA ou Gambatte. GBA : mGBA ou gpSP.
+               Super Nintendo : Snes9x 2005 Plus (rapide, par défaut) ou Snes9x (précis) ;
+               un jeu laissé en cours sous Snes9x y reste, pour garder sa reprise.
+               NES, Mega Drive, Master System, Game Gear, PS1, PSP : un seul émulateur,
+               affiché sur la carte.
+  SELECT       le Studio : changer l'étiquette du jeu. Sur les consoles de salon, il
+               propose la vraie étiquette découpée dans une photo de la cartouche (ou du
+               disque, ou de l'UMD), la jaquette, ou le titre écrit à la main (cartouches
+               seulement). Wi-Fi requis pour les photos et jaquettes.
+  X maintenu   marquer le jeu comme Terminé : un ✔ jaune s'affiche sur le jeu.
+               Recommencer enlève la marque. Aussi dans le menu en jeu > Terminé.
+               La liste est dans Config/finished.txt.
+  Y            favori ; Y maintenu : ajouter à une collection.
+  SELECT maintenu : choisir plusieurs jeux (collections).
+
+CŒURS (dans System/)
+  fceumm_libretro.so          NES
+  snes9x2005_plus_libretro.so Super Nintendo (par défaut, rapide)
+  snes9x_libretro.so          Super Nintendo (plus précis mais plus lourd)
+  genesis_plus_gx_libretro.so Mega Drive, Master System, Game Gear
+  pcsx_rearmed_libretro.so    PlayStation
+  ppsspp_libretro.so          PSP (de secours : PPSSPP v1.20.4, compilé pour H700)
+
+JEUX
+  Games/NES   .nes .fds .unf .unif
+  Games/SNES  .sfc .smc .swc .fig
+  Games/MD    .md .gen .smd .bin .68k .sgd   (Mega Drive / Genesis)
+  Games/SMS   .sms                           (Master System)
+  Games/GG    .gg                            (Game Gear)
+  Games/PS1   .cue .chd .m3u .pbp .iso   (un .cue garde ses .bin à côté ; multi-disques :
+              disques dans un sous-dossier + un .m3u dans Games/PS1)
+  Games/PSP   .iso .cso .pbp .chd
+  Images : Labels/<SYSTÈME>/<nom du jeu>.png
+    Cartouches (NES, SNES, Mega Drive, Master System, Game Gear) : sur l'étiquette, qu'elle
+               remplit
+    PS1      : imprimée sur le disque
+    PSP      : la photo de l'UMD entier, ou une image collée sur son étiquette (sans image, le
+               titre s'affiche au-dessus du logo UMD)
+  Chaque cartouche prend la forme et la couleur de la vraie, d'après le nom du fichier :
+  Famicom (et ses versions Namco et Konami) pour les jeux (Japan), Super Famicom/PAL ou SNES US,
+  Mega Drive japonaise, EA, Accolade, Codemasters, Virtua Racing, Sonic & Knuckles, Master
+  System Mark III, Game Gear Codemasters ; Zelda en or, etc.
+
+BIOS
+  PS1 (conseillé) : scph5501.bin (ou scph1001.bin / scph7001.bin) dans BIOS/
+  PSP : pas de BIOS ; les fichiers de PPSSPP sont fournis dans BIOS/PPSSPP/
+
+PSP : PPSSPP D'ANBERNIC (INCLUS)
+  Les jeux PSP passent par le PPSSPP de l'OS Anbernic (System/PPSSPP/), qui utilise le GPU :
+  insérer l'UMD ferme slot et ouvre le jeu dans PPSSPP. Pour revenir à slot : MENU, puis
+  le dernier bouton du menu de PPSSPP, Quitter.
+  En jeu : SELECT + R1 sauvegarde un état, SELECT + L1 le recharge, R2 maintenu = avance
+  rapide. Le filtre choisi dans slot (LCD 1x, LCD PSP) s'applique aussi dans PPSSPP.
+  Sauvegardes et réglages : Saves/PSP (SAVEDATA, SYSTEM/ppsspp.ini, SYSTEM/controls.ini),
+  les mêmes que ceux du cœur de secours ; une mise à jour n'y touche pas.
+  Pilote GPU : PPSSPP essaie d'abord celui d'Anbernic s'il est dans System/PPSSPP/lib/gl/
+  (fichier propriétaire, non publié : voir le LISEZMOI de ce dossier), sinon celui de BaseOS.
+  S'il ne peut démarrer avec aucun, il crée System/PPSSPP/broken et slot rejoue les jeux PSP
+  sur son cœur intégré (lent) ; supprime ce fichier pour réessayer. Journal : Logs/external.log.
+  Pas de retour arrière sur PSP ni PS1 (états trop gros). Sur NES/SNES il est désactivé
+  par défaut : menu en jeu > Réglages > Jeu > Retour arrière.
+
+PERFORMANCES
+  Pendant un jeu sur console de salon (NES, SNES, Mega Drive, Master System, Game Gear, PS1,
+  PSP), le processeur est bloqué à sa fréquence maximale, puis remis comme avant au retour
+  au menu.
+
+MISES À JOUR
+  Réglages > Système > Mises à jour cherche les nouvelles versions de slot-enhanced sur
+  https://github.com/Mikasway/slot-enhanced/releases (Wi-Fi requis), et celles de BaseOS sur
+  le canal officiel. Les mises à jour du slot officiel ne sont plus proposées : elles
+  remplaceraient slot-enhanced et effaceraient les cœurs ajoutés.
+  Une mise à jour remplace tout le dossier System/ : n'y range rien à toi.
+
+IMAGES AUTOMATIQUES (Réglages > Réseau > Récupérer les images, Wi-Fi requis)
+  Pour les jeux sans image dans Labels/ :
+    NES, Famicom, SNES, Mega Drive, Master System, Game Gear : la vraie étiquette, découpée
+                 dans une photo de la vraie cartouche de la bonne région.
+    PS1        : la vraie sérigraphie du disque (sinon la jaquette).
+    PSP        : la photo du vrai UMD (sinon l'écran titre, sur l'étiquette de l'UMD).
+  Une image déjà présente est gardée. Pour tout refaire, Réglages > Réseau >
+  Remplacer les images reprend chaque jeu et écrase son image (A pour confirmer).
+  Pour un seul jeu : SELECT sur le jeu ouvre le Studio (voir SUR L'ÉTAGÈRE).
+
+LANGUE
+  L'interface est en français par défaut. Réglages > Système > Langue : Français / English
+  (slot redémarre tout seul pour redessiner les textes ; en jeu, le changement s'applique
+  au prochain démarrage).
+
+COMMANDES EN JEU (CONSOLES DE SALON)
+  SELECT + A / B   filtre d'image : Net, Brut, Lisse, Lignes, CRT, LCD 1x, LCD PSP
+                   (LCD 1x et LCD PSP aussi sur Game Boy, GBA et PSP)
+  SELECT + Y       image plein écran <-> format d'origine (4:3, ou 16:9 pour la PSP)
+  SELECT + R1 / L1 sauvegarder / charger un état
+  Menu en jeu > Écran : Filtre (même liste) et Échelle (plein écran / format d'origine).
+  Menu en jeu > Terminé : marquer le jeu en cours comme terminé.
+  PS1  : L2/R2 sont les boutons de la manette PlayStation ; avance rapide = SELECT + R2.
+         Jeux multi-disques (.m3u) : menu en jeu > Disque pour changer de disque.
+         Sticks analogiques transmis au jeu (manette DualShock).
+  SNES/PSP : X/Y sont les vrais boutons X/Y (Triangle/Carré sur PSP), L1/R1 = L/R.
+  NES  : X/Y = Turbo A / Turbo B.
+  Mega Drive : Y/B/A = A/B/C ; manette 6 boutons : L1/X/R1 = X/Y/Z, SELECT = Mode.
+  Master System / Game Gear : B/A = boutons 1/2, START = Pause/Start.
+
+CRÉDITS ET LICENCES
+  - slot par Brandon T. Kowalski (GPL-3.0).
+  - PS1/SNES : d'après le fork gmaster1998/slot.ps1.
+  - Moules des cartouches NES/Famicom, SNES, Mega Drive, Master System et Game Gear, et choix
+    de la forme et de la couleur par jeu : slot. for Android de Baggio94
+    (github.com/Baggio94/slot-for-android, GPL-3.0), moules dessinés par Siham.
+  - Listes et découpe des vraies étiquettes, cœurs précompilés : Slot. for the TrimUI Brick
+    (github.com/LordNordyx/slot-brick, GPL-3.0) ; photos de la LaunchBox Games Database,
+    jaquettes de libretro-thumbnails.
+  - Genesis Plus GX (Eke-Eke, Charles MacDonald ; licence non commerciale, voir
+    System/licenses/genesis-plus-gx.txt). Sources des cœurs et licences dans
+    System/licenses/, avec le patch complet appliqué à slot v1.16.0.
+  - Filtres LCD 1x / LCD PSP : lcd1x de jdgleaver (d'après lcd3x de Gigaherz) et
+    psp_color de hunterk et Pokefan531 (GPL-2.0+), voir System/licenses/slot-shaders.txt.
+  - PPSSPP (GPL-2.0+) : v1.20.4 + ppsspp-v1.20.4-slot-enhanced.patch, voir
+    System/licenses/ppsspp.source.txt.
+  - Police du mode pixel : Jersey 10 (The Soft Type Project, SIL OFL 1.1), modifiée et
+    renommée « Slot Pixel ».
+  - Fonds d'écran et écrans de démarrage pixel art : dessinés pour slot-enhanced
+    (tools/pixel-art/make_art.py).
