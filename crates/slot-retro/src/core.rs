@@ -107,6 +107,8 @@ pub trait RetroCore: Send {
     fn set_disc(&mut self, _at: u32) -> bool {
         false
     }
+    /// Turns on these cheat codes, and only these: an empty list turns them all off.
+    fn set_cheats(&mut self, _codes: &[String]) {}
     fn takes_xy(&self) -> bool {
         false
     }

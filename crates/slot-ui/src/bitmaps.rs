@@ -50,6 +50,8 @@ const GB_BOARD_PNG: &[u8] = include_bytes!("../../../assets/gb_board.png");
 const GB_BOARD_EMPTY_PNG: &[u8] = include_bytes!("../../../assets/gb_board_empty.png");
 const GB_CHIP_PNG: &[u8] = include_bytes!("../../../assets/gb_chip.png");
 const BOARD_PNG: &[u8] = include_bytes!("../../../assets/board.png");
+const PS1_BOARD_PNG: &[u8] = include_bytes!("../../../assets/ps1_board.png");
+const PSP_BOARD_PNG: &[u8] = include_bytes!("../../../assets/psp_board.png");
 const UPDATE_CART_PNG: &[u8] = include_bytes!("../../../assets/update_cart.png");
 const BASEOS_CART_PNG: &[u8] = include_bytes!("../../../assets/baseos_cart.png");
 const SOCKET_PNG: &[u8] = include_bytes!("../../../assets/socket.png");
@@ -195,6 +197,18 @@ pub fn baseos_cart() -> &'static [u8] {
 pub fn board() -> &'static [u8] {
     static P: OnceLock<Vec<u8>> = OnceLock::new();
     load(BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The PlayStation's mainboard, from `assets/ps1_board.png` (`tools/boards/make_boards.py`).
+pub fn ps1_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(PS1_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The PSP's mainboard, from `assets/psp_board.png` (`tools/boards/make_boards.py`).
+pub fn psp_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(PSP_BOARD_PNG, BOARD_W, BOARD_H, &P)
 }
 
 pub fn socket() -> &'static [u8] {

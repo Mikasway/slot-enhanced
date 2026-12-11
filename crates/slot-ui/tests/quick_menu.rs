@@ -226,6 +226,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::RommPort,
             QuickRow::RommPair,
             QuickRow::RommDisconnect,
+            QuickRow::Cheats,
             QuickRow::System
         ]
     );
@@ -426,6 +427,7 @@ fn the_in_game_pages_hold_their_rows_in_order() {
             QuickRow::States,
             QuickRow::Screenshots,
             QuickRow::Guide,
+            QuickRow::Cheats,
             QuickRow::Finished,
             QuickRow::Settings,
             QuickRow::ExitGame
@@ -881,5 +883,12 @@ fn every_row_sits_in_all_at_its_own_index() {
             i,
             "{row:?} is declared out of step with QuickRow::ALL, so it would draw another row's label"
         );
+    }
+}
+
+#[test]
+fn every_row_sits_in_all_at_its_own_index_so_its_label_is_its_own() {
+    for (i, row) in QuickRow::ALL.into_iter().enumerate() {
+        assert_eq!(row.index(), i, "{row:?} is out of place in QuickRow::ALL");
     }
 }

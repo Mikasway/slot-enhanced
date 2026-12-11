@@ -195,7 +195,9 @@ fn row(root: &Path, index: &Index, cart: &Cart, id: usize) -> Value {
         "savesCount": index.saves(&cart.stem).len(),
         "statesCount": index.state_count(root, cart),
         "guidesCount": usize::from(index.guide(&cart.stem).is_some()),
-        "cheatsCount": 0,
+        "cheatsCount": usize::from(
+            slot_store::find_cheats(root, cart.platform, &cart.stem).is_some(),
+        ),
         "multiDisc": false,
     })
 }

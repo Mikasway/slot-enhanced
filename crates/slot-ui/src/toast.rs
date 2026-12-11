@@ -51,12 +51,14 @@ pub enum Toast {
     PictureFill,
     Finished,
     Unfinished,
+    CheatOn,
+    CheatOff,
     Palette(GbColors),
     Duplicate(QuickRow),
 }
 
 impl Toast {
-    const FIXED: [Toast; 43] = [
+    const FIXED: [Toast; 45] = [
         Toast::StateSaved,
         Toast::StateLoaded,
         Toast::GameReset,
@@ -100,6 +102,8 @@ impl Toast {
         Toast::PictureFill,
         Toast::Finished,
         Toast::Unfinished,
+        Toast::CheatOn,
+        Toast::CheatOff,
     ];
 
     pub fn all() -> Vec<Toast> {
@@ -210,6 +214,8 @@ impl Toast {
             Toast::PictureFill => "Picture: Fill",
             Toast::Finished => "Finished!",
             Toast::Unfinished => "Not finished",
+            Toast::CheatOn => "Cheat on",
+            Toast::CheatOff => "Cheat off",
             Toast::Palette(p) => p.label(),
             Toast::Duplicate(_) => "",
         }

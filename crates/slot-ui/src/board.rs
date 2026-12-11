@@ -1,5 +1,5 @@
 use slot_gfx::Canvas;
-use slot_store::{Cart, Core};
+use slot_store::{Cart, Core, Platform};
 
 use crate::bitmaps::{self, GB_CHIP_H, GB_CHIP_W};
 use crate::cart::{
@@ -85,12 +85,22 @@ pub fn board_face(cart: &Cart) -> CartFace {
         return gb_backing(bitmaps::gb_board_empty(), shell);
     }
     let mut face = CartFace {
-        rgba: bitmaps::board().to_vec(),
+        rgba: board_bitmap(cart.platform).to_vec(),
         w: BOARD_W,
         h: BOARD_H,
     };
     over(&mut face, &rom_marking_face(&cart.stem), ROM_X, ROM_Y);
     face
+}
+
+/// A disc or a UMD opens on its own console's mainboard; every other cart on the GBA's. Each keeps
+/// the title chip at `ROM_*` and the socket bare where the GBA board has them.
+fn board_bitmap(platform: Platform) -> &'static [u8] {
+    match platform {
+        Platform::Ps1 => bitmaps::ps1_board(),
+        Platform::Psp => bitmaps::psp_board(),
+        _ => bitmaps::board(),
+    }
 }
 
 fn ink_band(

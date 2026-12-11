@@ -879,6 +879,12 @@ fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<
             }
         }
     }
+    // The games' cheats come along with their pictures: a game is played with Wi-Fi off.
+    match super::cheats::fetch_missing(root, &fetch, &|| cancel.load(Ordering::SeqCst)) {
+        Ok(n) if n > 0 => eprintln!("slot: cheats: {n} games got theirs"),
+        Ok(_) => {}
+        Err(e) => eprintln!("slot: cheats: {e:?}"),
+    }
     let _ = tx.send(ArtEvent::Done { landed, missed });
 }
 

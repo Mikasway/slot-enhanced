@@ -103,6 +103,8 @@ le menu en jeu ; la liste est gardée dans `Config/finished.txt`.
   cartouche, la sérigraphie dans une photo du vrai disque PS1, et pose la photo du vrai UMD sur les
   jeux PSP. SELECT sur un jeu permet d'en choisir une autre.
 - ✔️ **Jeux terminés** : X maintenu pose un ✔ jaune sur les jeux finis.
+- 🪄 **Cheats** : les codes de la base libretro (Game Genie, Action Replay, GameShark…)
+  arrivent avec les images, et se cochent dans le menu en jeu.
 - 🚀 **La PSP à pleine vitesse.** Les jeux PSP passent par le PPSSPP de l'OS Anbernic, qui utilise
   le GPU ; slot revient tout seul quand on quitte le jeu.
 - ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
@@ -167,6 +169,19 @@ SELECT ouvre le Studio. On peut aussi poser ses propres images dans `Labels/<CON
 Les jaquettes et écrans titres viennent de libretro-thumbnails, ou de son miroir GitHub quand le
 serveur de libretro ne répond pas.
 
+## Cheats
+
+*Récupérer les images* télécharge aussi les cheats de chaque jeu qui n'en a pas encore, depuis la
+base de libretro (les fichiers `.cht` de RetroArch), dans `Cheats/<CONSOLE>/<nom du jeu>.cht`.
+En jeu, **Menu > Cheats** liste les codes du jeu : A (ou Gauche / Droite) active ou coupe le code
+sélectionné, L1 / R1 sautent d'une page, B revient au menu. Le choix est gardé dans le fichier et
+les cheats actifs reviennent au prochain lancement du jeu.
+
+On peut poser ses propres fichiers `.cht` (format RetroArch) au même endroit : ils ne sont jamais
+remplacés. Les cheats marchent sur Game Boy, GBC, GBA, NES, SNES, Mega Drive, Master System,
+Game Gear et PS1 ; la PSP passe par PPSSPP, qui a ses propres cheats. Ils sont coupés pendant une
+partie en link.
+
 ## Commandes en jeu
 
 | Touches | Action |
@@ -175,7 +190,7 @@ serveur de libretro ne répond pas.
 | **SELECT + Y** | plein écran ⇄ format d'origine |
 | **SELECT + R1 / L1** | sauvegarder / charger un état (PSP comprise) |
 | **SELECT + R2** | avance rapide (PS1) ; sur PSP, **R2** maintenu |
-| **Menu en jeu** | écran, filtres, disque (PS1), retour arrière, Terminé… |
+| **Menu en jeu** | écran, filtres, disque (PS1), retour arrière, Cheats, Terminé… |
 | **MENU** (PSP) | menu de PPSSPP ; *Quitter* ramène à slot |
 
 ## Sources et crédits

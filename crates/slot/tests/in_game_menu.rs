@@ -97,6 +97,7 @@ fn screen_shows_the_palette_only_when_palettes_are_live() {
         QuickRow::States,
         QuickRow::Screenshots,
         QuickRow::Guide,
+        QuickRow::Cheats,
         QuickRow::UndoSave,
         QuickRow::UndoLoad,
         QuickRow::UndoReset,
@@ -862,4 +863,67 @@ fn a_refused_double_tap_in_the_menu_with_no_states_stays_on_a_shown_row() {
     a.apply(Action::Polaroids);
     assert!(matches!(a.phase(), Phase::Playing { .. }));
     cursor_on_a_shown_row(&a);
+}
+
+const TWO_CHEATS: &str = "cheat0_desc = \"Money\"
+cheat0_code = \"82025838+FFFF\"
+cheat0_enable = true
+cheat1_desc = \"Walk through walls\"
+cheat1_code = \"1234\"
+";
+
+fn cheat_file(d: &TempDir) -> std::path::PathBuf {
+    let path = slot_store::cheat_path(d.path(), Platform::Gba, "Emerald");
+    slot_store::write_cheats(&path, &slot_store::parse_cheats(TWO_CHEATS)).unwrap();
+    path
+}
+
+#[test]
+fn a_game_starts_with_the_cheats_left_on() {
+    let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
+    cheat_file(&d);
+    let mut a = app_playing_in(d.path(), "Emerald");
+    assert_eq!(a.take_cheats_wanted(), Some(vec!["82025838+FFFF".to_string()]));
+}
+
+#[test]
+fn cheats_opens_a_list_where_a_turns_one_on_for_the_core_and_b_comes_back() {
+    let (d, mut a) = playing();
+    let path = cheat_file(&d);
+    a.take_cheats_wanted();
+    go_to(&mut a, QuickRow::Cheats);
+    press(&mut a, Btn::A);
+    assert_eq!(
+        a.cheat_view(),
+        Some((
+            vec![
+                ("Money".to_string(), true),
+                ("Walk through walls".to_string(), false)
+            ],
+            0
+        ))
+    );
+    press(&mut a, Btn::Down);
+    press(&mut a, Btn::A);
+    assert_eq!(
+        a.take_cheats_wanted(),
+        Some(vec!["82025838+FFFF".to_string(), "1234".to_string()])
+    );
+    assert!(slot_store::read_cheats(&path).unwrap()[1].enabled, "not saved");
+    press(&mut a, Btn::B);
+    assert_eq!(a.cheat_view(), None);
+    assert_eq!(a.in_game_menu(), Some(QuickRow::Cheats));
+    press(&mut a, Btn::B);
+    assert_eq!(a.in_game_menu(), None);
+}
+
+#[test]
+fn a_tap_of_menu_closes_the_cheat_list_with_the_menu() {
+    let (d, mut a) = playing();
+    cheat_file(&d);
+    go_to(&mut a, QuickRow::Cheats);
+    press(&mut a, Btn::A);
+    a.apply(Action::QuickMenu);
+    assert_eq!(a.cheat_view(), None);
+    assert_eq!(a.in_game_menu(), None);
 }
