@@ -622,3 +622,44 @@ fn leaving_the_shelf_with_y_held_drops_the_jiggle() {
     );
     assert!(!a.pressing());
 }
+
+/// The Finished marks' collection, in the card's default language.
+const FINISHED: &str = "Jeux terminés";
+
+#[test]
+fn a_finished_mark_files_the_game_in_finished_games_and_the_shelf_counts_it() {
+    let d = card();
+    let mut a = boot_with(d.path(), SlotState::default());
+    go_to(&mut a, Platform::Gba.name());
+    let stem = a.selected_stem().expect("a game on the shelf").to_string();
+    a.apply(slot_input::Action::ForgetRecentHold);
+    assert!(a.collection_names().contains(&FINISHED.to_string()));
+    assert_eq!(read(d.path(), &format!("{FINISHED}.txt")), format!("gba/{stem}
+"));
+    let shown = a.slot_text().expect("the shelf's name");
+    assert!(shown.ends_with("1/3 terminés"), "{shown}");
+
+    a.apply(slot_input::Action::ForgetRecentHold);
+    assert!(!a.collection_names().contains(&FINISHED.to_string()));
+    assert!(!d.path().join(format!("Collections/{FINISHED}.txt")).exists());
+    assert_eq!(a.slot_text().as_deref(), Some(Platform::Gba.name()));
+}
+
+#[test]
+fn marks_made_before_the_collection_existed_fill_it_at_boot() {
+    let d = card();
+    let a = boot_with(
+        d.path(),
+        SlotState {
+            finished: vec![game(Platform::Gb, "Catrap"), game(Platform::Gba, "Fusion")],
+            ..SlotState::default()
+        },
+    );
+    assert!(a.collection_names().contains(&FINISHED.to_string()));
+    assert_eq!(
+        read(d.path(), &format!("{FINISHED}.txt")),
+        "gb/Catrap
+gba/Fusion
+"
+    );
+}

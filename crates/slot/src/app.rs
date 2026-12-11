@@ -557,6 +557,9 @@ impl Rack {
 const RECENTS_AT: usize = 0;
 const FAVORITES_AT: usize = 1;
 
+/// The collection the Finished marks fill, by its English and French names.
+const FINISHED_COLLECTION: [&str; 2] = ["Finished Games", "Jeux terminés"];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum UpdateState {
     Checking,
@@ -1439,6 +1442,8 @@ impl App {
         app.restock_favorites();
         app.restock_all_games();
         app.restock_collections();
+        // Marks made before the collection followed them.
+        app.sync_finished_collection();
         if let Some((at, i)) = app.remembered_seat() {
             app.shelf_at = at;
             app.shelves[at].1.select(i);
@@ -4137,10 +4142,31 @@ impl App {
     }
 
     pub fn slot_text(&self) -> Option<String> {
-        match self.slot_letter {
-            Some(letter) => Some(letter.to_string()),
-            None => self.shelf_platform_name().map(str::to_string),
+        if let Some(letter) = self.slot_letter {
+            return Some(letter.to_string());
         }
+        let name = self.shelf_platform_name()?;
+        Some(match self.finished_on_shelf() {
+            Some((done, total)) => format!(
+                "{} · {}",
+                slot_ui::i18n::tr(name),
+                slot_ui::i18n::tr(&format!("{done}/{total} finished"))
+            ),
+            None => name.to_string(),
+        })
+    }
+
+    /// A console's shelf with games marked Finished on it: how many, out of how many.
+    pub fn finished_on_shelf(&self) -> Option<(usize, usize)> {
+        let (Rack::Of(_), shelf) = &self.shelves[self.shelf_at] else {
+            return None;
+        };
+        let done = shelf
+            .carts
+            .iter()
+            .filter(|c| self.state.is_finished(c.platform, &c.stem))
+            .count();
+        (done > 0).then_some((done, shelf.carts.len()))
     }
 
     pub fn title_text(&self) -> Option<String> {
@@ -8309,6 +8335,7 @@ impl App {
         self.state.toggle_finished(platform, &stem);
         self.mark_hearts();
         self.persist();
+        self.sync_finished_collection();
     }
 
     fn toggle_finished(&mut self, now: Millis) {
@@ -8324,6 +8351,52 @@ impl App {
         };
         self.hud.toast(toast, now);
         self.persist();
+        self.sync_finished_collection();
+    }
+
+    /// The Finished Games collection follows the Finished marks: made with the first one, a game
+    /// added or taken off with its mark (the others keep the order they were moved to), gone with
+    /// the last mark. Deleted by hand, it comes back with the next mark.
+    fn sync_finished_collection(&mut self) {
+        let finished = self.state.finished.clone();
+        let at = self
+            .collections
+            .iter()
+            .position(|c| FINISHED_COLLECTION.iter().any(|n| n.eq_ignore_ascii_case(&c.name)));
+        let Some(i) = at else {
+            if finished.is_empty() {
+                return;
+            }
+            let mut collections = self.collections.clone();
+            collections.push(Collection {
+                name: slot_ui::i18n::tr(FINISHED_COLLECTION[0]).into_owned(),
+                games: finished,
+            });
+            let i = collections.len() - 1;
+            self.install_collections(collections);
+            self.restock_collections();
+            self.save_collection(i);
+            self.save_order();
+            return;
+        };
+        if finished.is_empty() {
+            self.delete_collection(i);
+            return;
+        }
+        let mut games: Vec<Recent> = self.collections[i]
+            .games
+            .iter()
+            .filter(|g| finished.contains(g))
+            .cloned()
+            .collect();
+        let fresh: Vec<Recent> = finished.into_iter().filter(|g| !games.contains(g)).collect();
+        games.extend(fresh);
+        if games == self.collections[i].games {
+            return;
+        }
+        self.collections[i].games = games;
+        self.restock_collections();
+        self.save_collection(i);
     }
 
     fn toggle_favorite(&mut self) {
