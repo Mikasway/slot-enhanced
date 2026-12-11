@@ -52,6 +52,11 @@ const GB_CHIP_PNG: &[u8] = include_bytes!("../../../assets/gb_chip.png");
 const BOARD_PNG: &[u8] = include_bytes!("../../../assets/board.png");
 const PS1_BOARD_PNG: &[u8] = include_bytes!("../../../assets/ps1_board.png");
 const PSP_BOARD_PNG: &[u8] = include_bytes!("../../../assets/psp_board.png");
+const NES_BOARD_PNG: &[u8] = include_bytes!("../../../assets/nes_board.png");
+const SNES_BOARD_PNG: &[u8] = include_bytes!("../../../assets/snes_board.png");
+const MD_BOARD_PNG: &[u8] = include_bytes!("../../../assets/md_board.png");
+const SMS_BOARD_PNG: &[u8] = include_bytes!("../../../assets/sms_board.png");
+const GG_BOARD_PNG: &[u8] = include_bytes!("../../../assets/gg_board.png");
 const UPDATE_CART_PNG: &[u8] = include_bytes!("../../../assets/update_cart.png");
 const BASEOS_CART_PNG: &[u8] = include_bytes!("../../../assets/baseos_cart.png");
 const SOCKET_PNG: &[u8] = include_bytes!("../../../assets/socket.png");
@@ -209,6 +214,36 @@ pub fn ps1_board() -> &'static [u8] {
 pub fn psp_board() -> &'static [u8] {
     static P: OnceLock<Vec<u8>> = OnceLock::new();
     load(PSP_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The NES cart's board, from `assets/nes_board.png` (`tools/boards/make_boards.py`).
+pub fn nes_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(NES_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The Super Nintendo cart's board, from `assets/snes_board.png`.
+pub fn snes_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(SNES_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The Mega Drive cart's board, from `assets/md_board.png`.
+pub fn md_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(MD_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The Master System cart's board, from `assets/sms_board.png`.
+pub fn sms_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(SMS_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// The Game Gear cart's board, from `assets/gg_board.png`.
+pub fn gg_board() -> &'static [u8] {
+    static P: OnceLock<Vec<u8>> = OnceLock::new();
+    load(GG_BOARD_PNG, BOARD_W, BOARD_H, &P)
 }
 
 pub fn socket() -> &'static [u8] {

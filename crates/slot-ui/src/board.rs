@@ -93,12 +93,18 @@ pub fn board_face(cart: &Cart) -> CartFace {
     face
 }
 
-/// A disc or a UMD opens on its own console's mainboard; every other cart on the GBA's. Each keeps
-/// the title chip at `ROM_*` and the socket bare where the GBA board has them.
+/// A disc or a UMD opens on its own console's mainboard, a home or Game Gear cart on its own
+/// cart's board, a GBA cart (and anything else) on the GBA's. Each keeps the title chip at `ROM_*`
+/// and the sockets bare where the GBA board has them.
 fn board_bitmap(platform: Platform) -> &'static [u8] {
     match platform {
         Platform::Ps1 => bitmaps::ps1_board(),
         Platform::Psp => bitmaps::psp_board(),
+        Platform::Nes => bitmaps::nes_board(),
+        Platform::Snes => bitmaps::snes_board(),
+        Platform::Md => bitmaps::md_board(),
+        Platform::Sms => bitmaps::sms_board(),
+        Platform::Gg => bitmaps::gg_board(),
         _ => bitmaps::board(),
     }
 }

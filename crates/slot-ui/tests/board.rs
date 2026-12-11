@@ -468,19 +468,33 @@ fn a_gba_cart_keeps_the_gba_picker_geometry() {
 }
 
 #[test]
-fn a_disc_and_a_umd_open_on_their_own_mainboard_with_the_title_chip_where_the_gba_has_it() {
+fn every_console_opens_on_its_own_board_with_the_title_chip_where_the_gba_has_it() {
     let gba = board_face(&cart(EMERALD, "BPEE"));
     let on = |platform| board_face(&Cart { platform, ..cart(EMERALD, "") });
-    let (ps1, psp) = (on(Platform::Ps1), on(Platform::Psp));
-    assert_ne!(ps1.rgba, gba.rgba, "the PlayStation opened on the GBA's board");
-    assert_ne!(psp.rgba, gba.rgba, "the PSP opened on the GBA's board");
-    assert_ne!(ps1.rgba, psp.rgba);
-    assert_eq!(on(Platform::Snes).rgba, gba.rgba, "a SNES cart left the GBA's board");
-    for face in [&ps1, &psp] {
+    let own = [
+        Platform::Ps1,
+        Platform::Psp,
+        Platform::Nes,
+        Platform::Snes,
+        Platform::Md,
+        Platform::Sms,
+        Platform::Gg,
+    ];
+    let faces: Vec<CartFace> = own.iter().map(|p| on(*p)).collect();
+    for (p, face) in own.iter().zip(&faces) {
+        assert_ne!(face.rgba, gba.rgba, "{p:?} opened on the GBA's board");
         assert_eq!((face.w, face.h), (BOARD_W, BOARD_H));
-        // The title chip is dark for the light marking, the socket's spot is the board.
+        // The title chip is dark for the light marking, the sockets' spots are the board.
         let [r, g, b] = rgb(face, ROM_X + 4, ROM_Y + ROM_H - 4);
-        assert!(r < 60 && g < 60 && b < 60, "the title chip is not dark");
-        assert!(alpha(face, 235, 112) > 200, "no board under the core socket");
+        assert!(r < 60 && g < 60 && b < 60, "{p:?}: the title chip is not dark");
+        for x in [180, 235, 290] {
+            assert!(alpha(face, x, 112) > 200, "{p:?}: no board under a core socket");
+        }
     }
+    for (i, a) in faces.iter().enumerate() {
+        for b in &faces[i + 1..] {
+            assert_ne!(a.rgba, b.rgba, "two consoles share a board");
+        }
+    }
+    assert_eq!(on(Platform::Gbav).rgba, gba.rgba, "a GBA cart left the GBA's board");
 }

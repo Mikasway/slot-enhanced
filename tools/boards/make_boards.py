@@ -1,13 +1,14 @@
-"""Draws the PlayStation and PSP mainboards the core picker opens a disc or a UMD on.
+"""Draws the boards the core picker opens a game on, past the GBA's and the Game Boy's.
 
     python tools/boards/make_boards.py
 
-Writes assets/ps1_board.png and assets/psp_board.png (360 x 212, the size of
-assets/board.png). Both are drawn at x2 and shrunk, Pillow only, from scratch.
+Writes, 360 x 212 like assets/board.png, drawn at x2 and shrunk, Pillow only, from scratch:
+- assets/ps1_board.png, assets/psp_board.png: the console's mainboard, for a disc or a UMD;
+- assets/{nes,snes,md,sms,gg}_board.png: the cart's own board, its edge fingers at the bottom.
 
-Two places stay as the GBA board has them, because slot draws over them:
+Places stay as the GBA board has them, because slot draws over them:
 - the title chip at x 61..132, y 48..138 (board::ROM_*): dark, the game's name is inked on it;
-- the core socket at x 203..267, y 89..135 (one emulator: between board::SOCKET_U): bare board.
+- the core sockets at y 89..135: one emulator between x 203..267, two at 149..213 and 257..321.
 """
 
 import random
@@ -22,6 +23,7 @@ S = 2
 
 ROM = (61, 48, 132, 138)
 SOCKET = (196, 82, 274, 142)
+SOCKETS = (142, 82, 328, 142)
 
 
 def sc(box):
@@ -338,6 +340,176 @@ def psp():
     b.finish(ROOT / "assets/psp_board.png")
 
 
+def fingers(b, y0, y1, n, x0=30, x1=330, gold=(201, 150, 62)):
+    """The edge connector: a row of gold fingers along the bottom, each with its trace."""
+    pitch = (x1 - x0) / n
+    for i in range(n):
+        x = x0 + i * pitch + pitch * 0.18
+        w = pitch * 0.64
+        b.run([(x + w / 2, y0 - 9), (x + w / 2, y0)], 1.0, False)
+        b.via(x + w / 2, y0 - 9, 1.3)
+        b.d.rectangle(sc((x, y0, x + w, y1)), fill=gold + (255,))
+        b.d.rectangle(sc((x, y0, x + w * 0.35, y1)), fill=tuple(min(255, c + 30) for c in gold) + (255,))
+
+
+def dip(b, box, body=(24, 24, 28), notch=True):
+    """A through-hole chip: legs down both long sides, a notch at the top."""
+    x0, y0, x1, y1 = box
+    legs = int((y1 - y0 - 4) / 5)
+    for i in range(legs):
+        y = y0 + 4 + i * (y1 - y0 - 8) / max(1, legs - 1)
+        for x in (x0 - 3, x1):
+            b.d.rectangle(sc((x, y - 1, x + 3, y + 1)), fill=(190, 192, 196, 255))
+    b.qfp(box, body, pins=False, dot=False)
+    if notch:
+        cx = (x0 + x1) / 2
+        b.d.pieslice(sc((cx - 3, y0 - 3, cx + 3, y0 + 3)), 0, 180, fill=tuple(c + 14 for c in body) + (255,))
+
+
+def sop(b, box, body=(24, 24, 28)):
+    """A surface-mount chip: short legs down both long sides."""
+    x0, y0, x1, y1 = box
+    legs = int((y1 - y0 - 4) / 2.6)
+    for i in range(legs):
+        y = y0 + 3 + i * (y1 - y0 - 6) / max(1, legs - 1)
+        b.d.rectangle(sc((x0 - 3, y - 0.6, x0, y + 0.6)), fill=(196, 196, 190, 255))
+        b.d.rectangle(sc((x1, y - 0.6, x1 + 3, y + 0.6)), fill=(196, 196, 190, 255))
+    b.qfp(box, body, pins=False)
+
+
+def coin(b, x, y, r=17):
+    """A coin cell held by its tab: a save battery."""
+    b.d.ellipse(sc((x - r + 1.5, y - r + 1.5, x + r + 1.5, y + r + 1.5)), fill=(0, 0, 0, 110))
+    b.d.ellipse(sc((x - r, y - r, x + r, y + r)), fill=(170, 174, 180, 255), outline=(110, 114, 120, 255), width=S)
+    b.d.ellipse(sc((x - r * 0.8, y - r * 0.8, x + r * 0.8, y + r * 0.8)), outline=(200, 204, 210, 255), width=S)
+    b.d.rectangle(sc((x - 4, y - r - 4, x + 4, y - r + 6)), fill=(186, 190, 196, 255))
+    b.text(x, y, "CR2032", 4.5, (104, 108, 114), "mm")
+
+
+def cart_board(name, seed, colours, shape, edge, parts, logo=(206, 160)):
+    b = Board(seed, *colours)
+    b.keep = [ROM, SOCKETS]
+    b.outline(shape)
+    parts(b)
+    fingers(b, *edge)
+    b.text(logo[0], logo[1], "2026", 11, anchor="ls")
+    b.text(logo[0] + 32, logo[1] + 1, "Slot.", 17, anchor="ls")
+    b.finish(ROOT / f"assets/{name}_board.png")
+
+
+def edge_shape(top, side, edge_x, edge_y, r=6):
+    """A board with an edge connector tab: the body down to edge_y, the tab below it."""
+    def shape(md):
+        md.rounded_rectangle(sc((side, top, W - side, edge_y)), radius=r * S, fill=255)
+        md.rectangle(sc((edge_x, edge_y - 8, W - edge_x, 204)), fill=255)
+    return shape
+
+
+def nes():
+    def parts(b):
+        for x, y in ((24, 26), (336, 26)):
+            b.hole(x, y, 5)
+        dip(b, ROM, (26, 26, 30))
+        b.text(ROM[0], ROM[1] - 8, "PRG", 5)
+        dip(b, (150, 20, 196, 70), (26, 26, 30))
+        b.text(150, 76, "CHR", 5)
+        dip(b, (226, 26, 254, 66), (30, 30, 34))
+        b.text(226, 72, "CIC", 5)
+        b.bus(132, 60, 150, 50, 5)
+        b.bus(196, 40, 226, 46, 4)
+        for x in range(266, 330, 9):
+            b.run([(x, 40), (x, 70), (x - 6, 76)])
+        b.can(300, 110, 7)
+        b.sprinkle((276, 86, 340, 150), 10)
+        b.sprinkle((20, 60, 54, 150), 10)
+        b.text(20, 46, "NES-ROM-01", 5)
+    cart_board("nes", 1985, ((30, 92, 56), (16, 58, 34), (44, 116, 70), (226, 230, 214)),
+               edge_shape(10, 10, 22, 168, 4), (170, 200, 36, 30, 324), parts)
+
+
+def snes():
+    def parts(b):
+        for x, y in ((20, 22), (340, 22)):
+            b.hole(x, y, 4)
+        sop(b, ROM, (24, 24, 28))
+        b.text(ROM[0], ROM[1] - 8, "U1 MASK ROM", 5)
+        sop(b, (150, 24, 188, 64), (26, 26, 30))
+        b.text(150, 70, "U2 SRAM", 5)
+        dip(b, (214, 28, 238, 64), (30, 30, 34))
+        b.text(214, 70, "U3 CIC", 5)
+        coin(b, 290, 46)
+        b.bus(132, 56, 150, 40, 5)
+        b.bus(188, 44, 214, 46, 4)
+        b.sprinkle((20, 70, 54, 156), 10)
+        b.sprinkle((250, 70, 344, 80), 6)
+        b.sprinkle((330, 90, 346, 156), 5)
+        b.text(20, 44, "SHVC-1A3B", 5)
+    cart_board("snes", 1990, ((28, 88, 54), (15, 55, 33), (42, 112, 68), (226, 230, 214)),
+               edge_shape(8, 8, 40, 168, 8), (170, 200, 31, 48, 312), parts)
+
+
+def md():
+    def parts(b):
+        for x, y in ((22, 24), (338, 24)):
+            b.hole(x, y, 4)
+        sop(b, ROM, (22, 22, 26))
+        b.text(ROM[0], ROM[1] - 8, "IC1 ROM", 5)
+        sop(b, (160, 26, 190, 60), (26, 26, 30))
+        b.text(160, 66, "IC2", 5)
+        b.bus(132, 50, 160, 40, 5)
+        b.bus(132, 112, 142, 150, 4)
+        for x in range(214, 330, 8):
+            b.run([(x, 30), (x, 60), (x + 5, 66)], 1.0)
+        b.can(300, 112, 6)
+        b.sprinkle((20, 60, 54, 156), 10)
+        b.sprinkle((200, 20, 344, 24), 4)
+        b.text(20, 44, "171-5703", 5)
+    cart_board("md", 1988, ((24, 82, 62), (12, 50, 38), (38, 106, 80), (226, 230, 214)),
+               edge_shape(10, 14, 34, 166, 6), (168, 200, 32, 44, 316), parts)
+
+
+def sms():
+    def parts(b):
+        for x, y in ((26, 26), (334, 26)):
+            b.hole(x, y, 4)
+        dip(b, ROM, (24, 24, 28))
+        b.text(ROM[0], ROM[1] - 8, "IC1 ROM", 5)
+        dip(b, (166, 26, 190, 62), (30, 30, 34))
+        b.text(166, 68, "IC2 MAPPER", 5)
+        b.bus(132, 56, 166, 40, 4)
+        for y in range(30, 70, 8):
+            b.run([(200, y), (290, y), (296, y + 6)])
+        b.can(316, 104, 6)
+        b.sprinkle((20, 60, 54, 156), 8)
+        b.sprinkle((290, 120, 344, 156), 6)
+        b.text(20, 44, "171-5519", 5)
+    cart_board("sms", 1986, ((34, 96, 60), (18, 60, 36), (48, 120, 74), (226, 230, 214)),
+               edge_shape(14, 18, 60, 168, 6), (170, 200, 25, 70, 290), parts)
+
+
+def gg():
+    def parts(b):
+        for x, y in ((30, 30), (330, 30)):
+            b.hole(x, y, 3.5)
+        sop(b, ROM, (24, 26, 30))
+        b.text(ROM[0], ROM[1] - 8, "IC1 ROM", 5)
+        sop(b, (162, 28, 186, 58), (28, 30, 34))
+        b.text(162, 64, "IC2", 5)
+        b.bus(132, 56, 162, 42, 4)
+        for x in range(206, 316, 9):
+            b.run([(x, 32), (x, 64), (x - 5, 70)])
+        b.sprinkle((24, 60, 54, 156), 8)
+        b.sprinkle((290, 100, 340, 156), 6)
+        b.text(24, 48, "171-5642", 5)
+    cart_board("gg", 1991, ((20, 74, 70), (10, 44, 44), (34, 98, 92), (220, 228, 226)),
+               edge_shape(16, 20, 74, 168, 10), (170, 200, 23, 84, 276), parts)
+
+
 if __name__ == "__main__":
     ps1()
     psp()
+    nes()
+    snes()
+    md()
+    sms()
+    gg()
