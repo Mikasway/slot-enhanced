@@ -1758,6 +1758,16 @@ fn a_frame_file_that_is_gone_reads_back_as_none() {
 }
 
 #[test]
+fn a_console_without_a_lid_has_no_lid_power_off() {
+    let (_d, mut a, _) = on_carousel_with(SlotState::default());
+    assert!(!a.hidden_rows().contains(&QuickRow::LidOff), "unknown device: the row stays");
+    a.set_device(Some("rg35xxsp".into()));
+    assert!(!a.hidden_rows().contains(&QuickRow::LidOff));
+    a.set_device(Some("rg35xxh".into()));
+    assert!(a.hidden_rows().contains(&QuickRow::LidOff));
+}
+
+#[test]
 fn lid_power_off_steps_through_its_minutes_wraps_and_saves() {
     let (d, mut a, _) = on_carousel_with(SlotState {
         lid_off_min: Some(3),

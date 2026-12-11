@@ -1119,6 +1119,11 @@ fn an_empty_nickname_falls_back_to_the_device_name() {
     assert_eq!(a.nickname(), "RG35XXSP");
     a.set_panel((720, 720));
     assert_eq!(a.nickname(), "slot");
+    a.set_device(Some("rg35xxh".into()));
+    assert_eq!(a.nickname(), "RG35XXH", "an RG35XXH is not an SP for its 640x480");
+    a.set_device(Some("rg34xxsp".into()));
+    assert_eq!(a.nickname(), "RG SP");
+    a.set_device(None);
     a.set_panel((640, 480));
     open_nickname(&mut a);
     type_text(&mut a, "dad");

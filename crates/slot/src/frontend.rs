@@ -1221,6 +1221,10 @@ impl Frontend {
         self.session.app_mut().set_two_panels(on);
     }
 
+    pub fn set_device(&mut self, target: Option<String>) {
+        self.session.app_mut().set_device(target);
+    }
+
     pub fn render_screen(
         &mut self,
         compositor: &mut Compositor,

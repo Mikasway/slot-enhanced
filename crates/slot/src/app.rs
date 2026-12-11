@@ -832,6 +832,8 @@ pub struct App {
     sp_strip: Option<TexId>,
     eject_overlay: f32,
     panel: (u32, u32),
+    /// BaseOS's name for the device (BASEOS_TARGET), when slot runs on one: `rg35xxh`...
+    device: Option<String>,
     game_ready: bool,
     clock: f64,
     power: Option<Power>,
@@ -1375,6 +1377,7 @@ impl App {
             sp_strip: None,
             eject_overlay: 0.0,
             panel: (0, 0),
+            device: None,
             game_ready: false,
             clock: 0.0,
             power: None,
@@ -3244,11 +3247,28 @@ impl App {
     }
 
     fn device_name(&self) -> &'static str {
+        match self.device.as_deref() {
+            Some("rg34xxsp") => return "RG SP",
+            Some("rg35xxsp") => return "RG35XXSP",
+            Some("rg35xxh") => return "RG35XXH",
+            _ => {}
+        }
         match self.panel {
             (720, 480) => "RG SP",
             (640, 480) => "RG35XXSP",
             _ => "slot",
         }
+    }
+
+    /// The device slot runs on, by BaseOS's name for it (`rg35xxh`...): names it, and tells a
+    /// clamshell, whose lid can close, from a console without one.
+    pub fn set_device(&mut self, target: Option<String>) {
+        self.device = target;
+    }
+
+    /// No lid to close: a known device whose name is not a clamshell's (`...sp`).
+    fn lidless(&self) -> bool {
+        self.device.as_deref().is_some_and(|t| !t.ends_with("sp"))
     }
 
     pub fn set_kid_icon_faces(&mut self, faces: [(TexId, u32, u32); 2]) {
@@ -3939,6 +3959,9 @@ impl App {
         }
         // A SNES game's core is picked on its cart with START, like a Game Boy's.
         hidden.push(QuickRow::SnesCore);
+        if self.lidless() {
+            hidden.push(QuickRow::LidOff);
+        }
         if !self.framed_panel() {
             hidden.push(QuickRow::GbaBezel);
         }
