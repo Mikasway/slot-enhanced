@@ -43,6 +43,19 @@ fn answers(port: u16) -> bool {
     TcpStream::connect(("127.0.0.1", port)).is_ok()
 }
 
+/// The port stops answering within 2 s. A child process slot starts on another test's thread can
+/// hold the listening socket for a moment after the server let it go, until that child execs.
+fn goes_quiet(port: u16) -> bool {
+    let by = Instant::now() + Duration::from_secs(2);
+    while answers(port) {
+        if Instant::now() > by {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    true
+}
+
 fn on_shelf() -> (TempDir, App) {
     let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
     write_slot_state(
@@ -144,7 +157,7 @@ fn nothing_listens_before_the_row_is_opened() {
     a.set_server_net(net(&[port]));
     a.apply(Action::QuickMenu);
     assert!(!a.server_open());
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
 }
 
 #[test]
@@ -157,7 +170,7 @@ fn b_stops_the_server() {
     assert!(answers(port));
     press(&mut a, Btn::B);
     until(&mut a, |a| !a.server_open());
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
     assert!(matches!(
         a.phase(),
         Phase::QuickMenu {
@@ -288,7 +301,7 @@ fn no_wifi_prints_a_plain_message() {
     open(&mut a);
     assert_eq!(paper(&mut a), ServerPaper::Plain(NO_WIFI));
     assert_eq!(NO_WIFI, "NO WI-FI");
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
     press(&mut a, Btn::B);
     until(&mut a, |a| !a.server_open());
 }
@@ -364,7 +377,7 @@ fn a_failed_drawing_stops_and_says_so_and_b_returns() {
     paper(&mut a);
     a.server_art_failed();
     until(&mut a, |a| !a.server_open());
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
     assert!(a.update_shown());
     let (title, _) = a.update_text().unwrap();
     assert_eq!(title, "Gamebit failed");
@@ -383,7 +396,7 @@ fn closing_the_lid_stops_the_server() {
     paper(&mut a);
     a.apply(Action::LidClose);
     until(&mut a, |a| !a.server_open());
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
 }
 
 fn power_goes_down_after_the_server(mut a: App, d: TempDir, port: u16) {
@@ -395,7 +408,7 @@ fn power_goes_down_after_the_server(mut a: App, d: TempDir, port: u16) {
     write_slot_state(d.path(), &disk).unwrap();
     until(&mut a, |a| a.ready_to_power_off());
     assert!(!a.server_open());
-    assert!(!answers(port));
+    assert!(goes_quiet(port));
     a.flush_state();
     assert_eq!(slot_store::read_slot_state(d.path()).favorites.len(), 1);
     assert!(a.is_favorite(Platform::Gba, "Fusion"));
@@ -828,7 +841,7 @@ mod screen {
         r.tap(Btn::B);
         r.wait_closed();
         r.step(16);
-        assert!(!answers(port));
+        assert!(goes_quiet(port));
         let back = r.shot("back");
         assert!(paper_lit(&back) < 2_000, "{}", paper_lit(&back));
         assert!(matches!(
@@ -1021,7 +1034,7 @@ mod screen {
         r.f.app_mut().apply(Action::BrightnessDown);
         r.f.stop();
         assert!(!r.f.app().server_open());
-        assert!(!answers(port));
+        assert!(goes_quiet(port));
         let after = slot_store::read_slot_state(r.d.path());
         assert_eq!(after.favorites.len(), 1);
         assert_ne!(after.brightness, brightness);
