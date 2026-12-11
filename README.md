@@ -31,6 +31,10 @@ la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
 
 ## ✨ Nouveau : le mode pixel
 
+> [!NOTE]
+> Le mode pixel, les fonds d'écran et les écrans de démarrage arrivent avec la **prochaine
+> version** : la release actuelle ne les contient pas encore.
+
 <p align="center"><img src=".github/resources/pixel/ecrans.png" alt="Sur la console : l'écran de démarrage Pixel Aube, le menu Système en police pixel, et l'étagère PSP sur le fond Crépuscule" width="100%"></p>
 <p align="center"><i>Écran de démarrage « Pixel Aube », réglages en police pixel, étagère sur le fond « Crépuscule ».</i></p>
 
@@ -89,7 +93,7 @@ Un `Config/bootlogo.bmp` reste prioritaire sur ce réglage.
 - ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
   PS1 sur un second cœur, avance rapide réelle.
 - 🖼️ **Filtres d'image** : Net, Brut, Lisse, Lignes, CRT, LCD 1x et LCD PSP, plein écran ou format
-  d'origine.
+  d'origine. LCD 1x et LCD PSP marchent sur toutes les consoles, Game Boy, GBA et PSP comprises.
 - 👾 **Mode pixel** : police pixel partout, six fonds d'écran pixel art et quatre écrans de
   démarrage, ou le logo d'origine de la console.
 - 🇫🇷 **En français**, ou en anglais au choix, jusque dans le menu pause de PPSSPP.
@@ -127,7 +131,10 @@ Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 - **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
   S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré. Les sauvegardes et
   les réglages de PPSSPP sont dans `Saves/PSP` (`SAVEDATA`, `SYSTEM/ppsspp.ini`), les mêmes que
-  ceux du cœur : une mise à jour n'y touche pas.
+  ceux du cœur : une mise à jour n'y touche pas. En jeu, on retrouve les raccourcis de slot
+  (SELECT + R1 / L1 pour sauvegarder / charger un état, R2 maintenu pour l'avance rapide) et le
+  filtre choisi dans slot ; **MENU** ouvre le menu de PPSSPP, dont le dernier bouton, *Quitter*,
+  ramène à slot.
 
 ## Images des jeux
 
@@ -148,8 +155,10 @@ poser ses propres images dans `Labels/<CONSOLE>/<nom du jeu>.png`.
 |---|---|
 | **SELECT + A / B** | filtre d'image précédent / suivant |
 | **SELECT + Y** | plein écran ⇄ format d'origine |
-| **SELECT + R2** | avance rapide (PS1) |
+| **SELECT + R1 / L1** | sauvegarder / charger un état (PSP comprise) |
+| **SELECT + R2** | avance rapide (PS1) ; sur PSP, **R2** maintenu |
 | **Menu en jeu** | écran, filtres, disque (PS1), cœur SNES, retour arrière… |
+| **MENU** (PSP) | menu de PPSSPP ; *Quitter* ramène à slot |
 
 ## Sources et crédits
 
