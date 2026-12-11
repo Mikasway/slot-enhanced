@@ -170,12 +170,14 @@ pub const SCREENS: &str = "System/Bootscreens";
 /// The boot screen setting that puts BaseOS's own logo back.
 pub const ORIGINAL_SCREEN: &str = "original";
 
-/// The boot screens on the card, by name, sorted.
+/// The boot screens a player adds: outside System/, which an update replaces whole.
+pub const OWN_SCREENS: &str = "Bootscreens";
+
+/// The boot screens on the card, the player's and slot's, by name, sorted.
 pub fn screens(card: &Path) -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(card.join(SCREENS))
-        .into_iter()
-        .flatten()
-        .flatten()
+    let mut names: Vec<String> = [OWN_SCREENS, SCREENS]
+        .iter()
+        .flat_map(|dir| fs::read_dir(card.join(dir)).into_iter().flatten().flatten())
         .filter_map(|e| {
             let name = e.file_name().into_string().ok()?;
             let (stem, ext) = name.rsplit_once('.')?;
@@ -184,7 +186,16 @@ pub fn screens(card: &Path) -> Vec<String> {
         })
         .collect();
     names.sort_by_key(|n| n.to_lowercase());
+    names.dedup();
     names
+}
+
+/// A boot screen's file: the player's own first, then the one slot ships.
+fn screen_file(card: &Path, name: &str) -> Option<std::path::PathBuf> {
+    [OWN_SCREENS, SCREENS]
+        .iter()
+        .map(|dir| card.join(dir).join(format!("{name}.bmp")))
+        .find(|p| p.is_file())
 }
 
 struct Plan {
@@ -290,7 +301,7 @@ fn picked(card: &Path) -> Option<Logo> {
     if name == ORIGINAL_SCREEN {
         return Some(Logo::Original);
     }
-    let path = card.join(SCREENS).join(format!("{name}.bmp"));
+    let path = screen_file(card, &name)?;
     let bytes = fs::read(&path).ok()?;
     if decode(&bytes).is_none() {
         eprintln!(

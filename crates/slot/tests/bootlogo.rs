@@ -335,6 +335,24 @@ fn the_boot_screens_are_the_bmps_on_the_card_by_name() {
 }
 
 #[test]
+fn the_players_own_boot_screens_sit_outside_system_and_win() {
+    let mine = encode(&picture());
+    let shipped = screen(240, 160, 3);
+    let card = card_with(&[
+        (CARD_LOGO, &encode(&mark())),
+        ("Bootscreens/Nuit.bmp", &mine),
+        ("Bootscreens/Chat.bmp", &mine),
+        ("System/Bootscreens/Nuit.bmp", &shipped),
+        ("System/Bootscreens/Aube.bmp", &shipped),
+    ]);
+    assert_eq!(bootlogo::screens(card.path()), ["Aube", "Chat", "Nuit"]);
+    pick(card.path(), "Nuit");
+    assert_eq!(chosen(card.path()), Some(Logo::Picture(mine)));
+    pick(card.path(), "Aube");
+    assert_eq!(chosen(card.path()), Some(Logo::Picture(shipped)));
+}
+
+#[test]
 fn the_shipped_boot_screens_cover_every_panel_baseos_supports() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
     let names = bootlogo::screens(std::path::Path::new(dir).join("card").as_path());

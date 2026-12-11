@@ -78,6 +78,20 @@ pub fn give(root: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// The pixel-art wallpapers, written once: an update only refreshes System/, so they travel
+/// inside slot. One already on the card is left as it is.
+pub fn give_pixel(root: &Path) -> std::io::Result<()> {
+    let dir = root.join("Wallpapers");
+    std::fs::create_dir_all(&dir)?;
+    for (name, bytes) in slot_ui::PIXEL_WALLPAPERS {
+        let path = dir.join(name);
+        if !path.exists() {
+            slot_store::atomic_write(&path, bytes)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn list(root: &Path) -> Vec<String> {
     let mut files = pngs(&root.join("Wallpapers"));
     files.sort_by(|a, b| {

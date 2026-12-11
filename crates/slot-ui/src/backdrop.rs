@@ -20,6 +20,16 @@ pub const SLOT_BLUR_WALLPAPER_PNG: &[u8] =
     include_bytes!("../../../assets/background_default_blur.png");
 const BLUR_PNG: &[u8] = SLOT_BLUR_WALLPAPER_PNG;
 
+/// slot-enhanced's pixel-art wallpapers (tools/pixel-art/make_art.py), given to the card once.
+pub const PIXEL_WALLPAPERS: [(&str, &[u8]); 6] = [
+    ("Cosmos.png", include_bytes!("../../../assets/wallpapers/Cosmos.png")),
+    ("Crépuscule.png", include_bytes!("../../../assets/wallpapers/Crépuscule.png")),
+    ("Désert.png", include_bytes!("../../../assets/wallpapers/Désert.png")),
+    ("Forêt.png", include_bytes!("../../../assets/wallpapers/Forêt.png")),
+    ("Montagnes.png", include_bytes!("../../../assets/wallpapers/Montagnes.png")),
+    ("Ville la nuit.png", include_bytes!("../../../assets/wallpapers/Ville la nuit.png")),
+];
+
 const SCRIM: f32 = 0.62;
 
 pub fn wallpaper_face(path: &Path, w: u32, h: u32) -> Option<Vec<u8>> {

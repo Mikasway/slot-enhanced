@@ -513,6 +513,7 @@ pub struct SlotState {
     pub show_titles: bool,
     pub pixel_ui: bool,
     pub boot_screen: String,
+    pub pixel_wallpapers_given: bool,
     pub battery_display: BatteryDisplay,
     pub language: Language,
     pub wifi_off: bool,
@@ -753,6 +754,7 @@ impl Default for SlotState {
             show_titles: false,
             pixel_ui: false,
             boot_screen: String::new(),
+            pixel_wallpapers_given: false,
             battery_display: BatteryDisplay::Both,
             language: Language::French,
             wifi_off: false,
@@ -892,6 +894,9 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     if !s.boot_screen.is_empty() {
         text.push_str(&format!("boot_screen={}\n", s.boot_screen));
     }
+    if s.pixel_wallpapers_given {
+        text.push_str("pixel_wallpapers_given=1\n");
+    }
     text.push_str(&format!("battery_display={}\n", s.battery_display.key()));
     text.push_str(&format!("language={}\n", s.language.key()));
     text.push_str(&format!("rewind_console={}\n", s.rewind_console as u8));
@@ -1012,6 +1017,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut show_titles = None;
     let mut pixel_ui = None;
     let mut boot_screen = None;
+    let mut pixel_wallpapers_given = None;
     let mut battery_display = None;
     let mut language = None;
     let mut wifi_off = None;
@@ -1087,6 +1093,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "show_titles" => show_titles = flag(value),
             "pixel_ui" => pixel_ui = flag(value),
             "boot_screen" => boot_screen = Some(value.to_string()),
+            "pixel_wallpapers_given" => pixel_wallpapers_given = flag(value),
             "battery_display" => battery_display = BatteryDisplay::parse(value),
             "language" => language = Language::parse(value),
             "wifi_off" => wifi_off = flag(value),
@@ -1181,6 +1188,7 @@ fn parse(text: &str) -> Option<SlotState> {
         show_titles: show_titles.unwrap_or(fallback.show_titles),
         pixel_ui: pixel_ui.unwrap_or(fallback.pixel_ui),
         boot_screen: boot_screen.unwrap_or_default(),
+        pixel_wallpapers_given: pixel_wallpapers_given.unwrap_or(false),
         battery_display: battery_display.unwrap_or(fallback.battery_display),
         language: language.unwrap_or(fallback.language),
         wifi_off: wifi_off.unwrap_or(fallback.wifi_off),

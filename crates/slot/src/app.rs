@@ -1393,6 +1393,7 @@ impl App {
         slot_store::set_default_snes_core(app.state.snes_core);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
+        app.give_pixel_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
         app.romm = crate::romm::RommConf::load(root);
         app.gifts = crate::romm::Gifts::load(root);
@@ -3665,6 +3666,20 @@ impl App {
             other => other.clone(),
         };
         self.state.wallpapers_given = true;
+        if let Err(e) = write_slot_state(root, &self.state) {
+            eprintln!("slot: slot.state: {e}");
+        }
+    }
+
+    fn give_pixel_wallpapers(&mut self, root: &Path) {
+        if self.state.pixel_wallpapers_given {
+            return;
+        }
+        if let Err(e) = crate::wallpaper::give_pixel(root) {
+            eprintln!("slot: pixel wallpapers: {e}");
+            return;
+        }
+        self.state.pixel_wallpapers_given = true;
         if let Err(e) = write_slot_state(root, &self.state) {
             eprintln!("slot: slot.state: {e}");
         }
