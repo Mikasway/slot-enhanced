@@ -408,6 +408,9 @@ impl Session {
             }
         }
         if let Some(emu) = &self.emu {
+            if let Some(codes) = self.app.take_cheats_wanted() {
+                emu.set_cheats(codes);
+            }
             if let Some(at) = self.app.take_disc_wanted() {
                 emu.set_disc(at);
             } else {

@@ -56,6 +56,26 @@ use slot_store::{
 pub const RECORDING: &str = "Recording";
 pub const CLASH_MARK: &str = "!";
 
+/// How far L1 and R1 jump in a long cheat list.
+const CHEAT_PAGE: usize = 6;
+
+/// The game's cheats, open over its in-game menu.
+struct CheatList {
+    path: PathBuf,
+    cheats: Vec<slot_store::Cheat>,
+    selected: usize,
+}
+
+/// PPSSPP plays the PSP's games outside slot, and the DS core keeps no cheats.
+fn cheats_run_on(platform: Platform) -> bool {
+    match platform {
+        Platform::Psp => false,
+        #[cfg(feature = "nds")]
+        Platform::Nds => false,
+        _ => true,
+    }
+}
+
 #[derive(Copy, Clone, Debug)]
 struct BindCapture {
     row: QuickRow,
@@ -713,6 +733,12 @@ pub struct App {
     palette_live: bool,
     discs: Option<(u32, u32)>,
     disc_wanted: Option<u32>,
+    /// The codes the playing game's core should run, once the session hands them over.
+    cheats_wanted: Option<Vec<String>>,
+    /// The cheat list open over the in-game menu.
+    cheats: Option<CheatList>,
+    cheat_faces: Vec<slot_ui::NetLine>,
+    has_cheats: bool,
     palette_pending: Option<GbColors>,
     sunlight_manual: Option<u8>,
     link_player: Option<u8>,
@@ -1252,6 +1278,10 @@ impl App {
             palette_live: false,
             discs: None,
             disc_wanted: None,
+            cheats_wanted: None,
+            cheats: None,
+            cheat_faces: Vec::new(),
+            has_cheats: false,
             palette_pending: None,
             sunlight_manual: None,
             link_player: None,
@@ -2787,6 +2817,9 @@ impl App {
         if !self.has_guide || self.link_active() {
             hidden.push(QuickRow::Guide);
         }
+        if !self.has_cheats || self.link_active() {
+            hidden.push(QuickRow::Cheats);
+        }
         let offer = match self.undo_available(self.now()) {
             true => self.pending.as_ref().map(|(what, _)| what),
             false => None,
@@ -2808,6 +2841,7 @@ impl App {
         let removing = self.shot_writer.removing();
         self.has_shots = self.shot_dir().is_some_and(|s| s.any(&removing));
         self.has_guide = self.guide_file().is_some();
+        self.has_cheats = self.cheats_file().is_some();
     }
 
     fn list_shots_later(&mut self) {
@@ -3057,6 +3091,7 @@ impl App {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Cheats
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -6436,6 +6471,9 @@ impl App {
             return self.game_menu_input(action);
         }
         if let (Some(row), Phase::Playing { .. }) = (self.in_game_menu, &self.phase) {
+            if action != Action::Eject && self.cheats.is_some() {
+                return self.cheats_input(action);
+            }
             if action != Action::Eject {
                 return self.in_game_menu_input(row, action);
             }
@@ -6731,6 +6769,7 @@ impl App {
             QuickRow::States => self.open_states(),
             QuickRow::Screenshots => self.open_shots(),
             QuickRow::Guide => self.open_guide(),
+            QuickRow::Cheats => self.open_cheats(),
             QuickRow::Finished => self.toggle_seated_finished(),
             QuickRow::ExitGame => self.eject(),
             _ => {
@@ -6743,6 +6782,9 @@ impl App {
     }
 
     fn tap_in_game_menu(&mut self, to: Option<QuickRow>) {
+        if to.is_none() {
+            self.cheats = None;
+        }
         if to.is_some() && self.in_game_menu.is_none() {
             self.refresh_albums();
             self.hud.hush();
@@ -6968,6 +7010,7 @@ impl App {
             | QuickRow::ScReset
             | QuickRow::ScGuide
             | QuickRow::Finished
+            | QuickRow::Cheats
             | QuickRow::LidOff => {}
         }
     }
@@ -7343,6 +7386,7 @@ impl App {
             | QuickRow::Nickname
             | QuickRow::Disc
             | QuickRow::Finished
+            | QuickRow::Cheats
             | QuickRow::Server => return,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => return,
@@ -7824,6 +7868,9 @@ impl App {
             };
             if seated.is_none() {
                 self.link_loaded = None;
+                self.cheats = None;
+            } else if !self.link_active() {
+                self.cheats_wanted = self.saved_cheat_codes();
             }
             self.record_cart(seated);
             if let Some(heard) = self.join_later.take() {
@@ -9107,7 +9154,22 @@ impl App {
         if self.shot_wanted && matches!(self.phase, Phase::Playing { .. }) && self.game_visible() {
             out.push(Draw::Capture);
         }
-        if let (Some(row), Phase::Playing { .. }, true) =
+        let cheat_list = matches!(self.phase, Phase::Playing { .. })
+            && self.screen >= 1.0
+            && self.in_game_menu_shown().is_some()
+            && self.cheats.is_some();
+        if let (Some(list), true) = (&self.cheats, cheat_list) {
+            slot_ui::NetworkList {
+                lines: &self.cheat_faces,
+                icons: None,
+                selected: list.selected,
+                message: None,
+                pointer: self.quick_menu_faces.as_ref().map(|f| f.pointer),
+                ground: None,
+                canvas: self.canvas(),
+            }
+            .draw(out);
+        } else if let (Some(row), Phase::Playing { .. }, true) =
             (self.in_game_menu_shown(), &self.phase, self.screen >= 1.0)
         {
             let hidden = self.in_game_hidden();
@@ -9350,6 +9412,11 @@ impl App {
                 false => vec![back, reset, clear, set],
             };
             self.draw_spread_legends(&legends, y, 1.0, out);
+            return;
+        }
+        if row == QuickRow::Cheats && self.cheats.is_some() {
+            self.draw_side_legend(back, false, y, out);
+            self.draw_side_legend(change, true, y, out);
             return;
         }
         let left = match row.page() == QuickRow::PLAY {
@@ -16148,6 +16215,104 @@ impl App {
             return None;
         };
         slot_store::find_guide(root, cart.platform, &cart.stem)
+    }
+
+    /// The playing game's cheat file, when its core can run cheats.
+    fn cheats_file(&self) -> Option<PathBuf> {
+        let (Some(root), Some(cart)) = (&self.root, self.seated_cart()) else {
+            return None;
+        };
+        if !cheats_run_on(cart.platform) {
+            return None;
+        }
+        slot_store::find_cheats(root, cart.platform, &cart.stem)
+    }
+
+    /// The codes of the cheats left on, for a game starting: none when it has no cheats on.
+    fn saved_cheat_codes(&self) -> Option<Vec<String>> {
+        let cheats = slot_store::read_cheats(&self.cheats_file()?).ok()?;
+        let codes = slot_store::enabled_codes(&cheats);
+        (!codes.is_empty()).then_some(codes)
+    }
+
+    fn open_cheats(&mut self) {
+        if self.link_active() {
+            return self.refuse();
+        }
+        let Some(path) = self.cheats_file() else {
+            self.has_cheats = false;
+            return self.refuse();
+        };
+        let cheats = match slot_store::read_cheats(&path) {
+            Ok(cheats) if !cheats.is_empty() => cheats,
+            Ok(_) => return self.refuse(),
+            Err(e) => {
+                eprintln!("slot: cheats: {}: {e}", path.display());
+                return self.refuse();
+            }
+        };
+        self.cheats = Some(CheatList {
+            path,
+            cheats,
+            selected: 0,
+        });
+    }
+
+    fn cheats_input(&mut self, action: Action) {
+        let Some(list) = &mut self.cheats else {
+            return;
+        };
+        let count = list.cheats.len().max(1);
+        match action {
+            Action::GbaDown(Btn::Up) => list.selected = (list.selected + count - 1) % count,
+            Action::GbaDown(Btn::Down) => list.selected = (list.selected + 1) % count,
+            Action::GbaDown(Btn::L1) => list.selected = list.selected.saturating_sub(CHEAT_PAGE),
+            Action::GbaDown(Btn::R1) => list.selected = (list.selected + CHEAT_PAGE).min(count - 1),
+            Action::GbaDown(Btn::A | Btn::Left | Btn::Right) => self.toggle_cheat(),
+            Action::GbaDown(Btn::B) => self.cheats = None,
+            Action::QuickMenu => self.tap_in_game_menu(None),
+            _ => {}
+        }
+    }
+
+    fn toggle_cheat(&mut self) {
+        let Some(list) = &mut self.cheats else {
+            return;
+        };
+        let Some(cheat) = list.cheats.get_mut(list.selected) else {
+            return;
+        };
+        cheat.enabled = !cheat.enabled;
+        let on = cheat.enabled;
+        if let Err(e) = slot_store::write_cheats(&list.path, &list.cheats) {
+            eprintln!("slot: cheats: {}: {e}", list.path.display());
+        }
+        self.cheats_wanted = Some(slot_store::enabled_codes(&list.cheats));
+        let said = match on {
+            true => Toast::CheatOn,
+            false => Toast::CheatOff,
+        };
+        self.hud.toast(said, self.now());
+    }
+
+    /// The open cheat list as the frontend draws it: each cheat's name and whether it is on,
+    /// and the one selected.
+    pub fn cheat_view(&self) -> Option<(Vec<(String, bool)>, usize)> {
+        let list = self.cheats.as_ref()?;
+        let rows = list
+            .cheats
+            .iter()
+            .map(|c| (c.desc.clone(), c.enabled))
+            .collect();
+        Some((rows, list.selected))
+    }
+
+    pub fn set_cheat_faces(&mut self, lines: Vec<slot_ui::NetLine>) {
+        self.cheat_faces = lines;
+    }
+
+    pub fn take_cheats_wanted(&mut self) -> Option<Vec<String>> {
+        self.cheats_wanted.take()
     }
 
     fn open_guide(&mut self) {

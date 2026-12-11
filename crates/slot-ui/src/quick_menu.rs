@@ -152,11 +152,12 @@ pub enum QuickRow {
     BootScreen,
     Finished,
     SnesCore,
+    Cheats,
     System,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 142 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 143 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -273,6 +274,7 @@ impl QuickRow {
         QuickRow::GbBlending,
         QuickRow::Blending,
         QuickRow::Guide,
+        QuickRow::Cheats,
         QuickRow::ScGuide,
         QuickRow::Network,
         QuickRow::Wifi,
@@ -480,7 +482,7 @@ impl QuickRow {
         QuickRow::ResumePowerOn,
     ];
 
-    pub const PLAY: [QuickRow; 11] = [
+    pub const PLAY: [QuickRow; 12] = [
         QuickRow::Resume,
         QuickRow::Disc,
         QuickRow::UndoSave,
@@ -489,6 +491,7 @@ impl QuickRow {
         QuickRow::States,
         QuickRow::Screenshots,
         QuickRow::Guide,
+        QuickRow::Cheats,
         QuickRow::Finished,
         QuickRow::Settings,
         QuickRow::ExitGame,
@@ -606,6 +609,7 @@ impl QuickRow {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Cheats
             | QuickRow::Finished
             | QuickRow::Settings
             | QuickRow::ExitGame => &QuickRow::PLAY,
@@ -754,6 +758,7 @@ impl QuickRow {
             QuickRow::Screenshots => "Screenshots",
             QuickRow::Guide => "Guide",
             QuickRow::Finished => "Finished",
+            QuickRow::Cheats => "Cheats",
             QuickRow::Settings => "Settings",
             QuickRow::ExitGame => "Exit Game",
             QuickRow::General => "Shelf",
@@ -875,6 +880,7 @@ impl QuickRow {
                 | QuickRow::States
                 | QuickRow::Screenshots
                 | QuickRow::Guide
+                | QuickRow::Cheats
                 | QuickRow::Settings
                 | QuickRow::ExitGame
                 | QuickRow::PlayScreen

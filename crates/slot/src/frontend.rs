@@ -87,6 +87,7 @@ pub struct Frontend {
     quick_boot_screen: QuickClock,
     invite: InviteSync,
     networks: crate::network_faces::NetworkSync,
+    cheats: crate::cheat_faces::CheatSync,
     quick_palette: QuickPalette,
     wallpaper: WallpaperSync,
     picking_faces: PickingSync,
@@ -674,6 +675,7 @@ impl Frontend {
             quick_boot_screen: Default::default(),
             invite: Default::default(),
             networks: Default::default(),
+            cheats: Default::default(),
             quick_palette: QuickPalette::default(),
             wallpaper: WallpaperSync::default(),
             picking_faces: PickingSync::default(),
@@ -1365,6 +1367,7 @@ impl Frontend {
         );
         sync_invite(self.session.app_mut(), compositor, &mut self.invite);
         self.networks.sync(self.session.app_mut(), compositor);
+        self.cheats.sync(self.session.app_mut(), compositor);
         sync_quick_palette(self.session.app_mut(), compositor, &mut self.quick_palette);
         sync_wallpaper(self.session.app_mut(), compositor, &mut self.wallpaper);
         sync_picking(self.session.app_mut(), compositor, &mut self.picking_faces);

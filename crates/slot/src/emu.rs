@@ -96,6 +96,7 @@ enum Cmd {
     BeginCable(u8, Box<dyn LinkChannel>),
     SetOption(String, String),
     SetDisc(u32),
+    SetCheats(Vec<String>),
     Refresh,
     Reset,
 }
@@ -393,6 +394,11 @@ impl EmuHandle {
 
     pub fn set_disc(&self, at: u32) {
         request(&self.cmds, &self.shared, Cmd::SetDisc(at));
+    }
+
+    /// Runs these cheat codes, and no others.
+    pub fn set_cheats(&self, codes: Vec<String>) {
+        request(&self.cmds, &self.shared, Cmd::SetCheats(codes));
     }
 
     pub fn input(&self) -> ButtonMask {
@@ -1115,6 +1121,7 @@ impl Worker {
                 }
                 self.publish_discs(&*core);
             }
+            Cmd::SetCheats(codes) => core.set_cheats(&codes),
             Cmd::Reset => {
                 core.reset();
                 self.shared.cuts.fetch_add(1, Ordering::Relaxed);
