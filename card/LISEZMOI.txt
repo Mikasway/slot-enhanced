@@ -110,6 +110,17 @@ IMAGES AUTOMATIQUES (Réglages > Réseau > Récupérer les images, Wi-Fi requis)
   Une image déjà présente est gardée. Pour tout refaire, Réglages > Réseau >
   Remplacer les images reprend chaque jeu et écrase son image (A pour confirmer).
   Pour un seul jeu : SELECT sur le jeu ouvre le Studio (voir SUR L'ÉTAGÈRE).
+  La même commande télécharge les cheats des jeux qui n'en ont pas (voir CHEATS).
+
+CHEATS
+  Récupérer les images télécharge aussi les cheats de chaque jeu depuis la base libretro,
+  dans Cheats/<CONSOLE>/<nom du jeu>.cht (format RetroArch).
+  En jeu : Menu > Cheats. A (ou Gauche/Droite) active ou coupe le code sélectionné,
+  L1/R1 sautent d'une page, B revient au menu. Les cheats actifs restent actifs au
+  prochain lancement du jeu.
+  Tes propres fichiers .cht (RetroArch) se posent au même endroit et ne sont jamais
+  remplacés. Consoles : GB, GBC, GBA, NES, SNES, Mega Drive, Master System, Game Gear,
+  PS1 (pas la PSP, qui passe par PPSSPP). Pas de cheats pendant une partie en link.
 
 LANGUE
   L'interface est en français par défaut. Réglages > Système > Langue : Français / English
@@ -123,6 +134,7 @@ COMMANDES EN JEU (CONSOLES DE SALON)
   SELECT + R1 / L1 sauvegarder / charger un état
   Menu en jeu > Écran : Filtre (même liste) et Échelle (plein écran / format d'origine).
   Menu en jeu > Terminé : marquer le jeu en cours comme terminé.
+  Menu en jeu > Cheats : activer / couper les codes du jeu (voir CHEATS).
   PS1  : L2/R2 sont les boutons de la manette PlayStation ; avance rapide = SELECT + R2.
          Jeux multi-disques (.m3u) : menu en jeu > Disque pour changer de disque.
          Sticks analogiques transmis au jeu (manette DualShock).
