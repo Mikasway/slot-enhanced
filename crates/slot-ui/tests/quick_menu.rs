@@ -215,7 +215,6 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::UndoSave,
             QuickRow::UndoLoad,
             QuickRow::Guide,
-            QuickRow::Cheats,
             QuickRow::Network,
             QuickRow::Wifi,
             QuickRow::Networks,
@@ -227,6 +226,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::RommPort,
             QuickRow::RommPair,
             QuickRow::RommDisconnect,
+            QuickRow::Cheats,
             QuickRow::System
         ]
     );
