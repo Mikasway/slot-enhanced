@@ -6,8 +6,10 @@
     python tools/pixel-art/make_art.py
 
 It writes next to itself: `wallpapers/` (720 x 480 PNG) and `bootscreens/`
-(720 x 480 BMP). What the card ships:
+(720 x 480 BMP). Where they go:
 
-- `card/Wallpapers/*.png`: the wallpapers as drawn.
+- `assets/wallpapers/*.png`: the wallpapers as drawn. slot carries them inside
+  its binary and writes them to the card's `Wallpapers/` once, because an
+  update only replaces `System/`.
 - `card/System/Bootscreens/*.bmp`: the boot screens shrunk back to 240 x 160
   (nearest neighbour, exact). slot blows them up by whole pixels to the panel.

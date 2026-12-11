@@ -117,10 +117,11 @@ fn lists(root: &Path, platform: Platform, stem: &str, to: Option<&str>) {
     let before = (
         state.recents.clone(),
         state.favorites.clone(),
+        state.finished.clone(),
         state.cart.clone(),
         state.shelf_cart.clone(),
     );
-    for list in [&mut state.recents, &mut state.favorites] {
+    for list in [&mut state.recents, &mut state.favorites, &mut state.finished] {
         match to {
             Some(new) => {
                 for r in list
@@ -156,6 +157,7 @@ fn lists(root: &Path, platform: Platform, stem: &str, to: Option<&str>) {
     let after = (
         state.recents.clone(),
         state.favorites.clone(),
+        state.finished.clone(),
         state.cart.clone(),
         state.shelf_cart.clone(),
     );

@@ -291,6 +291,47 @@ pub fn shelf_cart_shaped(canvas: Canvas, shell: Option<GbShell>, x: f32, scale: 
     }
 }
 
+/// A home console's cart, disc or UMD on the shelf: its own box, at the shelf's scale.
+pub fn shelf_cart_boxed(canvas: Canvas, (cw, ch): (u32, u32), x: f32, scale: f32) -> Placed {
+    let (w, h) = (cw as f32 * scale, ch as f32 * scale);
+    Placed {
+        x,
+        y: foot_y(canvas, ch as f32) - h,
+        w,
+        h,
+    }
+}
+
+/// The tallest a console lid rests above the board: a Mega Drive cart is taller than wide.
+const BOXED_LID_MAX_H: f32 = 100.0;
+
+/// A console cart opens like a GBA one, but its lid keeps its own outline at rest.
+pub fn lid_from_boxed(
+    canvas: Canvas,
+    (cw, ch): (u32, u32),
+    shelf: Placed,
+    progress: f32,
+) -> (Placed, f32) {
+    let slid = Placed {
+        y: shelf.y - SLIDE_UP * slide_of(progress),
+        ..shelf
+    };
+    let gba = lid_rest(canvas);
+    let aspect = ch as f32 / cw as f32;
+    let (w, h) = match gba.w * aspect <= BOXED_LID_MAX_H {
+        true => (gba.w, gba.w * aspect),
+        false => (BOXED_LID_MAX_H / aspect, BOXED_LID_MAX_H),
+    };
+    let rest = Placed {
+        x: canvas.centred(w),
+        y: gba.y + gba.h / 2.0 - h / 2.0,
+        w,
+        h,
+    };
+    let lift = lift_of(progress);
+    (lerp(slid, rest, lift), LID_TURN * lift)
+}
+
 const GB_BOARD_Y: f32 = 128.0;
 const GB_BOARD_REST_H: f32 = 284.0;
 const GB_LID_REST_H: f32 = 92.0;

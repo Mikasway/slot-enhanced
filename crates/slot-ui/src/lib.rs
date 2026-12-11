@@ -59,7 +59,7 @@ pub use art::decode as decode_png;
 pub use backdrop::{
     bezel_face, blur_background, blur_background_at, default_background, default_background_at,
     default_game_bezel_face, draw_backdrop, draw_ground, game_bezel_face, reference_ground_covers,
-    wallpaper_face, BezelArt, SLOT_BLUR_WALLPAPER_PNG, SLOT_WALLPAPER_PNG,
+    wallpaper_face, BezelArt, PIXEL_WALLPAPERS, SLOT_BLUR_WALLPAPER_PNG, SLOT_WALLPAPER_PNG,
 };
 pub use barcode::{code39, CODE39_NARROW, CODE39_WIDE};
 pub use battery::{draw_gauge, Gauge, BOLT_PX, GAUGE_H, GAUGE_W, WALL};
@@ -71,8 +71,10 @@ pub use bitmaps::{
 pub use board::{
     bare_board_face, baseos_cart_face, board_at, board_face, board_from, board_from_shaped,
     board_in, board_x, board_zoom, chip_face, chip_face_text, chip_shadow_face, gb_chip_face,
-    gb_socket_face, grown, lid_at, lid_from, lid_from_shaped, lift_of, on_board, padded,
-    rom_marking, rom_marking_face, seats, shelf_cart, shelf_cart_at, shelf_cart_shaped, slide_of,
+    gb_socket_face, grown, lid_at, lid_from, lid_from_boxed, lid_from_shaped, lift_of, on_board,
+    padded,
+    rom_marking, rom_marking_face, seats, shelf_cart, shelf_cart_at, shelf_cart_boxed,
+    shelf_cart_shaped, slide_of,
     socket_face, socket_face_text, update_cart_face, Placed, Seats, BOARD_H, BOARD_W, BOARD_Y,
     CHIP_H, CHIP_TIP, CHIP_U, CHIP_V, CHIP_W, FINGERS, FINGER_H, FINGER_Y, GBA_SEATS, HOP_LIFT,
     LID_TURN, ROM_H, ROM_W, ROM_X, ROM_Y, SHADOW_H, SHADOW_W, SLIDE_SHARE, SLIDE_UP, SOCKET_H,
@@ -108,7 +110,7 @@ pub use hud::{
     badge_at, ff_badge, footer_ink, FfState, Hud, HudKind, LinkBadge, Millis, ALARM_BAND_H,
     HUD_ICON_PX, HUD_INK, HUD_MS, LINK_HOST_INK, LINK_JOIN_INK, PLATE_H,
 };
-pub use icon::{badge_face, heart_face, icon_box, icon_face, warm_fonts, Badge, Icon};
+pub use icon::{badge_face, check_face, heart_face, icon_box, icon_face, warm_fonts, Badge, Icon};
 pub use keyboard::{
     draw_keyboard, draw_keyboard_legends, key_rect, keyboard_cap_faces, keyboard_faces,
     keyboard_help_columns, keyboard_help_face, keyboard_text_face, Cap, KeyTex, Keyboard,
@@ -148,7 +150,7 @@ pub use rebuild::{headline_face, rebuild_count_face, rebuild_title_face, Rebuild
 pub use receipt::{receipt_blank, receipt_face, ReceiptText};
 pub use refusal::Refusal;
 pub use shelf::{
-    box_size, foot_y, repeat_gap, rest_y, turn_about, Shelf, HEART_INK, HEART_SCALE,
+    box_size, foot_y, repeat_gap, rest_y, turn_about, Shelf, CHECK_SCALE, HEART_INK, HEART_SCALE,
     REPEAT_DELAY_MS,
 };
 pub use shell::{

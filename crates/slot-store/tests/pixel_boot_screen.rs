@@ -14,12 +14,14 @@ fn pixel_mode_and_the_boot_screen_survive_a_restart() {
     let s = SlotState {
         pixel_ui: true,
         boot_screen: "Pixel Nuit".into(),
+        pixel_wallpapers_given: true,
         ..SlotState::default()
     };
     write_slot_state(d.path(), &s).unwrap();
     let back = read_slot_state(d.path());
     assert!(back.pixel_ui);
     assert_eq!(back.boot_screen, "Pixel Nuit");
+    assert!(back.pixel_wallpapers_given);
 }
 
 #[test]
@@ -30,4 +32,5 @@ fn the_defaults_write_nothing_for_them() {
     let text = std::fs::read_to_string(d.path().join("Config/slot.state")).unwrap();
     assert!(!text.contains("pixel_ui"), "{text}");
     assert!(!text.contains("boot_screen"), "{text}");
+    assert!(!text.contains("pixel_wallpapers"), "{text}");
 }

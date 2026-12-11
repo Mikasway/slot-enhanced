@@ -15,8 +15,9 @@ use slot_store::{
     SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
 };
 use slot_ui::{
-    board_from_shaped, draw_empty_slot, draw_footer, draw_ground, draw_sticker, ease, footer_ink,
-    grown, lid_at, lid_from_shaped, lift_of, repeat_gap, seats, shelf_cart_shaped, BezelArt,
+    board_from, board_from_shaped, draw_empty_slot, draw_footer, draw_ground, draw_sticker, ease,
+    footer_ink, grown, lid_at, lid_from_boxed, lid_from_shaped, lift_of, repeat_gap, seats,
+    shelf_cart_boxed, shelf_cart_shaped, BezelArt,
     ClockFaces, ClockPicker, ClockRow, ClockScreen, Draw, FfState, GbShell, Guide, Hud, HudKind,
     Icon, LinkBadge, Millis, Placed, Polaroids, PowerChoice, QuickMenu, QuickMenuFaces, QuickRow,
     QuickValue, Refusal, Seats, Shelf, ShotMode, ShotViewer, SlotChrome, TexId, Toast, CART_W,
@@ -1393,6 +1394,7 @@ impl App {
         slot_store::set_default_snes_core(app.state.snes_core);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
+        app.give_pixel_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
         app.romm = crate::romm::RommConf::load(root);
         app.gifts = crate::romm::Gifts::load(root);
@@ -3014,6 +3016,7 @@ impl App {
                 .into_iter()
                 .find(|v| v.minutes() == Some(self.lid_off_min())),
             QuickRow::PixelMode => Some(QuickValue::flag(self.state.pixel_ui)),
+            QuickRow::Finished => Some(QuickValue::flag(self.seated_finished())),
             QuickRow::Theme => Some(if self.light() {
                 QuickValue::Light
             } else {
@@ -3670,6 +3673,20 @@ impl App {
         }
     }
 
+    fn give_pixel_wallpapers(&mut self, root: &Path) {
+        if self.state.pixel_wallpapers_given {
+            return;
+        }
+        if let Err(e) = crate::wallpaper::give_pixel(root) {
+            eprintln!("slot: pixel wallpapers: {e}");
+            return;
+        }
+        self.state.pixel_wallpapers_given = true;
+        if let Err(e) = write_slot_state(root, &self.state) {
+            eprintln!("slot: slot.state: {e}");
+        }
+    }
+
     pub fn wallpaper(&self) -> WallpaperPick {
         self.state.wallpaper.clone()
     }
@@ -3880,6 +3897,8 @@ impl App {
         if !own {
             hidden.push(QuickRow::WallpaperTint);
         }
+        // A SNES game's core is picked on its cart with START, like a Game Boy's.
+        hidden.push(QuickRow::SnesCore);
         if !self.framed_panel() {
             hidden.push(QuickRow::GbaBezel);
         }
@@ -3968,10 +3987,18 @@ impl App {
         }
     }
 
+    pub fn set_check_face(&mut self, face: TexId, w: u32, h: u32) {
+        for (_, shelf) in &mut self.shelves {
+            shelf.set_check(face, w, h);
+        }
+    }
+
+    /// Hearts the favorites and checks the finished games, on every shelf.
     fn mark_hearts(&mut self) {
         let state = &self.state;
         for (_, shelf) in &mut self.shelves {
             shelf.mark_hearted(|c| state.is_favorite(c.platform, &c.stem));
+            shelf.mark_finished(|c| state.is_finished(c.platform, &c.stem));
         }
     }
 
@@ -6461,6 +6488,17 @@ impl App {
                 {
                     self.open_moving(now)
                 }
+                // Holding X marks a game finished, where X alone does nothing else.
+                Action::ForgetRecentHold
+                    if self.edit.is_none()
+                        && self.core_picker.is_none()
+                        && self.studio.is_none()
+                        && self.on_collection().is_none()
+                        && self.shelf_at != RECENTS_AT
+                        && !self.kid_locked() =>
+                {
+                    self.toggle_finished(now)
+                }
                 _ if self.edit.is_some() && self.core_picker.is_none() => {
                     self.edit_input(action, now)
                 }
@@ -6693,6 +6731,7 @@ impl App {
             QuickRow::States => self.open_states(),
             QuickRow::Screenshots => self.open_shots(),
             QuickRow::Guide => self.open_guide(),
+            QuickRow::Finished => self.toggle_seated_finished(),
             QuickRow::ExitGame => self.eject(),
             _ => {
                 if let Some(child) = row.child() {
@@ -6928,11 +6967,15 @@ impl App {
             | QuickRow::ScSunlightDown
             | QuickRow::ScReset
             | QuickRow::ScGuide
+            | QuickRow::Finished
             | QuickRow::LidOff => {}
         }
     }
 
     fn change_setting(&mut self, row: QuickRow, right: bool) {
+        if row == QuickRow::Finished {
+            return self.toggle_seated_finished();
+        }
         if row == QuickRow::Disc {
             self.step_disc(right);
             return;
@@ -7299,6 +7342,7 @@ impl App {
             | QuickRow::RommDisconnect
             | QuickRow::Nickname
             | QuickRow::Disc
+            | QuickRow::Finished
             | QuickRow::Server => return,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => return,
@@ -8202,6 +8246,37 @@ impl App {
         if self.shelf_at == at && empty {
             self.shelf_at = self.fallback_shelf();
         }
+    }
+
+    fn seated_finished(&self) -> bool {
+        self.seated_cart()
+            .is_some_and(|c| self.state.is_finished(c.platform, &c.stem))
+    }
+
+    /// The in-game menu's Finished row: marks the game being played, or takes the mark off.
+    fn toggle_seated_finished(&mut self) {
+        let Some(cart) = self.seated_cart() else {
+            return;
+        };
+        let (platform, stem) = (cart.platform, cart.stem.clone());
+        self.state.toggle_finished(platform, &stem);
+        self.mark_hearts();
+        self.persist();
+    }
+
+    fn toggle_finished(&mut self, now: Millis) {
+        let Some(cart) = self.shelf().carts.get(self.shelf().index) else {
+            return;
+        };
+        let (platform, stem) = (cart.platform, cart.stem.clone());
+        let finished = self.state.toggle_finished(platform, &stem);
+        self.mark_hearts();
+        let toast = match finished {
+            true => Toast::Finished,
+            false => Toast::Unfinished,
+        };
+        self.hud.toast(toast, now);
+        self.persist();
     }
 
     fn toggle_favorite(&mut self) {
@@ -10757,18 +10832,11 @@ impl App {
         self.core_picker.filter(|p| !p.waiting())
     }
 
-    fn draw_lid_shadow(
-        &self,
-        shell: Option<GbShell>,
-        shelf: Placed,
-        progress: f32,
-        out: &mut Vec<Draw>,
-    ) {
+    fn draw_lid_shadow(&self, lid: Placed, progress: f32, out: &mut Vec<Draw>) {
         let Some(tex) = self.core_chip_shadow_face else {
             return;
         };
         let lift = lift_of(progress);
-        let (lid, _) = lid_from_shaped(self.canvas(), shell, shelf, progress);
         let k = lid.w / lid_at(self.canvas(), 1.0).0.w;
         let (w, h) = (LID_SHADOW_W * k, LID_SHADOW_H * k);
         out.push(Draw::Tex {
@@ -10795,11 +10863,21 @@ impl App {
         out: &mut Vec<Draw>,
     ) {
         let zoom = seats.zoom(board);
+        // A console with one emulator shows its one socket, between the two.
+        let single = pair[0] == pair[1];
+        let mid = |u: [f32; 2]| (u[0] + u[1]) / 2.0;
         for (place, core) in pair.into_iter().enumerate() {
+            if single && place == 0 {
+                continue;
+            }
             let Some(tex) = sockets.get(core.index()).copied() else {
                 continue;
             };
-            let (x, y) = seats.at(board, seats.socket_u[place], seats.socket_v);
+            let su = match single {
+                true => mid(seats.socket_u),
+                false => seats.socket_u[place],
+            };
+            let (x, y) = seats.at(board, su, seats.socket_v);
             out.push(Draw::Tex {
                 x: x.round(),
                 y: y.round(),
@@ -10809,7 +10887,10 @@ impl App {
                 alpha: 1.0,
             });
         }
-        let u = seats.chip_u[0] + (seats.chip_u[1] - seats.chip_u[0]) * chip.across;
+        let u = match single {
+            true => mid(seats.chip_u),
+            false => seats.chip_u[0] + (seats.chip_u[1] - seats.chip_u[0]) * chip.across,
+        };
         if chip.lift > 0.0 {
             if let Some(tex) = self.core_chip_shadow_face {
                 let (du, dv) = seats.shadow_uv;
@@ -10856,12 +10937,29 @@ impl App {
         let lift = lift_of(progress);
         let (rest, scale) = self.shelf().selected_at(self.canvas());
         let shell = self.shelf().selected_shell();
-        let shelf = shelf_cart_shaped(self.canvas(), shell, rest, scale);
-        let board = board_from_shaped(self.canvas(), shell, shelf, progress);
+        // A console cart, disc or UMD opens on the GBA's board, from its own outline.
+        let boxed = self
+            .selected_cart()
+            .filter(|c| c.platform.is_console())
+            .map(|c| slot_ui::cart_box(c.platform));
+        let canvas = self.canvas();
+        let (board, (lid, turn)) = match boxed {
+            Some(b) => {
+                let shelf = shelf_cart_boxed(canvas, b, rest, scale);
+                let board = board_from(canvas, shelf, progress);
+                (board, lid_from_boxed(canvas, b, shelf, progress))
+            }
+            None => {
+                let shelf = shelf_cart_shaped(canvas, shell, rest, scale);
+                let board = board_from_shaped(canvas, shell, shelf, progress);
+                (board, lid_from_shaped(canvas, shell, shelf, progress))
+            }
+        };
         let ready = self.core_faces_ready();
 
         if ready {
-            if let Some(tex) = self.core_interior_face {
+            // The GBA's shell back would show around a console's board; it has none to show.
+            if let Some(tex) = self.core_interior_face.filter(|_| boxed.is_none()) {
                 out.push(Draw::Tex {
                     x: board.x,
                     y: board.y,
@@ -10906,11 +11004,10 @@ impl App {
             );
         }
 
-        self.draw_lid_shadow(shell, shelf, progress, out);
+        self.draw_lid_shadow(lid, progress, out);
 
         if ready {
             if let Some(tex) = self.core_lid_face {
-                let (lid, turn) = lid_from_shaped(self.canvas(), shell, shelf, progress);
                 let at = grown(lid, TURN_PAD as f32 * lid.w / CART_W as f32);
                 out.push(Draw::Turned {
                     x: at.x,
@@ -10926,7 +11023,6 @@ impl App {
             .selected_stem()
             .and_then(|stem| self.shelf().find(stem))
         {
-            let (lid, turn) = lid_from_shaped(self.canvas(), shell, shelf, progress);
             out.push(Draw::Turned {
                 x: lid.x,
                 y: lid.y,
@@ -11429,10 +11525,6 @@ impl App {
         let Some(cart) = self.shelf().carts.get(self.shelf().index) else {
             return;
         };
-        // A home console runs on its one core: there is no board to choose a socket on.
-        if cart.platform.is_console() {
-            return;
-        }
         let seat =
             slot_store::core_for_platform(&root, &cart.stem, cart.platform, self.state.gb_core);
         let now = self.now();
@@ -11572,11 +11664,6 @@ impl App {
         let wifi = self.wifi_up();
         let shelf = self.shelf();
         let picked = shelf.carts.get(shelf.index).cloned();
-        // The label studio prints on cartridge stickers; a disc or a console cart takes its
-        // cover art from Labels/ instead.
-        if picked.as_ref().is_some_and(|c| c.platform.is_console()) {
-            return;
-        }
         if picked
             .as_ref()
             .is_some_and(|c| self.studio_saving.as_deref() == Some(c.stem.as_str()))
@@ -15420,8 +15507,8 @@ impl App {
                 colour: [r, g, b, TARNISH_ALPHA * (1.0 - clean)],
             });
         }
-        self.draw_lid_shadow(None, slot_ui::shelf_cart(canvas), open, out);
         let (lid, turn) = lid_at(canvas, open);
+        self.draw_lid_shadow(lid, open, out);
         self.draw_update_cart(cart, lid, turn, 1.0, out);
     }
 

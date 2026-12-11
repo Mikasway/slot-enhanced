@@ -49,12 +49,14 @@ pub enum Toast {
     FilterLcdPsp,
     PictureFit,
     PictureFill,
+    Finished,
+    Unfinished,
     Palette(GbColors),
     Duplicate(QuickRow),
 }
 
 impl Toast {
-    const FIXED: [Toast; 41] = [
+    const FIXED: [Toast; 43] = [
         Toast::StateSaved,
         Toast::StateLoaded,
         Toast::GameReset,
@@ -96,6 +98,8 @@ impl Toast {
         Toast::FilterLcdPsp,
         Toast::PictureFit,
         Toast::PictureFill,
+        Toast::Finished,
+        Toast::Unfinished,
     ];
 
     pub fn all() -> Vec<Toast> {
@@ -204,6 +208,8 @@ impl Toast {
             Toast::FilterLcdPsp => "Filter: LCD PSP",
             Toast::PictureFit => "Picture: 4:3",
             Toast::PictureFill => "Picture: Fill",
+            Toast::Finished => "Finished!",
+            Toast::Unfinished => "Not finished",
             Toast::Palette(p) => p.label(),
             Toast::Duplicate(_) => "",
         }

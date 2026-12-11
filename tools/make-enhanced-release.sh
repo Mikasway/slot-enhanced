@@ -5,7 +5,7 @@
 #
 # VERSION   x.y.z, newer than the last release (the console compares them as numbers).
 # BASE      a folder or a zip holding what slot-enhanced ships besides slot itself: the
-#           console cores in System/, BIOS/PPSSPP, LISEZMOI.txt... Default: the latest
+#           console cores in System/, BIOS/PPSSPP... Default: the latest
 #           release on GitHub, downloaded.
 #
 # The official slot v1.16.0 release gives every file of slot's own (mGBA, gpSP, Gambatte, the
@@ -58,6 +58,8 @@ rm -f "$TREE/System/slot" "$TREE/System/licenses/slot-enhanced-vs-v1.16.0.patch"
 echo "card files"
 cp -R "$ROOT/card/System/." "$TREE/System/"
 cp "$ROOT/licenses/"*.txt "$TREE/System/licenses/"
+# The French readme at the root of the zip is the repo's, not the base's.
+cp "$ROOT/card/LISEZMOI.txt" "$TREE/LISEZMOI.txt"
 
 echo "slot $VERSION"
 cd "$ROOT"

@@ -941,6 +941,7 @@ mod screen {
         let mut state = slot_store::read_slot_state(d.path());
         state.clock_set = true;
         state.wallpapers_given = true;
+        state.pixel_wallpapers_given = true;
         slot_store::write_slot_state(d.path(), &state).unwrap();
         let mut sink = StubSink::new();
         sink.open(48_000).unwrap();

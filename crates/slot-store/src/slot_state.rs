@@ -513,6 +513,7 @@ pub struct SlotState {
     pub show_titles: bool,
     pub pixel_ui: bool,
     pub boot_screen: String,
+    pub pixel_wallpapers_given: bool,
     pub battery_display: BatteryDisplay,
     pub language: Language,
     pub wifi_off: bool,
@@ -539,6 +540,8 @@ pub struct SlotState {
     pub blending_gbc: Blending,
     pub recents: Vec<Recent>,
     pub favorites: Vec<Recent>,
+    /// Games marked finished, drawn with a check on the shelf (`Config/finished.txt`).
+    pub finished: Vec<Recent>,
     pub shelf: Option<String>,
     pub shelf_cart: Option<Recent>,
     pub shelf_mode: ShelfMode,
@@ -597,6 +600,26 @@ impl SlotState {
             return false;
         }
         self.favorites.push(Recent {
+            platform,
+            stem: stem.to_string(),
+        });
+        true
+    }
+
+    pub fn is_finished(&self, platform: Platform, stem: &str) -> bool {
+        self.finished
+            .iter()
+            .any(|f| f.platform == platform && f.stem == stem)
+    }
+
+    /// Marks a game finished, or takes the mark off; true when it is now finished.
+    pub fn toggle_finished(&mut self, platform: Platform, stem: &str) -> bool {
+        if self.is_finished(platform, stem) {
+            self.finished
+                .retain(|f| !(f.platform == platform && f.stem == stem));
+            return false;
+        }
+        self.finished.push(Recent {
             platform,
             stem: stem.to_string(),
         });
@@ -753,6 +776,7 @@ impl Default for SlotState {
             show_titles: false,
             pixel_ui: false,
             boot_screen: String::new(),
+            pixel_wallpapers_given: false,
             battery_display: BatteryDisplay::Both,
             language: Language::French,
             wifi_off: false,
@@ -779,6 +803,7 @@ impl Default for SlotState {
             blending_gbc: Blending::Off,
             recents: Vec::new(),
             favorites: Vec::new(),
+            finished: Vec::new(),
             shelf: None,
             shelf_cart: None,
             shelf_mode: ShelfMode::All,
@@ -804,6 +829,7 @@ pub fn legacy_turbo_off(root: &Path) -> bool {
 
 const RECENTS_FILE: &str = "recents.txt";
 const FAVORITES_FILE: &str = "favorites.txt";
+const FINISHED_FILE: &str = "finished.txt";
 
 fn list_path(root: &Path, name: &str) -> PathBuf {
     root.join("Config").join(name)
@@ -818,6 +844,7 @@ pub fn read_slot_state(root: &Path) -> SlotState {
     s.recents = read_list(root, RECENTS_FILE);
     s.recents.truncate(RECENTS_MAX);
     s.favorites = read_list(root, FAVORITES_FILE);
+    s.finished = read_list(root, FINISHED_FILE);
     s
 }
 
@@ -892,6 +919,9 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     if !s.boot_screen.is_empty() {
         text.push_str(&format!("boot_screen={}\n", s.boot_screen));
     }
+    if s.pixel_wallpapers_given {
+        text.push_str("pixel_wallpapers_given=1\n");
+    }
     text.push_str(&format!("battery_display={}\n", s.battery_display.key()));
     text.push_str(&format!("language={}\n", s.language.key()));
     text.push_str(&format!("rewind_console={}\n", s.rewind_console as u8));
@@ -956,7 +986,8 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("gba_video={}\n", s.gba_video as u8));
     atomic_write(&state_path(root), text.as_bytes())?;
     write_list(root, RECENTS_FILE, &s.recents)?;
-    write_list(root, FAVORITES_FILE, &s.favorites)
+    write_list(root, FAVORITES_FILE, &s.favorites)?;
+    write_list(root, FINISHED_FILE, &s.finished)
 }
 
 fn auto_load_value(value: &str) -> Option<(bool, bool)> {
@@ -1012,6 +1043,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut show_titles = None;
     let mut pixel_ui = None;
     let mut boot_screen = None;
+    let mut pixel_wallpapers_given = None;
     let mut battery_display = None;
     let mut language = None;
     let mut wifi_off = None;
@@ -1087,6 +1119,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "show_titles" => show_titles = flag(value),
             "pixel_ui" => pixel_ui = flag(value),
             "boot_screen" => boot_screen = Some(value.to_string()),
+            "pixel_wallpapers_given" => pixel_wallpapers_given = flag(value),
             "battery_display" => battery_display = BatteryDisplay::parse(value),
             "language" => language = Language::parse(value),
             "wifi_off" => wifi_off = flag(value),
@@ -1181,6 +1214,7 @@ fn parse(text: &str) -> Option<SlotState> {
         show_titles: show_titles.unwrap_or(fallback.show_titles),
         pixel_ui: pixel_ui.unwrap_or(fallback.pixel_ui),
         boot_screen: boot_screen.unwrap_or_default(),
+        pixel_wallpapers_given: pixel_wallpapers_given.unwrap_or(false),
         battery_display: battery_display.unwrap_or(fallback.battery_display),
         language: language.unwrap_or(fallback.language),
         wifi_off: wifi_off.unwrap_or(fallback.wifi_off),
@@ -1207,6 +1241,7 @@ fn parse(text: &str) -> Option<SlotState> {
         blending_gbc: blending_gbc.unwrap_or(fallback.blending_gbc),
         recents: Vec::new(),
         favorites: Vec::new(),
+        finished: Vec::new(),
         shelf,
         shelf_cart,
         shelf_mode: shelf_mode.unwrap_or(fallback.shelf_mode),

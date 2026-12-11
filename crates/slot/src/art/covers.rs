@@ -14,6 +14,10 @@ use slot_store::{best_match, libretro_name, Cart, Platform};
 use crate::update::UpdateFail;
 
 pub const THUMBS: &str = "https://thumbnails.libretro.com/";
+/// libretro's thumbnails also live on GitHub, one repository per console: used when the
+/// thumbnail server answers with nothing (it served empty listings and 404s in December 2026).
+const MIRROR_API: &str = "https://api.github.com/repos/libretro-thumbnails/";
+const MIRROR_RAW: &str = "https://raw.githubusercontent.com/libretro-thumbnails/";
 const CACHE: &str = "Cache/art/covers";
 const LIST_FRESH: Duration = Duration::from_secs(30 * 24 * 3600);
 
@@ -164,7 +168,10 @@ pub fn names(
     };
     let names = match listed(&format!("{folder}.index")) {
         Ok(names) if !names.is_empty() => names,
-        _ => listed(&folder)?,
+        _ => match listed(&folder) {
+            Ok(names) if !names.is_empty() => names,
+            _ => mirror_names(platform, fetch)?,
+        },
     };
     if names.is_empty() {
         return Err(UpdateFail::Bad);
@@ -194,26 +201,11 @@ pub fn fetch_one(
     names: &[String],
     fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
 ) -> Got {
-    let Some(sys) = system(cart.platform) else {
-        return Got::Missed;
-    };
-    let Some(name) = best_match(&cart.stem, names) else {
-        return Got::Missed;
-    };
-    let url = format!(
-        "{THUMBS}{}/{}/{}.png",
-        encode(sys),
-        folder(cart.platform),
-        encode(&libretro_name(name))
-    );
-    let bytes = match fetch(&url) {
-        Ok(b) => b,
-        Err(UpdateFail::Download) => return Got::Missed,
+    let bytes = match cover(cart, names, fetch) {
+        Ok(Some(bytes)) => bytes,
+        Ok(None) => return Got::Missed,
         Err(e) => return Got::Lost(e),
     };
-    if !is_png(&bytes) {
-        return Got::Missed;
-    }
     let dir = root.join("Labels").join(cart.platform.dir_name());
     let path = dir.join(format!("{}.png", cart.stem));
     if std::fs::create_dir_all(&dir).is_err()
@@ -224,9 +216,102 @@ pub fn fetch_one(
     Got::Landed(path)
 }
 
+/// The cover of one game, as a PNG: none when the server has no picture under its name.
+pub fn cover(
+    cart: &Cart,
+    names: &[String],
+    fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
+) -> Result<Option<Vec<u8>>, UpdateFail> {
+    let Some(sys) = system(cart.platform) else {
+        return Ok(None);
+    };
+    let Some(name) = best_match(&cart.stem, names) else {
+        return Ok(None);
+    };
+    let file = encode(&libretro_name(name));
+    let urls = [
+        format!("{THUMBS}{}/{}/{file}.png", encode(sys), folder(cart.platform)),
+        format!(
+            "{MIRROR_RAW}{}/master/{}/{file}.png",
+            mirror_repo(sys),
+            folder(cart.platform)
+        ),
+    ];
+    for url in urls {
+        match fetch(&url) {
+            Ok(bytes) if is_png(&bytes) => return Ok(Some(bytes)),
+            Ok(_) | Err(UpdateFail::Download) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(None)
+}
+
+/// The console's repository on GitHub: its server folder with `_` for spaces.
+fn mirror_repo(sys: &str) -> String {
+    sys.replace(' ', "_")
+}
+
+/// The picture names of the console's folder, from its GitHub repository: the folder's tree
+/// is found in the root's, then listed.
+fn mirror_names(
+    platform: Platform,
+    fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
+) -> Result<Vec<String>, UpdateFail> {
+    let sys = system(platform).ok_or(UpdateFail::Bad)?;
+    let tree = |url: &str| -> Result<serde_json::Value, UpdateFail> {
+        serde_json::from_slice(&fetch(url)?).map_err(|_| UpdateFail::Bad)
+    };
+    let base = format!("{MIRROR_API}{}/git/trees/", mirror_repo(sys));
+    let root = tree(&format!("{base}master"))?;
+    let sha = root["tree"]
+        .as_array()
+        .and_then(|entries| {
+            entries
+                .iter()
+                .find(|e| e["path"].as_str() == Some(folder(platform)))
+        })
+        .and_then(|e| e["sha"].as_str())
+        .ok_or(UpdateFail::Bad)?
+        .to_string();
+    Ok(parse_tree(&tree(&format!("{base}{sha}"))?))
+}
+
+/// The picture names (without .png) in a GitHub tree listing.
+pub fn parse_tree(tree: &serde_json::Value) -> Vec<String> {
+    let mut names: Vec<String> = tree["tree"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e["path"].as_str()?.strip_suffix(".png"))
+        .map(str::to_string)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_github_tree_gives_its_picture_names() {
+        let tree = serde_json::json!({"sha": "a", "tree": [
+            {"path": "ActRaiser (Europe).png", "type": "blob"},
+            {"path": "ActRaiser (France).png", "type": "blob"},
+            {"path": "notes.txt", "type": "blob"}
+        ], "truncated": false});
+        assert_eq!(parse_tree(&tree), ["ActRaiser (Europe)", "ActRaiser (France)"]);
+    }
+
+    #[test]
+    fn the_mirror_is_found_by_the_server_folder() {
+        assert_eq!(
+            mirror_repo(system(Platform::Md).unwrap()),
+            "Sega_-_Mega_Drive_-_Genesis"
+        );
+    }
 
     #[test]
     fn a_listing_gives_its_picture_names() {

@@ -426,6 +426,7 @@ fn the_in_game_pages_hold_their_rows_in_order() {
             QuickRow::States,
             QuickRow::Screenshots,
             QuickRow::Guide,
+            QuickRow::Finished,
             QuickRow::Settings,
             QuickRow::ExitGame
         ]

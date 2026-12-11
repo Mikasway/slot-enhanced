@@ -668,12 +668,87 @@ fn studio_run(root: &Path, cart: &Cart) -> StudioArt {
     if let Err(e) = update::wait_online() {
         return failed(e);
     }
+    let agent = update::agent(update::DOWNLOAD_TIMEOUT);
+    if cart.platform.is_console() {
+        return console_studio_art_with(root, cart, &|url| fetch_art(&agent, url));
+    }
     let index = match load_index(root, &mut get_index) {
         Ok(index) => index,
         Err(e) => return failed(e),
     };
-    let agent = update::agent(update::DOWNLOAD_TIMEOUT);
     studio_art_with(root, cart, &index, &mut |url| fetch_art(&agent, url))
+}
+
+/// The labels the studio offers a console game: the real one cut from a photo of the cart,
+/// disc or UMD (Real), and its box or title screen (Logo). The slot art set holds Game Boy
+/// labels only, so these come from the photo lists and the libretro thumbnails.
+pub fn console_studio_art_with(
+    root: &Path,
+    cart: &Cart,
+    fetch: &dyn Fn(&str) -> Result<Vec<u8>, UpdateFail>,
+) -> StudioArt {
+    let mut art = StudioArt {
+        stem: cart.stem.clone(),
+        ..StudioArt::default()
+    };
+    let dir = root.join(make::STUDIO_CACHE);
+    if std::fs::create_dir_all(&dir).is_err() {
+        art.failed = Some(UpdateFail::Space);
+        return art;
+    }
+    let worn = std::fs::read(make::label_path(root, cart)).ok();
+    let mut seen: Vec<Vec<u8>> = worn.as_deref().and_then(glance).into_iter().collect();
+    let mut photo = None;
+    for spec in cart_photos::specs(cart) {
+        let index = cart_photos::PhotoIndex::load(root, spec);
+        match cart_photos::cut_label(cart, spec, &index, fetch) {
+            Ok(Some(png)) => {
+                photo = Some(png);
+                break;
+            }
+            Ok(None) => {}
+            Err(e) => {
+                art.failed = Some(e);
+                return art;
+            }
+        }
+    }
+    let cover = match covers::names(root, cart.platform, fetch) {
+        Ok(names) => match covers::cover(cart, &names, fetch) {
+            Ok(cover) => cover,
+            Err(e) => {
+                art.failed = Some(e);
+                return art;
+            }
+        },
+        Err(UpdateFail::Download | UpdateFail::Bad) => None,
+        Err(e) => {
+            art.failed = Some(e);
+            return art;
+        }
+    };
+    for (png, name) in [(photo, "real.png"), (cover, "logo.png")] {
+        let Some(png) = png else {
+            continue;
+        };
+        let Some(look) = glance(&png) else {
+            continue;
+        };
+        if seen.iter().any(|s| looks_same(s, &look)) {
+            art.duplicates = true;
+            continue;
+        }
+        seen.push(look);
+        let out = dir.join(name);
+        if make::write_replacing(&out, &png).is_err() {
+            continue;
+        }
+        match name {
+            "real.png" => art.real = Some(out),
+            _ => art.logo = Some(out),
+        }
+    }
+    art
 }
 
 fn run(root: &Path, kind: Kind, replace: bool, cancel: &AtomicBool, tx: &Sender<ArtEvent>) {

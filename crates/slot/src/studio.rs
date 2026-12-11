@@ -124,8 +124,8 @@ fn writable(cart: &Cart) -> bool {
     if cart.platform == Platform::Nds {
         return false;
     }
-    let _ = cart;
-    true
+    // A disc or a UMD is printed, not written on.
+    !matches!(cart.platform, Platform::Ps1 | Platform::Psp)
 }
 
 impl Studio {
@@ -171,6 +171,11 @@ impl Studio {
 
     pub fn rows(&self) -> Vec<Row> {
         let mut rows = vec![Row::Label];
+        // A console cart, disc or UMD keeps the plastic and the shape of the real one: only its
+        // label changes.
+        if self.cart.platform.is_console() {
+            return rows;
+        }
         if self.wearing == LabelKind::Logo
             || self.wearing_text()
             || (self.wheel && self.wearing_old_logo())

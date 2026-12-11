@@ -186,6 +186,62 @@ const HEART: [&str; 8] = [
     "....#....",
 ];
 
+/// The check of a finished game, in pixels: two strokes, three wide.
+const CHECK: [&str; 9] = [
+    "..........###",
+    ".........####",
+    "........####.",
+    ".......####..",
+    "###...####...",
+    "####.####....",
+    ".#######.....",
+    "..#####......",
+    "...###.......",
+];
+const CHECK_INK: [u8; 3] = [0xff, 0xd2, 0x3f];
+const CHECK_LIGHT: [u8; 3] = [0xff, 0xf0, 0x9a];
+const CHECK_SHADE: [u8; 3] = [0xd8, 0x96, 0x00];
+const CHECK_RIM: [u8; 3] = [0x2b, 0x1d, 0x00];
+
+/// A yellow pixel-art check with a dark rim and a drop shadow, for a game marked finished.
+pub fn check_face(scale: u32) -> CartFace {
+    let (gw, gh) = (CHECK[0].len() as i32, CHECK.len() as i32);
+    let ink = |x: i32, y: i32| {
+        (0..gw).contains(&x)
+            && (0..gh).contains(&y)
+            && CHECK[y as usize].as_bytes()[x as usize] == b'#'
+    };
+    let rim = |x: i32, y: i32| {
+        !ink(x, y) && (-1..=1).any(|dy| (-1..=1).any(|dx| ink(x + dx, y + dy)))
+    };
+    // One grid cell of rim all round, one more below and right for the shadow.
+    let (cols, rows) = (gw + 3, gh + 3);
+    let (w, h) = (cols as u32 * scale, rows as u32 * scale);
+    let mut rgba = vec![0u8; (w * h * 4) as usize];
+    for py in 0..h {
+        for px in 0..w {
+            let (x, y) = ((px / scale) as i32 - 1, (py / scale) as i32 - 1);
+            let c = if ink(x, y) {
+                let colour = match (ink(x, y - 1), ink(x, y + 1)) {
+                    (false, _) => CHECK_LIGHT,
+                    (_, false) => CHECK_SHADE,
+                    _ => CHECK_INK,
+                };
+                [colour[0], colour[1], colour[2], 255]
+            } else if rim(x, y) {
+                [CHECK_RIM[0], CHECK_RIM[1], CHECK_RIM[2], 255]
+            } else if rim(x - 1, y - 1) || ink(x - 1, y - 1) {
+                [0, 0, 0, 110]
+            } else {
+                continue;
+            };
+            let o = ((py * w + px) * 4) as usize;
+            rgba[o..o + 4].copy_from_slice(&c);
+        }
+    }
+    CartFace { rgba, w, h }
+}
+
 pub fn heart_face(scale: u32, colour: [u8; 3]) -> CartFace {
     let (gw, gh) = (HEART[0].len() as i32, HEART.len() as i32);
     let ink = |x: i32, y: i32| {

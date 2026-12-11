@@ -22,6 +22,8 @@ fn on_carousel_with(state: SlotState) -> (TempDir, App, Clock) {
         d.path(),
         &SlotState {
             clock_set: true,
+            // The pixel wallpapers would join every folder these tests lay out.
+            pixel_wallpapers_given: true,
             ..state
         },
     )
@@ -297,7 +299,8 @@ fn rumble_and_fast_forward_sound_flip_on_either_arrow_and_save() {
     );
     press(&mut a, Btn::Right);
     assert_eq!(card(&d), (false, true));
-    for _ in QuickRow::FastForwardSound.position(&[])..QuickRow::Rumble.position(&[]) {
+    let hidden = a.hidden_rows();
+    for _ in QuickRow::FastForwardSound.position(&hidden)..QuickRow::Rumble.position(&hidden) {
         press(&mut a, Btn::Down);
     }
     press(&mut a, Btn::Right);

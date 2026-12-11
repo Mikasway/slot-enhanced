@@ -261,6 +261,7 @@ fn a_card_from_before_the_settings_keeps_all_its_values() {
             show_titles: false,
             pixel_ui: false,
             boot_screen: String::new(),
+            pixel_wallpapers_given: false,
             left_stick_dpad: true,
             lid_off_min: None,
             wifi_off: false,
@@ -280,6 +281,7 @@ fn a_card_from_before_the_settings_keeps_all_its_values() {
             gb_core: Core::Mgba,
             recents: Vec::new(),
             favorites: Vec::new(),
+            finished: Vec::new(),
             shelf: None,
             shelf_cart: None,
             ..SlotState::default()
