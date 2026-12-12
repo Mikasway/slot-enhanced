@@ -14,6 +14,7 @@ Places stay as the GBA board has them, because slot draws over them:
 - the core sockets at y 89..135: one emulator between x 203..267, two at 149..213 and 257..321.
 """
 
+import math
 import random
 from pathlib import Path
 
@@ -234,7 +235,8 @@ def shade(rgb, by):
     return tuple(max(0, min(255, c + by)) for c in rgb) + (255,)
 
 
-def housing(path, outer, base, board_shape, wall=9, inner=None, bosses=(), ridges=(), extra=None):
+def housing(path, outer, base, board_shape, wall=9, inner=None, bosses=(), ridges=(), extra=None,
+            trim=None):
     """The housing: its outline, a raised wall all round, the floor inside, the board's shadow on
     it, screw bosses (they show through the board's holes) and grip ridges on the wall."""
     size = (W * S, H * S)
@@ -250,6 +252,9 @@ def housing(path, outer, base, board_shape, wall=9, inner=None, bosses=(), ridge
     lit = Image.new("RGBA", size, shade(base, 18))
     lit2 = Image.new("RGBA", size, shade(base, 10))
     im.paste(Image.composite(lit, lit2, noise.point(lambda v: 255 if v > 128 else 0)), (0, 0), om)
+    if trim:
+        # A rim of its own colour, the body's metal or trim, round a floor of the body's.
+        im.paste(Image.new("RGBA", size, trim + (255,)), (0, 0), om)
     floor = Image.new("RGBA", size, shade(base, -8))
     im.paste(floor, (0, 0), im_)
 
@@ -259,7 +264,7 @@ def housing(path, outer, base, board_shape, wall=9, inner=None, bosses=(), ridge
     inner_edge = im_.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(5))
     im.paste(Image.new("RGBA", size, shade(base, -28)), (0, 0), Image.composite(inner_edge, Image.new("L", size, 0), im_))
     glow = ImageChops.subtract(erode(om, 1.5), erode(om, 3))
-    im.paste(Image.new("RGBA", size, shade(base, 34)), (0, 0), glow)
+    im.paste(Image.new("RGBA", size, shade(trim or base, 34)), (0, 0), glow)
 
     d = ImageDraw.Draw(im)
     for x0, y0, x1, y1 in ridges:
@@ -292,150 +297,254 @@ NEUTRAL = (128, 128, 128)
 
 
 def ps1():
-    b = Board(1994, (26, 84, 52), (14, 52, 32), (40, 108, 66), (226, 230, 214))
+    # As the PlayStation opens: the grey bottom tray, the power supply's brown board down the left,
+    # the PU-18 mainboard over the rest: bright green, the two grey pad and memory card connectors
+    # and the black block of the switches along the front (the top here), the back's AV and
+    # parallel ports below it.
+    b = Board(1994, (44, 138, 62), (30, 112, 46), (66, 164, 82), (236, 240, 232))
 
     def shape(md):
-        md.rounded_rectangle(sc((14, 12, 346, 184)), radius=6 * S, fill=255)
-        md.rectangle(sc((150, 12, 210, 18)), fill=0)
+        md.rounded_rectangle(sc((56, 14, 352, 192)), radius=3 * S, fill=255)
 
     b.outline(shape)
-    holes = ((24, 22), (336, 22), (24, 150), (336, 150))
-    for x, y in holes:
-        b.hole(x, y)
+
+    def hatched(x, y):
+        # The real board's screw pads: a hatched square round the hole.
+        for i in range(-9, 10, 3):
+            b.d.line(sc((x - 9, y + i, x + i, y - 9)), fill=(150, 196, 150, 255), width=1)
+            b.d.line(sc((x - i, y + 9, x + 9, y - i)), fill=(150, 196, 150, 255), width=1)
+        b.hole(x, y, 3.5)
+
+    holes = ((66, 182), (342, 182), (140, 40))
 
     # Copper first, parts on top.
-    b.bus(132, 56, 196, 40, 6)
-    b.bus(132, 120, 200, 150, 5)
-    b.bus(280, 54, 274, 96, 5, horizontal=False)
-    b.bus(40, 130, 60, 150, 5, horizontal=False)
-    b.bus(150, 22, 186, 44, 4, horizontal=False)
-    for y in range(24, 74, 7):
-        b.run([(282, y), (276, y), (270, y + 6), (230, y + 6)])
-    b.run([(24, 34), (24, 120), (40, 136)])
-    b.run([(52, 30), (52, 40), (58, 50)])
-    b.run([(140, 70), (190, 70), (196, 76)])
-    b.run([(140, 100), (186, 100), (192, 106)])
+    b.bus(132, 60, 142, 72, 6)
+    b.bus(132, 120, 196, 132, 5)
+    b.bus(186, 60, 204, 56, 4)
+    b.bus(276, 70, 284, 96, 4, horizontal=False)
+    for y in range(100, 140, 6):
+        b.run([(276, y), (282, y), (286, y + 4)])
+    for x in range(150, 190, 6):
+        b.run([(x, 100), (x, 140), (x + 4, 146)], 1.0)
+    b.run([(70, 150), (120, 150), (128, 158)])
+    b.run([(290, 150), (330, 150), (336, 156)])
 
-    # The title chip: the main CPU, a big QFP.
-    b.qfp(ROM, (20, 22, 28))
-    b.silk_box((ROM[0] - 6, ROM[1] - 6, ROM[2] + 6, ROM[3] + 6))
-    b.text(ROM[0] - 6, ROM[1] - 14, "IC103", 5)
+    # The front edge: the two grey pad and memory card connectors, the switches' black block.
+    for x0 in (66, 162):
+        b.d.rectangle(sc((x0 + 1, 15, x0 + 63, 37)), fill=(0, 0, 0, 90))
+        b.d.rectangle(sc((x0, 14, x0 + 62, 36)), fill=(176, 178, 182, 255), outline=(120, 122, 128, 255), width=S)
+        b.d.rectangle(sc((x0 + 18, 14, x0 + 44, 30)), fill=(150, 152, 158, 255))
+        b.d.rectangle(sc((x0 + 28, 18, x0 + 34, 30)), fill=(60, 60, 66, 255))
+        for hx in (x0 + 7, x0 + 55):
+            b.d.ellipse(sc((hx - 3, 26, hx + 3, 32)), fill=(110, 112, 118, 255))
+    b.text(68, 44, "CN502", 4.5)
+    b.d.rectangle(sc((251, 15, 349, 39)), fill=(0, 0, 0, 90))
+    b.d.rectangle(sc((250, 14, 348, 38)), fill=(22, 22, 24, 255))
+    for x0 in (254, 286, 318):
+        b.d.rectangle(sc((x0, 18, x0 + 26, 32)), fill=(40, 40, 44, 255), outline=(70, 70, 76, 255), width=1)
+        b.d.rectangle(sc((x0 + 10, 30, x0 + 16, 38)), fill=(190, 192, 196, 255))
+    b.d.rectangle(sc((236, 18, 246, 30)), fill=(236, 236, 232, 255))
+    b.d.rectangle(sc((239, 20, 243, 25)), fill=(120, 120, 120, 255))
 
-    # GPU, video RAM, main RAM, sound, CD controller.
-    b.qfp((214, 22, 266, 68), (24, 26, 30))
-    b.text(214, 76, "IC203", 5)
-    b.tsop((286, 24, 336, 38))
-    b.tsop((286, 48, 336, 62))
-    b.text(286, 72, "IC106  IC107", 5)
-    b.qfp((290, 92, 334, 132), (26, 26, 30))
-    b.text(290, 140, "IC305", 5)
-    b.qfp((24, 40, 48, 64), (28, 28, 32))
-    b.text(22, 74, "IC732", 5)
-    b.crystal(148, 116)
-    b.text(148, 128, "X101", 5)
-    b.can(30, 98, 8)
-    b.can(30, 118, 6, (24, 24, 26))
-    b.can(176, 30, 6)
-    b.can(280, 104, 5, (24, 24, 26))
+    # The title chip: the CPU, the biggest QFP.
+    b.qfp(ROM, (22, 24, 28))
+    b.text(ROM[0], ROM[1] - 7, "IC103", 4.5)
 
-    # The edge, toward the front ports: pad and memory card, AV out, power.
-    b.header((22, 164, 118, 178), 14)
-    b.text(22, 160, "CN1  PAD / CARD", 5, anchor="ls")
-    b.d.rectangle(sc((136, 164, 192, 180)), fill=(150, 152, 158, 255), outline=(96, 98, 104, 255), width=S)
-    b.d.rectangle(sc((142, 168, 186, 176)), fill=(32, 32, 36, 255))
-    b.text(136, 160, "AV", 5, anchor="ls")
-    b.header((298, 164, 336, 178), 4, (232, 228, 214))
-    b.text(298, 160, "PWR", 5, anchor="ls")
+    # The GPU and the RAMs beside it, the sound and CD chips, four RAMs in a block.
+    b.qfp((144, 54, 186, 94), (24, 26, 30))
+    b.text(150, 72, "CXD8561Q", 4, (150, 154, 160))
+    b.text(144, 98, "IC203", 4.5)
+    b.tsop((204, 46, 238, 72))
+    b.tsop((244, 46, 276, 72))
+    b.text(204, 78, "IC201  IC202", 4.5)
+    for x0, y0 in ((286, 50), (318, 50), (286, 92), (318, 92)):
+        b.tsop((x0, y0, x0 + 26, y0 + 34))
+    b.text(286, 132, "IC106  IC107", 4.5)
+    b.qfp((290, 142, 326, 176), (26, 26, 30))
+    b.text(296, 158, "CXD2545Q", 3.5, (150, 154, 160))
+    b.text(290, 180, "IC701", 4.5)
+    b.crystal(70, 158)
 
-    b.sprinkle((140, 22, 206, 66), 12)
-    b.sprinkle((300, 142, 340, 158), 6)
-    b.sprinkle((18, 84, 56, 150), 12)
+    # The silver electrolytic caps by the front, and the rest dotted about.
+    for x in (150, 162, 174, 186):
+        b.can(x, 46, 5, (196, 198, 204))
+    for x, y, r in ((76, 140, 3), (136, 168, 5), (190, 176, 4), (282, 176, 4), (338, 140, 4)):
+        b.can(x, y, r, (40, 40, 46))
+    b.d.rectangle(sc((62, 172, 70, 190)), fill=(236, 236, 232, 255))
+    b.text(72, 190, "CN602", 4.5, anchor="ls")
+    b.zif((100, 182, 132, 190))
+    b.zif((236, 182, 276, 190))
+    b.text(236, 180, "CN702", 4.5, anchor="ls")
+
+    # The silk: the board's number, PU-18, the ruler and the letters down the edge.
+    b.text(84, 158, "1-664-537-52", 8, anchor="ls")
+    b.text(96, 172, "PU-18", 9, anchor="ls")
+    b.text(140, 190, "0 1 2 3 4 5 6 7 8 9", 5, anchor="ls")
+    for i, c in enumerate("ABCDEFGH"):
+        b.text(348, 182 - i * 9, c, 5, anchor="rs")
+    b.d.ellipse(sc((178, 104, 190, 116)), outline=(236, 240, 232, 255), width=S // 2 or 1)
+    b.text(184, 110, "A", 6, anchor="mm")
+
+    b.sprinkle((62, 40, 100, 46), 4)
+    b.sprinkle((196, 84, 284, 98), 6)
+    b.sprinkle((140, 104, 196, 140), 10)
     b.sprinkle((196, 164, 290, 180), 8)
-    b.sprinkle((140, 132, 196, 158), 8)
+    for x, y in holes:
+        hatched(x, y)
     silk_logo(b)
     b.finish(ROOT / "assets/ps1_board.png")
 
-    # The console's own housing, open: grey plastic, the front with its pad and card ports.
     def outer(md):
-        md.rounded_rectangle(sc((1, 1, 359, 211)), radius=16 * S, fill=255)
+        md.rounded_rectangle(sc((1, 1, 359, 211)), radius=14 * S, fill=255)
 
     def inner(md):
-        md.rounded_rectangle(sc((9, 8, 351, 189)), radius=10 * S, fill=255)
+        md.rounded_rectangle(sc((7, 7, 353, 200)), radius=9 * S, fill=255)
 
-    def front(d, base):
-        for x0 in (26, 214):
-            # The memory card slot, then the pad port beside it.
-            d.rounded_rectangle(sc((x0, 194, x0 + 40, 200)), radius=2 * S, fill=shade(base, -120))
-            d.line(sc((x0, 201, x0 + 40, 201)), fill=shade(base, 30), width=S // 2 or 1)
-            d.rounded_rectangle(sc((x0 + 50, 192, x0 + 112, 205)), radius=5 * S, fill=shade(base, -110))
-            d.rounded_rectangle(sc((x0 + 54, 195, x0 + 108, 202)), radius=3 * S, fill=shade(base, -60))
-        d.ellipse(sc((172, 196, 180, 204)), fill=shade(base, -60))
-        d.ellipse(sc((173.5, 197.5, 178.5, 202.5)), fill=(70, 150, 90, 255))
+    def parts(d, base):
+        # The front, above the board: each player's white shutter over its connector.
+        for x0 in (66, 162):
+            d.rectangle(sc((x0 + 4, 2, x0 + 58, 12)), fill=(226, 226, 222, 255), outline=(150, 150, 146, 255), width=S)
+            d.rectangle(sc((x0 + 10, 5, x0 + 52, 9)), fill=(70, 70, 74, 255))
 
-    housing(ROOT / "assets/ps1_interior.png", outer, (196, 193, 186), shape, inner=inner,
-            bosses=holes + ((20, 176), (340, 176)), extra=front)
+        # The back, below the board: AV out and the three jacks, the parallel port.
+        d.rectangle(sc((120, 192, 190, 210)), fill=(150, 152, 156, 255), outline=(96, 98, 104, 255), width=S)
+        d.rectangle(sc((126, 197, 156, 205)), fill=(30, 30, 34, 255))
+        for i, c in enumerate(((214, 190, 60), (230, 230, 226), (200, 50, 46))):
+            x = 166 + i * 8
+            d.ellipse(sc((x - 3, 198, x + 3, 204)), fill=c + (255,))
+        d.rectangle(sc((220, 192, 300, 210)), fill=(26, 26, 30, 255))
+        d.rectangle(sc((226, 197, 294, 205)), fill=(60, 60, 66, 255))
+        for x in range(229, 292, 4):
+            d.rectangle(sc((x, 199, x + 1.5, 203)), fill=(200, 170, 80, 255))
+
+        # The power supply: a brown board down the left, its big parts seen from above.
+        d.rounded_rectangle(sc((9, 12, 52, 194)), radius=2 * S, fill=(150, 98, 46, 255))
+        d.rectangle(sc((9, 12, 52, 194)), outline=(110, 70, 30, 255), width=S)
+        d.ellipse(sc((14, 18, 46, 50)), fill=(30, 30, 34, 255))
+        d.ellipse(sc((19, 23, 41, 45)), fill=(176, 178, 184, 255))
+        d.line(sc((23, 34, 37, 34)), fill=(120, 122, 128, 255), width=S)
+        d.line(sc((30, 27, 30, 41)), fill=(120, 122, 128, 255), width=S)
+        d.ellipse(sc((24, 54, 44, 68)), fill=(220, 150, 110, 255), outline=(150, 90, 60, 255), width=S)
+        d.ellipse(sc((29, 57, 39, 65)), fill=(190, 120, 80, 255))
+        d.rectangle(sc((13, 72, 48, 104)), fill=(26, 26, 30, 255))
+        d.rectangle(sc((17, 76, 44, 100)), fill=(40, 40, 46, 255))
+        for y in range(80, 98, 3):
+            d.line(sc((18, y, 43, y)), fill=(200, 126, 60, 255), width=S // 2 or 1)
+        for x, y, r, c in ((20, 116, 6, (30, 30, 34)), (38, 114, 6, (30, 30, 34)),
+                           (22, 132, 4, (36, 60, 140)), (40, 160, 4, (36, 60, 140)),
+                           (18, 172, 3, (30, 30, 34))):
+            d.ellipse(sc((x - r, y - r, x + r, y + r)), fill=c + (255,))
+            d.ellipse(sc((x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6)), fill=(170, 172, 178, 255))
+        d.rectangle(sc((28, 138, 46, 156)), fill=(236, 236, 232, 255), outline=(160, 160, 156, 255), width=S)
+        d.rectangle(sc((33, 143, 41, 151)), fill=(250, 250, 248, 255))
+        for x, y in ((14, 150), (16, 182), (30, 178), (44, 180)):
+            d.rectangle(sc((x, y, x + 7, y + 2.5)), fill=(214, 196, 150, 255))
+            d.line(sc((x + 2, y, x + 2, y + 2.5)), fill=(150, 60, 40, 255), width=1)
+        d.ellipse(sc((38, 186, 44, 192)), fill=(40, 200, 90, 255))
+        d.rectangle(sc((48, 120, 58, 134)), fill=(236, 232, 220, 255))
+
+    housing(ROOT / "assets/ps1_interior.png", outer, (186, 186, 184), shape, inner=inner,
+            bosses=holes, extra=parts)
 
 
 def psp():
-    b = Board(2004, (22, 58, 74), (12, 36, 48), (34, 80, 98), (214, 222, 226))
+    # As the PSP opens from the back: the silver-rimmed body, flat along the top and bottom, its
+    # ends bowed; the teal mainboard over the left and across the top, the UMD drive below it,
+    # the black frame of the buttons down the right.
+    b = Board(2004, (58, 124, 128), (40, 100, 106), (76, 146, 150), (226, 236, 236))
 
     def shape(md):
-        md.rounded_rectangle(sc((20, 30, 340, 182)), radius=76 * S, fill=255)
+        md.rounded_rectangle(sc((16, 34, 284, 150)), radius=4 * S, fill=255)
+        md.rounded_rectangle(sc((16, 34, 306, 74)), radius=4 * S, fill=255)
+        md.rounded_rectangle(sc((16, 34, 150, 180)), radius=4 * S, fill=255)
 
     b.outline(shape)
-    holes = ((104, 38), (256, 38), (104, 174), (256, 174))
+    holes = ((26, 44), (296, 44), (26, 170))
     for x, y in holes:
         b.hole(x, y, 3.5)
 
     b.bus(132, 66, 146, 52, 4)
-    b.bus(132, 118, 198, 132, 5)
-    b.bus(48, 142, 60, 158, 5, horizontal=False)
-    b.run([(30, 96), (30, 124), (40, 134)])
-    b.run([(150, 152), (196, 152), (200, 148)])
-    b.run([(262, 64), (268, 70), (268, 78)])
+    b.bus(132, 118, 196, 126, 5)
+    b.bus(40, 100, 56, 140, 5, horizontal=False)
+    b.run([(30, 60), (30, 90), (40, 100)])
+    b.run([(150, 140), (180, 140), (186, 146)])
+    for x in range(204, 270, 8):
+        b.run([(x, 76), (x, 80)], 1.0)
 
     # The title chip: the system chip, a BGA with no legs.
     b.bga(ROM, (30, 32, 36))
     b.text(ROM[0], ROM[1] - 8, "IC1001", 5)
 
-    # Memory beside it, the shield over the radio, flex connectors.
-    b.bga((146, 36, 182, 64), (36, 38, 42))
-    b.text(146, 70, "IC2001", 5)
-    b.shield((200, 34, 262, 74), "WLAN")
-    b.bga((66, 148, 96, 170), (34, 36, 40))
-    b.bga((28, 94, 46, 118), (36, 38, 42))
-    b.zif((270, 50, 312, 60))
-    b.text(270, 46, "CN3", 5, anchor="ls")
-    b.zif((130, 166, 190, 176))
-    b.text(130, 162, "CN1  LCD", 5, anchor="ls")
-    b.zif((210, 168, 250, 176))
-    b.crystal(186, 72, 10, 4)
+    # Memory beside it, the shield over the radio, the gold pads and the flex connectors.
+    b.bga((144, 86, 184, 120), (36, 38, 42))
+    b.text(144, 78, "IC2001", 5)
+    b.shield((204, 38, 258, 72), "WLAN")
+    b.zif((140, 44, 196, 52))
+    b.text(140, 40, "CN4001", 5, anchor="ls")
+    b.zif((264, 50, 300, 58))
+    for x, y in ((100, 40), (114, 40)):
+        b.d.rectangle(sc((x, y, x + 9, y + 7)), fill=(200, 140, 80, 255))
+    b.bga((24, 58, 48, 82), (36, 38, 42))
+    b.crystal(150, 70, 10, 4)
+    b.d.rectangle(sc((146, 130, 194, 141)), fill=(236, 238, 236, 255))
+    b.text(148, 133, "1-871-690-41", 4, (80, 84, 86))
+    for x0, x1 in ((24, 46), (54, 70)):
+        b.d.rectangle(sc((x0, 146, x1, 160)), fill=(20, 20, 22, 255))
+        b.d.rectangle(sc((x0 + 2, 156, x1 - 2, 160)), fill=(200, 140, 80, 255))
 
-    b.sprinkle((100, 144, 200, 180), 14)
-    b.sprinkle((28, 70, 56, 140), 12)
-    b.sprinkle((200, 164, 260, 180), 6)
-    b.sprinkle((186, 36, 198, 66), 4)
-    silk_logo(b)
+    b.sprinkle((74, 144, 146, 160), 8)
+    b.sprinkle((24, 90, 56, 140), 12)
+    b.sprinkle((140, 56, 200, 80), 6)
+    b.sprinkle((186, 128, 284, 148), 8)
+    b.text(80, 177, "2026", 11, anchor="ls")
+    b.text(112, 178, "Slot.", 17, anchor="ls")
     b.finish(ROOT / "assets/psp_board.png")
 
-    # The handheld's own outline: the long rounded body, the shoulder buttons over its corners.
+    def body(md, inset=0):
+        i = inset
+        md.rounded_rectangle(sc((10 + i, 26 + i, 350 - i, 188 - i)), radius=(22 - i) * S, fill=255)
+        md.ellipse(sc((2 + i, 40 + i, 50 - i, 174 - i)), fill=255)
+        md.ellipse(sc((310 + i, 40 + i, 358 - i, 174 - i)), fill=255)
+
     def outer(md):
-        md.rounded_rectangle(sc((2, 12, 358, 200)), radius=94 * S, fill=255)
-        md.rounded_rectangle(sc((46, 4, 120, 30)), radius=8 * S, fill=255)
-        md.rounded_rectangle(sc((240, 4, 314, 30)), radius=8 * S, fill=255)
+        body(md)
+        md.rectangle(sc((148, 20, 212, 27)), fill=255)
 
     def inner(md):
-        md.rounded_rectangle(sc((12, 22, 348, 190)), radius=84 * S, fill=255)
+        body(md, 6)
 
-    def trim(d, base):
-        # The shoulder buttons are grey, set apart from the body by a seam.
-        for x0, x1 in ((46, 120), (240, 314)):
-            d.rounded_rectangle(sc((x0, 4, x1, 16)), radius=6 * S, fill=(92, 94, 100, 255))
-            d.line(sc((x0 + 6, 6, x1 - 6, 6)), fill=(150, 152, 158, 255), width=S // 2 or 1)
-        d.rounded_rectangle(sc((2, 12, 358, 200)), radius=94 * S, outline=(110, 112, 118, 255), width=S)
+    def parts(d, base):
+        silver, steel = (196, 198, 202, 255), (150, 152, 158, 255)
+        # The silver rim round the body, and the port at the top.
+        d.rectangle(sc((148, 20, 212, 27)), fill=silver)
+        d.rectangle(sc((170, 22, 190, 27)), fill=(40, 40, 44, 255))
+        # The UMD drive: its steel plate, the lens on its sled, the gear that drives it.
+        d.rectangle(sc((150, 140, 292, 186)), fill=steel)
+        d.rectangle(sc((150, 140, 292, 186)), outline=(110, 112, 118, 255), width=S)
+        d.line(sc((160, 172, 286, 172)), fill=(90, 92, 98, 255), width=S)
+        d.line(sc((160, 175, 286, 175)), fill=(210, 212, 216, 255), width=S // 2 or 1)
+        d.rectangle(sc((214, 150, 246, 170)), fill=(40, 40, 44, 255))
+        d.ellipse(sc((222, 152, 238, 168)), fill=(70, 60, 50, 255))
+        d.ellipse(sc((226, 156, 234, 164)), fill=(120, 140, 200, 255))
+        d.ellipse(sc((166, 150, 190, 174)), fill=(232, 234, 236, 255), outline=(150, 152, 158, 255), width=S)
+        for k in range(12):
+            a = k * math.pi / 6
+            d.line(sc((178, 162, 178 + 12 * math.cos(a), 162 + 12 * math.sin(a))), fill=(190, 192, 196, 255), width=1)
+        d.ellipse(sc((174, 158, 182, 166)), fill=(110, 112, 118, 255))
+        # The orange flex from the board to the lens.
+        d.polygon([sc((214, 140)), sc((240, 140)), sc((240, 152)), sc((214, 152))], fill=(226, 150, 50, 255))
+        # The buttons' black frame down the right, its ribs and the drive's latch well.
+        d.rectangle(sc((286, 76, 344, 184)), fill=(20, 20, 22, 255))
+        d.rectangle(sc((296, 90, 334, 150)), fill=(10, 10, 12, 255), outline=(48, 48, 52, 255), width=S)
+        for y in range(96, 148, 10):
+            d.line(sc((300, y, 330, y)), fill=(40, 40, 44, 255), width=S)
+        d.rectangle(sc((306, 160, 330, 176)), fill=(36, 36, 40, 255))
+        # The strap hole, bottom left.
+        d.rounded_rectangle(sc((14, 172, 46, 186)), radius=6 * S, fill=silver)
+        d.rounded_rectangle(sc((18, 175, 42, 183)), radius=4 * S, fill=(14, 14, 16, 255))
 
     housing(ROOT / "assets/psp_interior.png", outer, (30, 30, 34), shape, inner=inner,
-            bosses=holes, extra=trim)
+            bosses=holes, extra=parts, trim=(196, 198, 202))
 
 
 def fingers(b, y0, y1, n, x0=30, x1=330, gold=(201, 150, 62)):

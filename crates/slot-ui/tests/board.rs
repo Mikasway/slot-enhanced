@@ -487,8 +487,10 @@ fn every_console_opens_on_its_own_board_with_the_title_chip_where_the_gba_has_it
         // The title chip is dark for the light marking, the sockets' spots are the board.
         let [r, g, b] = rgb(face, ROM_X + 4, ROM_Y + ROM_H - 4);
         assert!(r < 60 && g < 60 && b < 60, "{p:?}: the title chip is not dark");
-        for x in [180, 235, 290] {
-            assert!(alpha(face, x, 112) > 200, "{p:?}: no board under a core socket");
+        // The Super Nintendo has two emulators side by side, the others one in the middle.
+        let sockets: &[u32] = if *p == Platform::Snes { &[180, 290] } else { &[235] };
+        for x in sockets {
+            assert!(alpha(face, *x, 112) > 200, "{p:?}: no board under a core socket");
         }
     }
     for (i, a) in faces.iter().enumerate() {
