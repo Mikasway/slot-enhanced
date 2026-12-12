@@ -8,14 +8,12 @@ Pour les Anbernic H700 : RG34XXSP, RG35XXH, RG35XXSP…
 </p>
 
 <p align="center">
-<a href="https://github.com/Mikasway/floppy/releases/latest"><img src="https://img.shields.io/github/v/release/Mikasway/floppy?style=for-the-badge&label=version&color=7a5fd0" alt="Dernière version"></a>
-<a href="https://github.com/Mikasway/floppy/releases"><img src="https://img.shields.io/github/downloads/Mikasway/floppy/total?style=for-the-badge&color=3f8f62" alt="Téléchargements"></a>
 <img src="https://img.shields.io/badge/H700-RG34XXSP%20·%20RG35XXH%20·%20RG35XXSP-555?style=for-the-badge" alt="Consoles">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-c0392b?style=for-the-badge" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/Mikasway/floppy/releases/latest"><b>⬇ Télécharger</b></a> ·
+<a href="https://github.com/Mikasway/floppy/releases"><b>Versions Floppy</b></a> ·
 <a href="#-nouveau--la-synchro-entre-consoles"><b>Synchro</b></a> ·
 <a href="#-nouveau--le-mode-pixel"><b>Mode pixel</b></a> ·
 <a href="#installation"><b>Installer</b></a> ·
@@ -34,8 +32,8 @@ Merci à [slot.](https://github.com/slot-cfw/slot) pour l'idée de départ : on 
 de là, avec toutes les nouveautés ci-dessous.
 
 > [!NOTE]
-> La synchro, le mode pixel, les fonds d'écran et les écrans de démarrage arrivent avec la
-> **prochaine version** : la release actuelle ne les contient pas encore.
+> La première version publique sous le nom **Floppy** sera disponible dans les [releases](https://github.com/Mikasway/floppy/releases).
+> Si la liste est vide, aucune archive prête à installer n’est disponible.
 
 ## 🔗 Nouveau : la synchro entre consoles
 
@@ -169,8 +167,10 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
 
 ## Installation
 
+Pour passer d’une ancienne installation à Floppy, effectue la première mise à jour par carte SD. Les anciens clients ne reconnaissent pas le nom des nouvelles archives.
+
 1. Télécharge `floppy-vX.Y.Z-h700.zip` dans les
-   [releases](https://github.com/Mikasway/floppy/releases/latest).
+   [releases](https://github.com/Mikasway/floppy/releases).
 2. Copie le contenu du zip à la racine de la carte SD (par-dessus slot v1.16.0 ou slot-enhanced) : tes jeux,
    sauvegardes et réglages sont gardés.
 3. Range tes jeux dans `Games/<CONSOLE>` (voir le tableau), puis lance la console.
@@ -296,9 +296,9 @@ indépendant, sans lien avec les auteurs de slot. ni avec Anbernic.
 
 ## Développement
 
-- Construire et publier une release : `tools/make-release.sh VERSION` produit le zip et
+- Construire et publier une release : `tools/make-release.sh VERSION [BASE]` produit le zip et
   `versions.json` ; une branche `release-vVERSION` qui les contient est publiée par le workflow
-  *Publish release*, puis supprimée.
+  *Publish release*, puis supprimée. Avant la première publication, indique en deuxième argument le dossier ou le ZIP de base local. Ajoute aussi `release-notes.md` à la branche de publication.
 - Refaire les listes de photos d'étiquettes : pousser une branche `cart-labels-*` ; le workflow
   *Cart label lists* lance `tools/make-cart-labels.py` et y ajoute les listes et des photos
   d'exemple pour vérifier les découpes.

@@ -11,9 +11,6 @@
 # The official slot v1.16.0 release gives every file of slot's own (mGBA, gpSP, Gambatte, the
 # web server...): an update replaces System/ with the zip's, so the zip must hold all of it.
 # Writes target-release/floppy-vVERSION-h700.zip and target-release/versions.json.
-# Consoles still on a slot-enhanced build only take a zip named slot-enhanced-vX.Y.Z-h700.zip:
-# if the latest release predates Floppy, the new one keeps that name, so they can reach the
-# first build that takes both. Every release after it is floppy-vX.Y.Z-h700.zip.
 # To publish them, push a branch release-vVERSION holding those two files and a
 # release-notes.md: .github/workflows/publish-release.yml makes the release vVERSION on main
 # from them and deletes the branch.
@@ -34,20 +31,7 @@ OUT="$ROOT/target-release"
 rm -rf "$OUT"
 mkdir -p "$OUT/unpack"
 
-echo "the latest release"
-curl -fsSL -o "$OUT/latest.json" "https://github.com/$REPO/releases/latest/download/versions.json"
-case "$(sed -n 's/.*"zip": *"\([^"]*\)".*/\1/p' "$OUT/latest.json")" in
-slot-enhanced-*)
-	# The bridge itself has a legacy filename. Mark its manifest so the
-	# next build can tell it apart from pre-Floppy releases.
-	if grep -Eq '"floppy"[[:space:]]*:[[:space:]]*true' "$OUT/latest.json"; then
-		NAME="floppy-v$VERSION"
-	else
-		NAME="slot-enhanced-v$VERSION"
-		echo "bridge release: named $NAME"
-	fi ;;
-*) NAME="floppy-v$VERSION" ;;
-esac
+NAME="floppy-v$VERSION"
 TREE="$OUT/$NAME"
 
 echo "official slot v1.16.0"
@@ -56,7 +40,11 @@ unzip -q "$OUT/official.zip" -d "$OUT/unpack/official"
 mv "$OUT/unpack/official/slot-v1.16.0" "$TREE"
 
 if [ -z "$BASE" ]; then
-	echo "base: the latest release"
+	echo "base: the latest Floppy release"
+	curl -fsSL -o "$OUT/latest.json" "https://github.com/$REPO/releases/latest/download/versions.json" || {
+		echo "No release available. Supply a local base folder or zip as argument 2." >&2
+		exit 1
+	}
 	tag="$(sed -n 's/.*"tag": *"\([^"]*\)".*/\1/p' "$OUT/latest.json")"
 	zip="$(sed -n 's/.*"zip": *"\([^"]*\)".*/\1/p' "$OUT/latest.json")"
 	curl -fsSL -o "$OUT/base.zip" "https://github.com/$REPO/releases/download/$tag/$zip"

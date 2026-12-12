@@ -1,5 +1,5 @@
 # Publishes a Floppy release from a branch named release-vX.Y.Z holding its zip
-# (floppy-vX.Y.Z-h700.zip, or slot-enhanced-vX.Y.Z-h700.zip for the bridge release),
+# (floppy-vX.Y.Z-h700.zip),
 # versions.json and release-notes.md (made by tools/make-release.sh): the release vX.Y.Z is
 # created on main with those files,
 # then the branch is deleted. Nothing is built here.
@@ -24,9 +24,13 @@ jobs:
           set -eu
           tag="${GITHUB_REF_NAME#release-}"
           zip="floppy-${tag}-h700.zip"
-          [ -f "$zip" ] || zip="slot-enhanced-${tag}-h700.zip"
           test -f "$zip"
           test -f versions.json
+          test -f release-notes.md
+          if grep -qi "slot-enhanced" release-notes.md; then
+            echo "Use Floppy in the release notes." >&2
+            exit 1
+          fi
           grep -q "\"zip\": \"${zip}\"" versions.json
           grep -q "\"tag\": \"${tag}\"" versions.json
           if gh release view "$tag" > /dev/null 2>&1; then
