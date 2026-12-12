@@ -3220,7 +3220,7 @@ impl App {
     /// Asked every frame the menu is up, so it reads no folder: the name as it was picked.
     pub fn boot_screen_text(&self) -> String {
         match self.state.boot_screen.as_str() {
-            "" => "slot".to_string(),
+            "" => "Floppy".to_string(),
             crate::bootlogo::ORIGINAL_SCREEN => "Original".to_string(),
             name => name.to_string(),
         }
@@ -3267,7 +3267,7 @@ impl App {
         match self.panel {
             (720, 480) => "RG SP",
             (640, 480) => "RG35XXSP",
-            _ => "slot",
+            _ => "Floppy",
         }
     }
 
@@ -15231,7 +15231,7 @@ impl App {
                 "Plug in before updating BaseOS. A installs anyway.".into(),
             ),
             UpdateState::UpToDate => (
-                "slot is up to date".into(),
+                "Floppy is up to date".into(),
                 format!("{running} is the latest version."),
             ),
             UpdateState::CheckFailed => (

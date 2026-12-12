@@ -5,7 +5,7 @@ and the way labels are cut from those pictures come from Slot. for the TrimUI Br
 (https://github.com/LordNordyx/slot-brick, GPL-3.0), built by its brick/make-cart-labels.py.
 
 psp-umd-labels.txt, md-cart-labels.txt, md-jp-cart-labels.txt, sms-cart-labels.txt and
-gg-cart-labels.txt are slot-enhanced's, built from the same database by
+gg-cart-labels.txt are Floppy's, built from the same database by
 tools/make-cart-labels.py (adapted from Slot. for the TrimUI Brick's).
 
 The pictures themselves are fetched on the device and stay the property of their owners.

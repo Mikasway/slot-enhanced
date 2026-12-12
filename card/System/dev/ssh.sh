@@ -1,5 +1,5 @@
 #!/bin/sh
-# slot-enhanced: SSH into the console, for debugging it live. Off until the card holds
+# Floppy: SSH into the console, for debugging it live. Off until the card holds
 # Config/ssh/authorized_keys (the public keys allowed in, one per line): only those keys get in,
 # never a password. Started by launch_frontend.sh before each start of slot; it keeps running
 # across slot's restarts, and stops when Config/ssh/authorized_keys is gone.

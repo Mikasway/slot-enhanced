@@ -7,7 +7,7 @@ const TILE_H: f32 = 24.0;
 const SHRINK: f32 = 0.6;
 
 pub fn liner_face(w: u32, h: u32) -> UndoFace {
-    let word = word_ink("slot.", INK);
+    let word = word_ink("floppy.", INK);
     let (sin, cos) = (-0.35f32).sin_cos();
     let mut rgba = Vec::with_capacity((w * h * 4) as usize);
     for y in 0..h {

@@ -3,7 +3,7 @@
 
 Adapted from Slot. for the TrimUI Brick's brick/make-cart-labels.py
 (github.com/LordNordyx/slot-brick, GPL-3.0), which made the NES, Famicom, SNES and PlayStation
-lists slot-enhanced ships; this adds the PSP's UMDs and the Sega carts.
+lists Floppy ships; this adds the PSP's UMDs and the Sega carts.
 
 Fetch Missing Art finds a game in these lists by name and cuts its label out of LaunchBox's
 whole-cart (or disc) photo, so the console never downloads the 100 MB metadata itself.
@@ -41,7 +41,7 @@ CONSOLES = {
     'gg': ('Sega Game Gear', {**JAPAN, **AMERICAS, **EUROPE}, 'Cart - Front', 'cart'),
 }
 SAFE = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.')
-UA = {'User-Agent': 'slot-enhanced make-cart-labels'}
+UA = {'User-Agent': 'floppy make-cart-labels'}
 
 
 def metadata(path):

@@ -1,6 +1,7 @@
-# Publishes a slot-enhanced release from a branch named release-vX.Y.Z holding
-# slot-enhanced-vX.Y.Z-h700.zip, versions.json and release-notes.md (made by
-# tools/make-enhanced-release.sh): the release vX.Y.Z is created on main with those files,
+# Publishes a Floppy release from a branch named release-vX.Y.Z holding its zip
+# (floppy-vX.Y.Z-h700.zip, or slot-enhanced-vX.Y.Z-h700.zip for the bridge release),
+# versions.json and release-notes.md (made by tools/make-release.sh): the release vX.Y.Z is
+# created on main with those files,
 # then the branch is deleted. Nothing is built here.
 name: Publish release
 
@@ -22,14 +23,16 @@ jobs:
         run: |
           set -eu
           tag="${GITHUB_REF_NAME#release-}"
-          zip="slot-enhanced-${tag}-h700.zip"
+          zip="floppy-${tag}-h700.zip"
+          [ -f "$zip" ] || zip="slot-enhanced-${tag}-h700.zip"
           test -f "$zip"
           test -f versions.json
+          grep -q "\"zip\": \"${zip}\"" versions.json
           grep -q "\"tag\": \"${tag}\"" versions.json
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag is already published"
           else
             gh release create "$tag" "$zip" versions.json \
-              --target main --title "slot-enhanced ${tag#v}" --notes-file release-notes.md
+              --target main --title "Floppy ${tag#v}" --notes-file release-notes.md
           fi
           git push origin --delete "$GITHUB_REF_NAME"

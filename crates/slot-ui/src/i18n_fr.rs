@@ -395,9 +395,9 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
     ("Zoom Out", "Dézoomer"),
     ("just now", "à l'instant"),
     ("or later needed", "ou plus récent requis"),
-    ("slot is up to date", "slot est à jour"),
+    ("Floppy is up to date", "Floppy est à jour"),
     ("slot only plays GB, GBC and GBA", "Format non pris en charge"),
-    ("slot restarts when it is done.", "slot redémarre une fois terminé."),
+    ("Floppy restarts when it is done.", "Floppy redémarre une fois terminé."),
     ("Game Boy grey", "Game Boy gris"),
     ("Game Boy black", "Game Boy noir"),
     ("Game Boy Color clear", "Game Boy Color transparent"),
@@ -452,5 +452,5 @@ pub(crate) const TEMPLATES: &[(&str, &str)] = &[
     ("Same as Console {}", "Comme la console {}"),
     ("Same as {}", "Comme {}"),
     ("{} WANTS TO PLAY", "{} VEUT JOUER"),
-    ("slot on {}", "slot sur {}"),
+    ("Floppy on {}", "Floppy sur {}"),
 ];

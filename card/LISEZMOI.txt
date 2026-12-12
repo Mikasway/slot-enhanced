@@ -1,22 +1,23 @@
-slot-enhanced (base slot v1.16.0, build H700 : RG34XXSP, RG35XXH, RG35XXSP...)
+Floppy (construit sur slot v1.16.0, build H700 : RG34XXSP, RG35XXH, RG35XXSP...)
 Game Boy, Game Boy Color, GBA + NES, Super Nintendo, Mega Drive, Master System, Game Gear,
 PlayStation et PSP
 ==========================================================================================
 
 INSTALLATION
-Copie le contenu de ce dossier à la racine de ta carte SD slot, par-dessus l'installation
-v1.16.0 existante. System/slot est remplacé ; tes jeux, sauvegardes et réglages restent.
+Copie le contenu de ce dossier à la racine de ta carte SD, par-dessus l'installation
+slot v1.16.0 ou slot-enhanced existante.
+System/slot est remplacé ; tes jeux, sauvegardes et réglages restent.
 
 NOUVEAU : MODE PIXEL, FONDS D'ÉCRAN, ÉCRAN DE DÉMARRAGE
   Mode pixel (Réglages > Étagère > Mode pixel)
-    Tout le texte de slot passe en police pixel : menus, légendes, barre d'état, étiquettes.
-    slot redémarre tout seul quand on change ce réglage.
+    Tout le texte de Floppy passe en police pixel : menus, légendes, barre d'état, étiquettes.
+    Floppy redémarre tout seul quand on change ce réglage.
   Fonds d'écran (Réglages > Étagère > Fond d'écran)
     Six fonds pixel art : Cosmos, Crépuscule, Désert, Forêt, Montagnes, Ville la nuit.
-    slot les pose une fois dans Wallpapers/ ; supprimés, ils ne reviennent pas. Tes propres
+    Floppy les pose une fois dans Wallpapers/ ; supprimés, ils ne reviennent pas. Tes propres
     .png vont dans Wallpapers/ (720 x 480 sur RG34XXSP, 640 x 480 sur RG35XX).
   Écran de démarrage (Réglages > Système > Écran de démarrage)
-    slot (le logo de slot), Original (le logo d'origine de la console, gardé de côté) ou
+    Floppy (le logo de Floppy), Original (le logo d'origine de la console, gardé de côté) ou
     l'un des écrans pixel : Pixel Aube, Pixel Nuit, Pixel Cosmos, Pixel Rétro.
     Il s'affiche au prochain allumage. Pour ajouter les tiens : un .bmp 24 bits dans un
     dossier Bootscreens/ à la racine de la carte (pas dans System/, qu'une mise à jour
@@ -79,15 +80,15 @@ BIOS
 
 PSP : PPSSPP D'ANBERNIC (INCLUS)
   Les jeux PSP passent par le PPSSPP de l'OS Anbernic (System/PPSSPP/), qui utilise le GPU :
-  insérer l'UMD ferme slot et ouvre le jeu dans PPSSPP. Pour revenir à slot : MENU, puis
+  insérer l'UMD ferme Floppy et ouvre le jeu dans PPSSPP. Pour revenir à Floppy : MENU, puis
   le dernier bouton du menu de PPSSPP, Quitter.
   En jeu : SELECT + R1 sauvegarde un état, SELECT + L1 le recharge, R2 maintenu = avance
-  rapide. Le filtre choisi dans slot (LCD 1x, LCD PSP) s'applique aussi dans PPSSPP.
+  rapide. Le filtre choisi dans Floppy (LCD 1x, LCD PSP) s'applique aussi dans PPSSPP.
   Sauvegardes et réglages : Saves/PSP (SAVEDATA, SYSTEM/ppsspp.ini, SYSTEM/controls.ini),
   les mêmes que ceux du cœur de secours ; une mise à jour n'y touche pas.
   Pilote GPU : PPSSPP essaie d'abord celui d'Anbernic s'il est dans System/PPSSPP/lib/gl/
   (fichier propriétaire, non publié : voir le LISEZMOI de ce dossier), sinon celui de BaseOS.
-  S'il ne peut démarrer avec aucun, il crée System/PPSSPP/broken et slot rejoue les jeux PSP
+  S'il ne peut démarrer avec aucun, il crée System/PPSSPP/broken et Floppy rejoue les jeux PSP
   sur son cœur intégré (lent) ; supprime ce fichier pour réessayer. Journal : Logs/external.log.
   Pas de retour arrière sur PSP ni PS1 (états trop gros). Sur NES/SNES il est désactivé
   par défaut : menu en jeu > Réglages > Jeu > Retour arrière.
@@ -98,10 +99,10 @@ PERFORMANCES
   au menu.
 
 MISES À JOUR
-  Réglages > Système > Mises à jour cherche les nouvelles versions de slot-enhanced sur
-  https://github.com/Mikasway/slot-enhanced/releases (Wi-Fi requis), et celles de BaseOS sur
+  Réglages > Système > Mises à jour cherche les nouvelles versions de Floppy sur
+  https://github.com/Mikasway/floppy/releases (Wi-Fi requis), et celles de BaseOS sur
   le canal officiel. Les mises à jour du slot officiel ne sont plus proposées : elles
-  remplaceraient slot-enhanced et effaceraient les cœurs ajoutés.
+  remplaceraient Floppy et effaceraient les cœurs ajoutés.
   Une mise à jour remplace tout le dossier System/ : n'y range rien à toi.
   Sans rien demander, sur l'étagère et avec le Wi-Fi déjà connecté, la console regarde
   s'il y a une nouvelle version peu après le démarrage puis toutes les 6 heures, et la
@@ -132,7 +133,7 @@ CHEATS
 
 LANGUE
   L'interface est en français par défaut. Réglages > Système > Langue : Français / English
-  (slot redémarre tout seul pour redessiner les textes ; en jeu, le changement s'applique
+  (Floppy redémarre tout seul pour redessiner les textes ; en jeu, le changement s'applique
   au prochain démarrage).
 
 COMMANDES EN JEU (CONSOLES DE SALON)
@@ -152,7 +153,9 @@ COMMANDES EN JEU (CONSOLES DE SALON)
   Master System / Game Gear : B/A = boutons 1/2, START = Pause/Start.
 
 CRÉDITS ET LICENCES
-  - slot par Brandon T. Kowalski (GPL-3.0).
+  - slot par Brandon T. Kowalski (GPL-3.0) : Floppy est construit sur slot v1.16.0. Il
+    s'appelait slot-enhanced ; il a pris son propre nom parce qu'il ajoute d'autres consoles,
+    comme l'auteur de slot le demande aux forks. Projet non officiel, sans lien avec lui.
   - PS1/SNES : d'après le fork gmaster1998/slot.ps1.
   - Moules des cartouches NES/Famicom, SNES, Mega Drive, Master System et Game Gear, et choix
     de la forme et de la couleur par jeu : slot. for Android de Baggio94
@@ -169,5 +172,5 @@ CRÉDITS ET LICENCES
     System/licenses/ppsspp.source.txt.
   - Police du mode pixel : Jersey 10 (The Soft Type Project, SIL OFL 1.1), modifiée et
     renommée « Slot Pixel ».
-  - Fonds d'écran et écrans de démarrage pixel art : dessinés pour slot-enhanced
+  - Fonds d'écran et écrans de démarrage pixel art : dessinés pour Floppy
     (tools/pixel-art/make_art.py).

@@ -1,7 +1,7 @@
-# PPSSPP for slot-enhanced
+# PPSSPP for Floppy
 
 `ppsspp_libretro.so` is built from PPSSPP v1.20.4 (`build.sh`) with one fix,
-`slot-enhanced.patch`: `retro_unload_game` and `retro_reset` wait for PPSSPP's boot thread
+`floppy.patch`: `retro_unload_game` and `retro_reset` wait for PPSSPP's boot thread
 before freeing the PSP's memory, so ejecting or resetting a game in its first seconds no longer
 crashes the frontend.
 

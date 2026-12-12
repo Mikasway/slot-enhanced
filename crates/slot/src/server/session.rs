@@ -420,17 +420,17 @@ mod rename_tests {
 
     #[test]
     fn a_renamed_responder_reprints_the_receipt_with_its_new_name() {
-        let responder = Responder::named("slot");
-        let mut paper = code("SLOT.LOCAL");
+        let responder = Responder::named("floppy");
+        let mut paper = code("FLOPPY.LOCAL");
         assert!(renamed(&mut paper, Some(responder.host())).is_none());
-        responder.rename("slot-2");
+        responder.rename("floppy-2");
         let text = renamed(&mut paper, Some(responder.host())).unwrap();
-        assert_eq!(text.host.as_deref(), Some("SLOT-2.LOCAL"));
+        assert_eq!(text.host.as_deref(), Some("FLOPPY-2.LOCAL"));
         assert_eq!(
             (text.ip.as_str(), text.pin.as_str()),
             ("192.168.4.77", "1234")
         );
-        assert_eq!(paper, code("SLOT-2.LOCAL"));
+        assert_eq!(paper, code("FLOPPY-2.LOCAL"));
         assert!(
             renamed(&mut paper, Some(responder.host())).is_none(),
             "printed once"
@@ -440,9 +440,9 @@ mod rename_tests {
     #[test]
     fn a_plain_receipt_or_no_responder_is_left_alone() {
         let mut plain = ServerPaper::Plain(NO_WIFI);
-        assert!(renamed(&mut plain, Some("SLOT.LOCAL".into())).is_none());
-        let mut paper = code("SLOT.LOCAL");
+        assert!(renamed(&mut plain, Some("FLOPPY.LOCAL".into())).is_none());
+        let mut paper = code("FLOPPY.LOCAL");
         assert!(renamed(&mut paper, None).is_none());
-        assert_eq!(paper, code("SLOT.LOCAL"));
+        assert_eq!(paper, code("FLOPPY.LOCAL"));
     }
 }

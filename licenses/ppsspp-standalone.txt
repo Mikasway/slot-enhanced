@@ -9,5 +9,5 @@ taken from the same OS (Ubuntu 22.04 arm64):
   lib/libz.so.1   zlib 1.2.11, zlib license
   lib/libSDL2-2.0.so.0   SDL 2.28.5 with Anbernic's "mali" video driver, zlib license
       (https://github.com/libsdl-org/SDL)
-slot-enhanced only changed PPSSPPSDL's ELF interpreter and rpath (patchelf) and stripped its
+Floppy only changed PPSSPPSDL's ELF interpreter and rpath (patchelf) and stripped its
 debug information. Settings in PSP/SYSTEM/ are Anbernic's, with French and slot's game folder.
