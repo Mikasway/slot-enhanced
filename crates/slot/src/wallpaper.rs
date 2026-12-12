@@ -60,15 +60,22 @@ impl WallpaperLoader {
     }
 }
 
-pub const SLOT_FILE: &str = "Slot.png";
-pub const SLOT_BLUR_FILE: &str = "Slot Blur.png";
+/// Floppy's own wallpaper: where a new card starts.
+pub const FLOPPY_FILE: &str = "Floppy.png";
+/// slot's wooden desk, and the desk blurred.
+pub const DESK_FILE: &str = "Bureau.png";
+pub const DESK_BLUR_FILE: &str = "Bureau flou.png";
+
+/// The desk's names before Floppy, and what each became.
+const SLOT_NAMES: [(&str, &str); 2] = [("Slot.png", DESK_FILE), ("Slot Blur.png", DESK_BLUR_FILE)];
 
 pub fn give(root: &Path) -> std::io::Result<()> {
     let dir = root.join("Wallpapers");
     std::fs::create_dir_all(&dir)?;
     for (name, bytes) in [
-        (SLOT_FILE, slot_ui::SLOT_WALLPAPER_PNG),
-        (SLOT_BLUR_FILE, slot_ui::SLOT_BLUR_WALLPAPER_PNG),
+        (FLOPPY_FILE, slot_ui::FLOPPY_WALLPAPER_PNG),
+        (DESK_FILE, slot_ui::SLOT_WALLPAPER_PNG),
+        (DESK_BLUR_FILE, slot_ui::SLOT_BLUR_WALLPAPER_PNG),
     ] {
         let path = dir.join(name);
         if !path.exists() {
@@ -76,6 +83,37 @@ pub fn give(root: &Path) -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+/// A card from before Floppy holds the desk as Slot.png and Slot Blur.png. Each one still
+/// exactly as slot gave it takes its new name (one the player changed, or a name already
+/// taken, is left alone), and Floppy's own wallpaper joins them. Gives back the renames, so
+/// the pick can follow; there are none on every later boot.
+pub fn rename_slot_files(root: &Path) -> Vec<(&'static str, &'static str)> {
+    let dir = root.join("Wallpapers");
+    let mut done = Vec::new();
+    for ((old, new), bytes) in SLOT_NAMES
+        .into_iter()
+        .zip([slot_ui::SLOT_WALLPAPER_PNG, slot_ui::SLOT_BLUR_WALLPAPER_PNG])
+    {
+        let from = dir.join(old);
+        let to = dir.join(new);
+        let untouched = std::fs::metadata(&from).is_ok_and(|m| m.len() == bytes.len() as u64)
+            && std::fs::read(&from).is_ok_and(|b| b == bytes);
+        if untouched && !to.exists() {
+            match std::fs::rename(&from, &to) {
+                Ok(()) => done.push((old, new)),
+                Err(e) => eprintln!("slot: wallpaper {old}: {e}"),
+            }
+        }
+    }
+    let floppy = dir.join(FLOPPY_FILE);
+    if !done.is_empty() && !floppy.exists() {
+        if let Err(e) = slot_store::atomic_write(&floppy, slot_ui::FLOPPY_WALLPAPER_PNG) {
+            eprintln!("slot: wallpaper {FLOPPY_FILE}: {e}");
+        }
+    }
+    done
 }
 
 /// The pixel-art wallpapers, written once: an update only refreshes System/, so they travel

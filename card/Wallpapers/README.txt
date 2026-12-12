@@ -2,12 +2,14 @@
 
 Add .png files here. Pick one in Settings > Shelf > Wallpaper.
 
-Slot.png and Slot Blur.png are slot's own. Delete them if you don't
-want them; they won't come back.
+Floppy.png is Floppy's own; a new card starts on it. Bureau.png and
+Bureau flou.png are slot's wooden desk (they were Slot.png and Slot
+Blur.png before Floppy). Delete any of them if you don't want them;
+they won't come back.
 
-Cosmos, Crépuscule, Désert, Forêt, Montagnes and Ville la nuit are
-pixel art, drawn at 240 x 160 and scaled up three times. slot puts
-them here once; deleted, they won't come back either.
+Floppy, Cosmos, Crépuscule, Désert, Forêt, Montagnes and Ville la nuit
+are pixel art, drawn at 240 x 160 and scaled up three times. Floppy
+puts them here once; deleted, they won't come back either.
 
 Make it your screen size:
 

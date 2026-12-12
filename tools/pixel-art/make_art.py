@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate original pixel-art wallpapers and boot screens for "slot".
+"""Generate original pixel-art wallpapers and boot screens for Floppy.
 
 Every image is drawn on a 240x160 logical canvas with a small hand-picked
 palette, ordered (Bayer 4x4) dithering for transitions, then upscaled x3 with
@@ -327,7 +327,7 @@ def palette_size(c):
 
 
 # =============================================================== WALLPAPERS
-# Layout reminder (logical px): slot draws white text over the top band
+# Layout reminder (logical px): Floppy draws white text over the top band
 # (y ~7..37) and menus down to ~87, carts sit in y 40..120 and a dark bar
 # covers y 140..160.  So: everything mid-to-dark, small glowing accents,
 # calm flat silhouettes in the middle.
@@ -736,8 +736,71 @@ def wp_desert():
     return c
 
 
+def floppy_disk(c, x0, y0, s, body, dark, lite):
+    """A 3.5-inch disk, s pixels square: shutter on top, label below, notch top right."""
+    cut = max(2, s // 7)
+    for y in range(s):
+        for x in range(s):
+            if (s - 1 - x) + y < cut:
+                continue
+            col = body
+            if x == 0 or y == 0:
+                col = lite
+            elif x == s - 1 or y == s - 1 or (s - 1 - x) + y == cut:
+                col = dark
+            c.set(x0 + x, y0 + y, col)
+    # metal shutter with its window
+    sx0, sx1, sy1 = round(s * 0.28), round(s * 0.78), round(s * 0.36)
+    for y in range(0, sy1):
+        for x in range(sx0, sx1):
+            c.set(x0 + x, y0 + y, hx('#7c8496') if y < sy1 - 1 else hx('#4a5062'))
+    for y in range(1, sy1 - 2):
+        for x in range(sx1 - round(s * 0.2), sx1 - round(s * 0.08)):
+            c.set(x0 + x, y0 + y, hx('#2a2e3a'))
+    # paper label with two ruled lines
+    lx0, lx1, ly0 = round(s * 0.14), round(s * 0.86), round(s * 0.5)
+    for y in range(ly0, s - 1):
+        for x in range(lx0, lx1):
+            c.set(x0 + x, y0 + y, hx('#a6a3a8'))
+    for k in (2, 4):
+        if ly0 + k < s - 2:
+            for x in range(lx0 + 2, lx1 - 2):
+                c.set(x0 + x, y0 + ly0 + k, hx('#7c8298'))
+
+
+def wp_floppy():
+    rng = random.Random(1987)
+    c = Canvas('#0b0e1a')
+    vgrad(c, 0, H, P('#151a34', '#10142a', '#0c0f20', '#090b18'), soft=0.6)
+    glow(c, 120, 64, 120, P('#1a2042', '#151a34', None), ry=60)
+    starfield(c, rng, 90, 0, 40, P('#252c50', '#323a64', '#46507c'), power=1.3)
+    starfield(c, rng, 40, 40, 136, P('#1c2240', '#252c50'))
+    for _ in range(6):
+        star(c, rng.randrange(8, 232), rng.randrange(4, 36), hx('#c8d0ec'), hx('#323a64'))
+    # disks drifting round the edges, dim so the carts stay in front
+    disks = [
+        (10, 44, 22, ('#3a4c8a', '#26315c', '#5568a8')),
+        (206, 58, 20, ('#8a3a4a', '#5c2634', '#a85566')),
+        (34, 104, 16, ('#3a7a6a', '#264f46', '#55a08e')),
+        (188, 106, 18, ('#8a7a3a', '#5c5026', '#a89655')),
+        (64, 8, 12, ('#5a3a8a', '#3b265c', '#7855a8')),
+        (164, 12, 13, ('#3a6a8a', '#26465c', '#558aa8')),
+    ]
+    for x, y, s, (b, d, l) in disks:
+        glow(c, x + s // 2, y + s // 2, s, P('#1e2548', None), soft=0.8)
+        floppy_disk(c, x, y, s, hx(b), hx(d), hx(l))
+    # a low desk edge under the bottom bar
+    for y in range(132, H):
+        for x in range(W):
+            c.set(x, y, dpick(P('#141832', '#0e1124', '#0a0c1a'), (y - 132) / 28, x, y, 0.6))
+    for x in range(W):
+        c.set(x, 131, hx('#262c52'))
+    return c
+
+
 # ============================================================ BOOT SCREENS
-# Original lowercase glyphs for the word "slot" (5x7 grid, 1 = ink).
+# Original lowercase glyphs for the word "floppy" (5 wide, x-height rows 2..6,
+# rows 7..8 hold the descenders of p and y; "#" = ink).
 GLYPHS = {
     's': ['.....',
           '.....',
@@ -767,6 +830,31 @@ GLYPHS = {
           '.#..',
           '.#..',
           '.###'],
+    'f': ['..##',
+          '.#..',
+          '####',
+          '.#..',
+          '.#..',
+          '.#..',
+          '.#..'],
+    'p': ['.....',
+          '.....',
+          '#####',
+          '#...#',
+          '#...#',
+          '#...#',
+          '#####',
+          '#....',
+          '#....'],
+    'y': ['.....',
+          '.....',
+          '#...#',
+          '#...#',
+          '#...#',
+          '#...#',
+          '#####',
+          '....#',
+          '#####'],
 }
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 N8 = N4 + ((1, 1), (-1, -1), (1, -1), (-1, 1))
@@ -807,7 +895,7 @@ def dilate(pts, n=1):
 
 
 def draw_title(c, cx, cy, cell, fill, outline=None, owidth=1, shadow=None, sdepth=0,
-               glow_cols=None, glow_r=0, hi=None, lo=None, soft=0.5, word='slot'):
+               glow_cols=None, glow_r=0, hi=None, lo=None, soft=0.5, word='floppy'):
     pts, w, h = text_mask(word, cell)
     ox, oy = cx - w // 2, cy - h // 2
     pts = {(x + ox, y + oy) for x, y in pts}
@@ -863,7 +951,7 @@ def bs_aube():
     fill_ridge(c, h2, H, hx('#3e2a62'))
     h3 = [int(147 + sines(x, [(4, 0.04, 4.0), (1.5, 0.13, 0.7)])) for x in range(W)]
     fill_ridge(c, h3, H, hx('#22183e'))
-    draw_title(c, 120, 70, 7, P('#ffffff', '#fff0d8'), outline=hx('#22183e'), owidth=1,
+    draw_title(c, 120, 70, 6, P('#ffffff', '#fff0d8'), outline=hx('#22183e'), owidth=1,
                shadow=hx('#423070'), sdepth=3, hi=None, lo=hx('#f8c286'))
     return c
 
@@ -890,7 +978,7 @@ def bs_nuit():
     while x < W:
         conifer(c, x, near[x] + 2, rng.randint(6, 13), hx('#080c1c'))
         x += rng.randint(3, 7)
-    draw_title(c, 120, 72, 7, P('#ffffff', '#dce6ff', '#a8bce8'), outline=hx('#060a1a'),
+    draw_title(c, 120, 72, 6, P('#ffffff', '#dce6ff', '#a8bce8'), outline=hx('#060a1a'),
                glow_cols=P('#34457a', '#283a66', '#1e2b54', None), glow_r=7, soft=0.6)
     return c
 
@@ -913,7 +1001,7 @@ def bs_cosmos():
     sphere(c, 196, 126, 22, P('#140a22', '#341a40', '#62304c', '#9a5458', '#cc8a68'),
            light=(-0.6, -0.6, 0.5), band=lambda y: (y // 4) % 3 == 0)
     sphere(c, 48, 28, 7, P('#08142a', '#0f2a4c', '#1c4c70', '#3a7c96'), light=(-0.5, -0.4, 0.6))
-    draw_title(c, 120, 74, 7, P('#fff2a8', '#ffc25a', '#ff8a5a', '#e8547a'), outline=hx('#12061e'),
+    draw_title(c, 120, 74, 6, P('#fff2a8', '#ffc25a', '#ff8a5a', '#e8547a'), outline=hx('#12061e'),
                shadow=hx('#3a1452'), sdepth=3, hi=hx('#fffbe0'), soft=0.6)
     return c
 
@@ -935,7 +1023,7 @@ def bs_retro():
         for i in range(12):
             c.set(x + sx * i, y, fc)
             c.set(x, y + sy * i, fc)
-    x0, x1 = draw_title(c, 120, 70, 7, P('#ffe25a', '#ffa83a', '#f45a48', '#c43a62'),
+    x0, x1 = draw_title(c, 120, 70, 6, P('#ffe25a', '#ffa83a', '#f45a48', '#c43a62'),
                         outline=hx('#0a0610'), owidth=2, shadow=hx('#3e1636'), sdepth=4,
                         hi=hx('#fff6b8'), soft=0.0)
     # stripe set under the word
@@ -980,7 +1068,7 @@ def contact_sheet(items, path, cols=4, div=3):
 
 
 def ui_preview(items, path):
-    """Mock of slot's UI over each wallpaper: white titles/menu, carts, bottom bar."""
+    """Mock of Floppy's UI over each wallpaper: white titles/menu, carts, bottom bar."""
     out = []
     f_big, f_small = font(34), font(20)
     for name, img in items:
@@ -1002,7 +1090,8 @@ def ui_preview(items, path):
 
 def main():
     walls = [('Crépuscule', wp_crepuscule), ('Montagnes', wp_montagnes), ('Ville la nuit', wp_ville),
-             ('Cosmos', wp_cosmos), ('Forêt', wp_foret), ('Désert', wp_desert)]
+             ('Cosmos', wp_cosmos), ('Forêt', wp_foret), ('Désert', wp_desert),
+             ('Floppy', wp_floppy)]
     boots = [('Pixel Aube', bs_aube), ('Pixel Nuit', bs_nuit), ('Pixel Cosmos', bs_cosmos),
              ('Pixel Rétro', bs_retro)]
     sheet, wimgs = [], []

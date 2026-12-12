@@ -58,8 +58,10 @@ quand on change le réglage, comme pour la langue.
 
 **Crépuscule**, **Cosmos**, **Ville la nuit**, **Forêt**, **Montagnes** et **Désert**, dessinés en
 240 × 160 puis agrandis trois fois. Tous de nuit ou au crépuscule, pour que les cartouches et le
-texte blanc restent lisibles par-dessus. Ils s'ajoutent à *Slot* et *Slot Blur* dans `Wallpapers/` ;
-on peut en supprimer ou y poser ses propres `.png`.
+texte blanc restent lisibles par-dessus. Ils s'ajoutent à **Floppy**, le fond de Floppy (des
+disquettes dans la nuit, choisi sur une carte neuve), et au bureau en bois de slot, *Bureau* et
+*Bureau flou* (les anciens *Slot* et *Slot Blur*, renommés tout seuls à la mise à jour) dans
+`Wallpapers/` ; on peut en supprimer ou y poser ses propres `.png`.
 
 ### 🚀 Écran de démarrage au choix
 
@@ -247,7 +249,7 @@ Floppy réunit le travail de beaucoup de monde :
 - Filtres : lcd1x de jdgleaver (d'après lcd3x de Gigaherz) et psp_color de hunterk et Pokefan531.
 - Police du mode pixel : [Jersey 10](https://github.com/scfried/soft-type-jersey) (The Soft Type
   Project, licence SIL OFL 1.1), avec son em ajusté pour tomber sur la grille de pixels ; renommée
-  « Slot Pixel » comme le demande la licence.
+  « Floppy Pixel » comme le demande la licence.
 - Fonds d'écran et écrans de démarrage pixel art : dessinés pour Floppy par
   `tools/pixel-art/make_art.py`.
 
