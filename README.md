@@ -135,6 +135,9 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
 3. Range tes jeux dans `Games/<CONSOLE>` (voir le tableau), puis lance la console.
 
 Les versions suivantes s'installent depuis la console : *Réglages > Système > Mises à jour*.
+Toute seule, quand elle est sur l'étagère avec le Wi-Fi, la console regarde s'il y a une nouvelle
+version (peu après le démarrage, puis toutes les 6 heures) et la propose : A pour l'installer,
+B pour plus tard. Toutes tes consoles restent ainsi sur la même version.
 Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 
 ## Consoles

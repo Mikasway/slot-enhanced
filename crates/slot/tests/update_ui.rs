@@ -103,7 +103,7 @@ fn on_updates() -> (TempDir, App, FakeJobs) {
         press(&mut a, Btn::Down);
     }
     press(&mut a, Btn::A);
-    for _ in 0..6 {
+    for _ in 0..QuickRow::SYSTEM.len() {
         if a.quick_menu() == Some(QuickRow::CheckUpdates) {
             break;
         }
@@ -737,4 +737,79 @@ fn a_wifi_drop_mid_check_keeps_the_check_state() {
         a.update_text(),
         Some(("Checking for updates".into(), String::new()))
     );
+}
+
+fn on_shelf_with(wifi: bool) -> (TempDir, App, FakeJobs) {
+    let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
+    write_slot_state(
+        d.path(),
+        &SlotState {
+            clock_set: true,
+            ..SlotState::default()
+        },
+    )
+    .unwrap();
+    std::fs::write(d.path().join("Config/wifi.conf"), b"network={}\n").unwrap();
+    let (mut a, _clock) = app_booting_at(d.path(), CLOCK_IS_SET);
+    let jobs = FakeJobs::default();
+    a.set_update_jobs(Box::new(jobs.clone()));
+    if wifi {
+        connect(&mut a);
+    }
+    assert!(matches!(a.phase(), Phase::Shelf), "{:?}", a.phase());
+    (d, a, jobs)
+}
+
+fn wait(a: &mut App, ms: u64) {
+    let end = a.now() + ms;
+    while a.now() < end {
+        a.tick_ms((a.now() + 30_000).min(end));
+    }
+}
+
+#[test]
+fn on_the_shelf_with_wifi_slot_looks_for_a_newer_release_by_itself_and_offers_it_once() {
+    use slot::app::{AUTO_UPDATE_EVERY_MS, AUTO_UPDATE_FIRST_MS, AUTO_UPDATE_RETRY_MS};
+    let (_d, mut a, jobs) = on_shelf_with(true);
+    wait(&mut a, AUTO_UPDATE_FIRST_MS + 1_000);
+    assert_eq!(jobs.asked(), [UpdateJob::Check]);
+    assert!(!a.update_shown(), "the look itself shows nothing");
+
+    // Offline: it looks again a quarter of an hour later.
+    jobs.send(&mut a, UpdateEvent::Failed(UpdateFail::Offline));
+    assert!(!a.update_shown(), "a failed look bothers no one");
+    wait(&mut a, AUTO_UPDATE_RETRY_MS + 1_000);
+    assert_eq!(jobs.asked().len(), 2);
+
+    // A newer release: the update screen opens on the shelf, as Check for Updates does.
+    jobs.send(&mut a, UpdateEvent::Available(vec![release()]));
+    assert_eq!(
+        text(&a),
+        Some(("An update is available".into(), String::new()))
+    );
+    press(&mut a, Btn::B);
+    assert!(!a.update_shown(), "B leaves the offer");
+    assert!(a.update_offered(), "Check for Updates is free again");
+
+    // Hours later the same release is still out: not offered again this boot.
+    wait(&mut a, AUTO_UPDATE_EVERY_MS + 1_000);
+    assert_eq!(jobs.asked().len(), 3);
+    jobs.send(&mut a, UpdateEvent::Available(vec![release()]));
+    assert!(!a.update_shown(), "the same release offered twice");
+
+    // A newer one still is.
+    wait(&mut a, AUTO_UPDATE_EVERY_MS + 1_000);
+    let newer = Release {
+        version: "99.0.1".into(),
+        ..release()
+    };
+    jobs.send(&mut a, UpdateEvent::Available(vec![newer]));
+    assert!(a.update_shown(), "a newer release was not offered");
+}
+
+#[test]
+fn without_wifi_up_slot_does_not_look_for_updates() {
+    let (_d, mut a, jobs) = on_shelf_with(false);
+    wait(&mut a, slot::app::AUTO_UPDATE_EVERY_MS);
+    assert!(jobs.asked().is_empty(), "it looked with no network");
 }

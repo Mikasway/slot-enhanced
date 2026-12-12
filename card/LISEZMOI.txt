@@ -103,6 +103,10 @@ MISES À JOUR
   le canal officiel. Les mises à jour du slot officiel ne sont plus proposées : elles
   remplaceraient slot-enhanced et effaceraient les cœurs ajoutés.
   Une mise à jour remplace tout le dossier System/ : n'y range rien à toi.
+  Sans rien demander, sur l'étagère et avec le Wi-Fi déjà connecté, la console regarde
+  s'il y a une nouvelle version peu après le démarrage puis toutes les 6 heures, et la
+  propose : A pour l'installer, B pour plus tard (elle ne la repropose pas avant le
+  prochain démarrage). Pas en Mode Enfant.
 
 IMAGES AUTOMATIQUES (Réglages > Réseau > Récupérer les images, Wi-Fi requis)
   Pour les jeux sans image dans Labels/ :

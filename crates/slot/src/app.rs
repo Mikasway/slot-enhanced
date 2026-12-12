@@ -632,6 +632,11 @@ fn shelled(colour: [u8; 3], finish: slot_store::ShellFinish) -> Cart {
 }
 
 const UPDATE_DROP_MS: Millis = 500;
+/// On the shelf with Wi-Fi up, slot looks for a newer release by itself: soon after it starts,
+/// then every few hours, sooner again after a failed look. Each version is offered once a boot.
+pub const AUTO_UPDATE_FIRST_MS: Millis = 20_000;
+pub const AUTO_UPDATE_EVERY_MS: Millis = 6 * 60 * 60 * 1000;
+pub const AUTO_UPDATE_RETRY_MS: Millis = 15 * 60 * 1000;
 const UPDATE_BOB_MS: f32 = 2800.0;
 const UPDATE_BOB_PX: f32 = 7.0;
 const UPDATE_SWAY: f32 = 0.8 * std::f32::consts::PI / 180.0;
@@ -944,6 +949,9 @@ pub struct App {
     fetch_paper: Option<TexId>,
     update: Option<UpdateState>,
     update_busy: bool,
+    auto_update_at: Option<Millis>,
+    auto_checking: bool,
+    auto_offered: Vec<(Kind, String)>,
     update_at: Millis,
     update_sounded: bool,
     update_faces: Vec<(TexId, u32, u32)>,
@@ -1169,6 +1177,9 @@ impl App {
             fetch_paper: None,
             update: None,
             update_busy: false,
+            auto_update_at: None,
+            auto_checking: false,
+            auto_offered: Vec::new(),
             update_at: 0,
             update_sounded: false,
             update_faces: Vec::new(),
@@ -8160,6 +8171,7 @@ impl App {
         self.take_art_events();
         self.take_romm_events();
         self.romm_tick(self.now());
+        self.auto_update_tick();
         self.take_update_events();
         self.play_hold();
         self.repeat_held_dir();
@@ -15339,9 +15351,58 @@ impl App {
         self.set_led(led);
     }
 
+    /// Looks for a newer release without being asked, when nothing else is going on: on the
+    /// shelf, no screen or prompt over it, Wi-Fi already up (it is not woken for this).
+    fn auto_update_tick(&mut self) {
+        let now = self.now();
+        let due = *self.auto_update_at.get_or_insert(now + AUTO_UPDATE_FIRST_MS);
+        let quiet = self.on_shelf()
+            && self.update.is_none()
+            && self.update_offered()
+            && self.keyboard.is_none()
+            && self.fetch_art.is_none()
+            && self.studio.is_none()
+            && self.server.is_none()
+            && !self.kid_locked();
+        if self.auto_checking || now < due || !quiet || !self.wifi_up() {
+            return;
+        }
+        self.auto_checking = true;
+        self.update_busy = true;
+        self.update_jobs.ask(UpdateJob::Check);
+    }
+
+    /// What the look found: a version not offered yet this boot opens the update screen on the
+    /// shelf, as Check for Updates does; anything else waits for the next look.
+    fn auto_update_event(&mut self, event: UpdateEvent) {
+        let now = self.now();
+        self.auto_checking = false;
+        self.update_busy = false;
+        self.auto_update_at = Some(
+            now + match event {
+                UpdateEvent::Failed(_) => AUTO_UPDATE_RETRY_MS,
+                _ => AUTO_UPDATE_EVERY_MS,
+            },
+        );
+        let UpdateEvent::Available(offers) = event else {
+            return;
+        };
+        let seen = |r: &Release| (r.kind, r.version.clone());
+        let fresh = offers.iter().any(|r| !self.auto_offered.contains(&seen(r)));
+        self.auto_offered.extend(offers.iter().map(seen));
+        if fresh && self.on_shelf() && self.update.is_none() && !self.kid_locked() {
+            self.update_offers = offers.clone();
+            self.set_update(Some(UpdateState::Available(offers, 0)));
+        }
+    }
+
     fn take_update_events(&mut self) {
         while let Some(event) = self.update_jobs.take() {
             if event == UpdateEvent::Cancelled {
+                continue;
+            }
+            if self.auto_checking && !matches!(event, UpdateEvent::Progress(_)) {
+                self.auto_update_event(event);
                 continue;
             }
             self.update_busy &= matches!(event, UpdateEvent::Progress(_));
