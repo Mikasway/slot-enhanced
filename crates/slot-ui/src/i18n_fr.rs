@@ -422,6 +422,24 @@ pub(crate) const EXACT: &[(&str, &str)] = &[
     ("WarioWare smoke", "WarioWare fumé"),
     ("BIOS does not match", "BIOS différent"),
     ("SNES Core", "Cœur SNES"),
+    ("Sync", "Synchro"),
+    ("Linked Consoles", "Consoles liées"),
+    ("Sync Now", "Synchroniser"),
+    ("Link a Console", "Lier une console"),
+    ("Enter a Code", "Entrer un code"),
+    ("Unlink This Console", "Délier cette console"),
+    ("Console linked", "Console liée"),
+    ("Wrong code", "Code incorrect"),
+    ("No console found", "Aucune console trouvée"),
+    ("Synced", "Synchronisé"),
+    ("Already in sync", "Déjà synchronisé"),
+    ("Sync failed", "Synchro impossible"),
+    ("Console unlinked", "Console déliée"),
+    ("Syncing", "En cours"),
+    ("Failed", "Échec"),
+    ("Never", "Jamais"),
+    ("Just Now", "À l'instant"),
+    ("Code", "Code"),
 ];
 
 pub(crate) const TEMPLATES: &[(&str, &str)] = &[
@@ -453,4 +471,8 @@ pub(crate) const TEMPLATES: &[(&str, &str)] = &[
     ("Same as {}", "Comme {}"),
     ("{} WANTS TO PLAY", "{} VEUT JOUER"),
     ("Floppy on {}", "Floppy sur {}"),
+    ("{} Min Ago", "Il y a {} min"),
+    ("{} H Ago", "Il y a {} h"),
+    ("{} D Ago", "Il y a {} j"),
+    ("{} Consoles", "{} consoles"),
 ];

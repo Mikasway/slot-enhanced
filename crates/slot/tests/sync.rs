@@ -1,0 +1,265 @@
+use slot::sync::conf::SyncConf;
+use slot::sync::files::{self, merge_lines};
+use slot::sync::proto;
+use slot::sync::session::{self, Failure};
+use std::net::{TcpListener, TcpStream};
+use std::path::Path;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+#[test]
+fn hmac_matches_rfc_4231() {
+    let mac = proto::hmac(b"Jefe", &[b"what do ya want ", b"for nothing?"]);
+    assert_eq!(
+        proto::hex(&mac),
+        "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    );
+}
+
+#[test]
+fn the_code_seals_the_group_and_a_wrong_code_opens_nothing() {
+    let group = proto::random::<32>();
+    let asked = proto::random::<16>();
+    let line = proto::pair("4821", "0123abcd", &asked);
+    let ask = proto::parse_pair(&line).unwrap();
+    assert!(proto::pair_ok("4821", &ask));
+    assert!(!proto::pair_ok("4822", &ask));
+    let answer = proto::random::<16>();
+    let welcome = proto::welcome("4821", &ask, "feed0001", &answer, &group, "Salon");
+    assert!(!welcome.contains(&proto::hex(&group)), "the secret travelled in the clear");
+    let (id, got, name) = proto::open_welcome("4821", &asked, &welcome).unwrap();
+    assert_eq!((id.as_str(), got, name.as_str()), ("feed0001", group, "Salon"));
+    assert!(proto::open_welcome("4822", &asked, &welcome).is_none());
+    assert!(proto::open_welcome("4821", &proto::random::<16>(), &welcome).is_none());
+}
+
+#[test]
+fn a_hello_says_who_and_only_the_group_knows_the_tag() {
+    let group = proto::random::<32>();
+    let line = proto::hello(&group, "0123abcd", 7, "2.2.0", "Ma console\n");
+    let h = proto::parse_hello(&line).unwrap();
+    assert_eq!(h.id, "0123abcd");
+    assert_eq!(h.gen, 7);
+    assert_eq!(h.version, "2.2.0");
+    assert_eq!(h.name, "Ma console");
+    assert_eq!(h.tag, proto::tag(&group));
+    assert_ne!(h.tag, proto::tag(&proto::random::<32>()));
+    assert!(proto::parse_hello("FLOPPY1 HELLO ../.. x 1 v n").is_none());
+}
+
+#[test]
+fn codes_are_four_digits() {
+    for _ in 0..50 {
+        let c = proto::new_code();
+        assert_eq!(c.len(), 4);
+        assert!(c.bytes().all(|b| b.is_ascii_digit()));
+    }
+}
+
+#[test]
+fn only_saves_lists_and_collections_may_be_named() {
+    for ok in [
+        "Saves/GBA/Pokemon Emerald.sav",
+        "Saves/PSP/SAVEDATA/ULES00001/DATA.BIN",
+        "Config/favorites.txt",
+        "Config/finished.txt",
+        "Collections/RPG.txt",
+        "Collections/order.txt",
+    ] {
+        assert!(files::allowed(ok), "{ok}");
+    }
+    for no in [
+        "Saves/../Config/slot.state",
+        "Saves/GBA",
+        "Config/slot.state",
+        "Config/wifi.conf",
+        "System/slot",
+        "/Saves/GBA/a.sav",
+        "Saves/GBA/.hidden",
+        "Collections/sub/x.txt",
+        "Saves\\GBA\\a.sav",
+    ] {
+        assert!(!files::allowed(no), "{no}");
+    }
+}
+
+#[test]
+fn lines_merge_keeps_what_either_added_and_drops_what_either_took_away() {
+    let base = "gba/A\ngba/B\ngba/C\n";
+    let mine = "gba/A\ngba/C\ngba/D\n"; // took B away, added D
+    let theirs = "gba/A\ngba/B\ngba/C\ngba/E\n"; // added E
+    assert_eq!(
+        merge_lines(Some(base), Some(mine), Some(theirs)),
+        "gba/A\ngba/C\ngba/D\ngba/E\n"
+    );
+    // Never synced: everything from both.
+    assert_eq!(
+        merge_lines(None, Some("gb/X\n"), Some("gb/Y\ngb/X\n")),
+        "gb/X\ngb/Y\n"
+    );
+    // A list gone on one side since the last sync: its lines go.
+    assert_eq!(merge_lines(Some("gb/X\n"), None, Some("gb/X\ngb/Z\n")), "gb/Z\n");
+}
+
+#[test]
+fn days_are_written_as_dates() {
+    assert_eq!(files::day(0), "1970-01-01");
+    assert_eq!(files::day(1_797_000_000), "2026-12-11");
+    assert_eq!(files::day(951_782_400), "2000-02-29");
+}
+
+#[test]
+fn the_conf_comes_back_as_saved() {
+    let d = tempfile::tempdir().unwrap();
+    let mut c = SyncConf::load(d.path());
+    assert_eq!(c.id.len(), 16);
+    assert!(!c.linked());
+    c.group = Some(proto::random::<32>());
+    c.meet("feed0001", "Salon").last_sync = 42;
+    c.meet("feed0002", "");
+    c.save(d.path()).unwrap();
+    let back = SyncConf::load(d.path());
+    assert_eq!(back, c);
+    c.meet("feed0001", "Chambre");
+    assert_eq!(c.peers[0].name, "Chambre");
+    c.leave(d.path());
+    assert!(!c.linked() && c.peers.is_empty());
+}
+
+// ------------------------------------------------------------------- two cards, one Wi-Fi
+
+const AGO: u64 = 3600;
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+}
+
+fn write(root: &Path, path: &str, bytes: &[u8], mtime: u64) {
+    let p = root.join(path);
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(&p, bytes).unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&p)
+        .unwrap()
+        .set_modified(UNIX_EPOCH + Duration::from_secs(mtime))
+        .unwrap();
+}
+
+fn read(root: &Path, path: &str) -> Option<Vec<u8>> {
+    std::fs::read(root.join(path)).ok()
+}
+
+fn card(group: [u8; 32], id: &str) -> (tempfile::TempDir, SyncConf) {
+    let d = tempfile::tempdir().unwrap();
+    let conf = SyncConf {
+        id: id.to_string(),
+        group: Some(group),
+        peers: Vec::new(),
+    };
+    (d, conf)
+}
+
+/// One sync: `a` calls `b`.
+fn sync(a: &Path, ca: &SyncConf, b: &Path, cb: &SyncConf, busy: bool) -> Result<session::Outcome, Failure> {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (b, cb) = (b.to_path_buf(), cb.clone());
+    let server = std::thread::spawn(move || {
+        let (s, _) = listener.accept().unwrap();
+        session::answer(s, &b, &cb, busy)
+    });
+    let out = session::call(TcpStream::connect(addr).unwrap(), a, ca);
+    let _ = server.join().unwrap();
+    out
+}
+
+#[test]
+fn two_consoles_end_with_each_others_saves_and_marks() {
+    let group = proto::random::<32>();
+    let (a, ca) = card(group, "aaaa0001");
+    let (b, cb) = card(group, "bbbb0002");
+    let t = now() - AGO;
+    write(a.path(), "Saves/GBA/Emerald.sav", b"emerald", t);
+    write(b.path(), "Saves/GB/Tetris.sav", b"tetris", t);
+    write(a.path(), "Config/favorites.txt", b"gba/Emerald\n", t);
+    write(b.path(), "Config/favorites.txt", b"gb/Tetris\n", t);
+    write(b.path(), "Config/finished.txt", b"gb/Tetris\n", t);
+    write(a.path(), "Collections/RPG.txt", b"gba/Emerald\n", t);
+
+    let out = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    assert_eq!(out.peer, "bbbb0002");
+    assert!(out.lists);
+    for root in [a.path(), b.path()] {
+        assert_eq!(read(root, "Saves/GBA/Emerald.sav").unwrap(), b"emerald");
+        assert_eq!(read(root, "Saves/GB/Tetris.sav").unwrap(), b"tetris");
+        assert_eq!(read(root, "Config/finished.txt").unwrap(), b"gb/Tetris\n");
+        assert_eq!(read(root, "Collections/RPG.txt").unwrap(), b"gba/Emerald\n");
+    }
+    assert_eq!(read(a.path(), "Config/favorites.txt").unwrap(), b"gba/Emerald\ngb/Tetris\n");
+    assert_eq!(read(b.path(), "Config/favorites.txt"), read(a.path(), "Config/favorites.txt"));
+    // A copied save keeps the time it had where it was made.
+    let m = std::fs::metadata(b.path().join("Saves/GBA/Emerald.sav")).unwrap();
+    assert_eq!(files::mtime_of(&m), t);
+
+    // Nothing changed: nothing moves.
+    let again = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    assert_eq!((again.pulled, again.pushed, again.conflicts), (0, 0, 0));
+
+    // B plays on and unmarks Tetris; A deletes the collection. Both reach the other.
+    write(b.path(), "Saves/GB/Tetris.sav", b"tetris, later", t + 60);
+    write(b.path(), "Config/finished.txt", b"", t + 60);
+    std::fs::remove_file(a.path().join("Collections/RPG.txt")).unwrap();
+    let out = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    assert_eq!(out.conflicts, 0);
+    assert_eq!(read(a.path(), "Saves/GB/Tetris.sav").unwrap(), b"tetris, later");
+    assert_eq!(read(a.path(), "Config/finished.txt").unwrap(), b"");
+    assert!(read(b.path(), "Collections/RPG.txt").is_none());
+    // A deleted save is not deleted on the other console.
+    std::fs::remove_file(a.path().join("Saves/GBA/Emerald.sav")).unwrap();
+    sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    assert_eq!(read(b.path(), "Saves/GBA/Emerald.sav").unwrap(), b"emerald");
+    assert_eq!(read(a.path(), "Saves/GBA/Emerald.sav").unwrap(), b"emerald");
+}
+
+#[test]
+fn a_save_changed_on_both_keeps_the_newer_and_the_older_goes_to_backups() {
+    let group = proto::random::<32>();
+    let (a, ca) = card(group, "aaaa0001");
+    let (b, cb) = card(group, "bbbb0002");
+    let t = now() - AGO;
+    write(a.path(), "Saves/GBA/Emerald.sav", b"start", t);
+    sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    write(a.path(), "Saves/GBA/Emerald.sav", b"played on A", t + 10);
+    write(b.path(), "Saves/GBA/Emerald.sav", b"played on B, later", t + 20);
+    let out = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
+    assert_eq!(out.conflicts, 1);
+    for root in [a.path(), b.path()] {
+        assert_eq!(read(root, "Saves/GBA/Emerald.sav").unwrap(), b"played on B, later");
+    }
+    let kept = a.path().join(files::BACKUPS).join(files::day(now())).join("Saves/GBA/Emerald.sav");
+    assert_eq!(std::fs::read(kept).unwrap(), b"played on A");
+}
+
+#[test]
+fn a_console_of_another_group_gets_nothing() {
+    let (a, ca) = card(proto::random::<32>(), "aaaa0001");
+    let (b, cb) = card(proto::random::<32>(), "bbbb0002");
+    write(b.path(), "Saves/GBA/Secret.sav", b"mine", now() - AGO);
+    let got = sync(a.path(), &ca, b.path(), &cb, false);
+    assert!(matches!(got, Err(Failure::Stranger)), "{got:?}");
+    assert!(read(a.path(), "Saves/GBA/Secret.sav").is_none());
+}
+
+#[test]
+fn a_console_in_a_game_touches_nothing() {
+    let group = proto::random::<32>();
+    let (a, ca) = card(group, "aaaa0001");
+    let (b, cb) = card(group, "bbbb0002");
+    write(a.path(), "Saves/GBA/Emerald.sav", b"emerald", now() - AGO);
+    let got = sync(a.path(), &ca, b.path(), &cb, true);
+    assert!(matches!(got, Err(Failure::Busy)), "{got:?}");
+    assert!(read(b.path(), "Saves/GBA/Emerald.sav").is_none());
+}

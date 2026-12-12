@@ -53,12 +53,19 @@ pub enum Toast {
     Unfinished,
     CheatOn,
     CheatOff,
+    SyncLinked,
+    SyncBadCode,
+    SyncNotFound,
+    SyncDone,
+    SyncNothing,
+    SyncFailed,
+    SyncUnlinked,
     Palette(GbColors),
     Duplicate(QuickRow),
 }
 
 impl Toast {
-    const FIXED: [Toast; 45] = [
+    const FIXED: [Toast; 52] = [
         Toast::StateSaved,
         Toast::StateLoaded,
         Toast::GameReset,
@@ -104,6 +111,13 @@ impl Toast {
         Toast::Unfinished,
         Toast::CheatOn,
         Toast::CheatOff,
+        Toast::SyncLinked,
+        Toast::SyncBadCode,
+        Toast::SyncNotFound,
+        Toast::SyncDone,
+        Toast::SyncNothing,
+        Toast::SyncFailed,
+        Toast::SyncUnlinked,
     ];
 
     pub fn all() -> Vec<Toast> {
@@ -128,7 +142,9 @@ impl Toast {
 
     pub fn icon(self) -> Option<Icon> {
         match self {
-            Toast::Duplicate(_) | Toast::ShotFailed => Some(Icon::Alert),
+            Toast::Duplicate(_) | Toast::ShotFailed | Toast::SyncBadCode | Toast::SyncFailed => {
+                Some(Icon::Alert)
+            }
             Toast::ShotCaptured => Some(Icon::Camera),
             _ => None,
         }
@@ -216,6 +232,13 @@ impl Toast {
             Toast::Unfinished => "Not finished",
             Toast::CheatOn => "Cheat on",
             Toast::CheatOff => "Cheat off",
+            Toast::SyncLinked => "Console linked",
+            Toast::SyncBadCode => "Wrong code",
+            Toast::SyncNotFound => "No console found",
+            Toast::SyncDone => "Synced",
+            Toast::SyncNothing => "Already in sync",
+            Toast::SyncFailed => "Sync failed",
+            Toast::SyncUnlinked => "Console unlinked",
             Toast::Palette(p) => p.label(),
             Toast::Duplicate(_) => "",
         }

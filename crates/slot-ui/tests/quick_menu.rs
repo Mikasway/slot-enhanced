@@ -226,6 +226,11 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::RommPort,
             QuickRow::RommPair,
             QuickRow::RommDisconnect,
+            QuickRow::Sync,
+            QuickRow::SyncNow,
+            QuickRow::SyncLink,
+            QuickRow::SyncJoin,
+            QuickRow::SyncUnlink,
             QuickRow::Cheats,
             QuickRow::System
         ]
@@ -868,7 +873,7 @@ fn a_taller_canvas_shows_more_rows_at_the_same_height() {
 }
 
 fn tools_labels() -> Vec<&'static str> {
-    let mut labels = vec!["Gamebit", "RomM", "Fetch Missing Art", "Replace All Art"];
+    let mut labels = vec!["Gamebit", "RomM", "Fetch Missing Art", "Replace All Art", "Sync"];
     if cfg!(feature = "nds") {
         labels.push("Fetch Box Art");
     }

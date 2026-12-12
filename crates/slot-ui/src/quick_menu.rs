@@ -142,6 +142,12 @@ pub enum QuickRow {
     RommStatus,
     RommPairedServer,
     RommDisconnect,
+    Sync,
+    SyncPeers,
+    SyncNow,
+    SyncLink,
+    SyncJoin,
+    SyncUnlink,
     GbaOverlay,
     GbOverlay,
     GbcOverlay,
@@ -157,7 +163,7 @@ pub enum QuickRow {
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 143 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 149 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -291,6 +297,12 @@ impl QuickRow {
         QuickRow::RommStatus,
         QuickRow::RommPairedServer,
         QuickRow::RommDisconnect,
+        QuickRow::Sync,
+        QuickRow::SyncPeers,
+        QuickRow::SyncNow,
+        QuickRow::SyncLink,
+        QuickRow::SyncJoin,
+        QuickRow::SyncUnlink,
         QuickRow::GbaOverlay,
         QuickRow::GbOverlay,
         QuickRow::GbcOverlay,
@@ -340,11 +352,12 @@ impl QuickRow {
 
     pub const WIFI: [QuickRow; 2] = [QuickRow::WifiPower, QuickRow::Networks];
 
-    pub const NETWORK: [QuickRow; 4 + cfg!(feature = "nds") as usize] = [
+    pub const NETWORK: [QuickRow; 5 + cfg!(feature = "nds") as usize] = [
         QuickRow::Server,
         QuickRow::Romm,
         QuickRow::FetchArt,
         QuickRow::ReplaceArt,
+        QuickRow::Sync,
         #[cfg(feature = "nds")]
         QuickRow::FetchBoxArt,
     ];
@@ -358,6 +371,21 @@ impl QuickRow {
         QuickRow::RommStatus,
         QuickRow::RommPairedServer,
         QuickRow::RommDisconnect,
+    ];
+
+    /// The consoles linked with this one; Linked Consoles, Sync Now and Unlink show once linked.
+    pub const SYNC: [QuickRow; 5] = [
+        QuickRow::SyncPeers,
+        QuickRow::SyncNow,
+        QuickRow::SyncLink,
+        QuickRow::SyncJoin,
+        QuickRow::SyncUnlink,
+    ];
+
+    pub const SYNC_LINKED: [QuickRow; 3] = [
+        QuickRow::SyncPeers,
+        QuickRow::SyncNow,
+        QuickRow::SyncUnlink,
     ];
 
     pub const ROMM_SETUP: [QuickRow; 5] = [
@@ -584,9 +612,16 @@ impl QuickRow {
             | QuickRow::About
             | QuickRow::Nickname => &QuickRow::SYSTEM,
             QuickRow::WifiPower | QuickRow::Networks => &QuickRow::WIFI,
-            QuickRow::FetchArt | QuickRow::ReplaceArt | QuickRow::Romm | QuickRow::Server => {
-                &QuickRow::NETWORK
-            }
+            QuickRow::FetchArt
+            | QuickRow::ReplaceArt
+            | QuickRow::Romm
+            | QuickRow::Sync
+            | QuickRow::Server => &QuickRow::NETWORK,
+            QuickRow::SyncPeers
+            | QuickRow::SyncNow
+            | QuickRow::SyncLink
+            | QuickRow::SyncJoin
+            | QuickRow::SyncUnlink => &QuickRow::SYNC,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt => &QuickRow::NETWORK,
             QuickRow::RommProtocol
@@ -648,6 +683,7 @@ impl QuickRow {
             QuickRow::Wifi => Some(QuickRow::System),
             QuickRow::Server => Some(QuickRow::Network),
             QuickRow::RommProtocol => Some(QuickRow::Romm),
+            QuickRow::SyncPeers => Some(QuickRow::Sync),
             QuickRow::WifiPower => Some(QuickRow::Wifi),
             QuickRow::ControlsShelf => Some(QuickRow::Controls),
             QuickRow::ShelfPrev => Some(QuickRow::ControlsShelf),
@@ -690,6 +726,7 @@ impl QuickRow {
             QuickRow::System => Some(QuickRow::SYSTEM[0]),
             QuickRow::Network => Some(QuickRow::NETWORK[0]),
             QuickRow::Romm => Some(QuickRow::ROMM[0]),
+            QuickRow::Sync => Some(QuickRow::SYNC[0]),
             QuickRow::Wifi => Some(QuickRow::WIFI[0]),
             QuickRow::Controls => Some(QuickRow::CONTROL_PAGES[0]),
             QuickRow::ControlsShelf => Some(QuickRow::SHELF_KEYS[0]),
@@ -782,6 +819,12 @@ impl QuickRow {
             QuickRow::Server => "Gamebit",
             QuickRow::Nickname => "Nickname",
             QuickRow::Romm => "RomM",
+            QuickRow::Sync => "Sync",
+            QuickRow::SyncPeers => "Linked Consoles",
+            QuickRow::SyncNow => "Sync Now",
+            QuickRow::SyncLink => "Link a Console",
+            QuickRow::SyncJoin => "Enter a Code",
+            QuickRow::SyncUnlink => "Unlink This Console",
             QuickRow::RommProtocol => "Protocol",
             QuickRow::RommServer | QuickRow::RommPairedServer => "Server",
             QuickRow::RommPort => "Port",
@@ -908,6 +951,11 @@ impl QuickRow {
                 | QuickRow::RommPort
                 | QuickRow::RommPair
                 | QuickRow::RommDisconnect
+                | QuickRow::Sync
+                | QuickRow::SyncNow
+                | QuickRow::SyncLink
+                | QuickRow::SyncJoin
+                | QuickRow::SyncUnlink
         )
     }
 
@@ -1777,6 +1825,8 @@ pub struct QuickMenu<'a> {
     pub wallpaper: Option<[(TexId, u32, u32); 2]>,
     pub networks: Option<[(TexId, u32, u32); 2]>,
     pub romm: [Option<[(TexId, u32, u32); 2]>; 4],
+    /// Link a Console (the code), Linked Consoles, Sync Now (when it last went through).
+    pub sync: [Option<[(TexId, u32, u32); 2]>; 3],
     pub kid_shelf: Option<[(TexId, u32, u32); 2]>,
     pub nickname: Option<[(TexId, u32, u32); 2]>,
     pub boot_screen: Option<[(TexId, u32, u32); 2]>,
@@ -1859,6 +1909,9 @@ impl QuickMenu<'_> {
                 }
                 QuickRow::RommPort => self.romm[2].map(|c| c[lit as usize]),
                 QuickRow::RommStatus => self.romm[3].map(|c| c[lit as usize]),
+                QuickRow::SyncLink => self.sync[0].map(|c| c[lit as usize]),
+                QuickRow::SyncPeers => self.sync[1].map(|c| c[lit as usize]),
+                QuickRow::SyncNow => self.sync[2].map(|c| c[lit as usize]),
                 QuickRow::KidShelf => self.kid_shelf.map(|c| c[lit as usize]),
                 QuickRow::Nickname => self.nickname.map(|c| c[lit as usize]),
                 QuickRow::BootScreen => self.boot_screen.map(|c| c[lit as usize]),

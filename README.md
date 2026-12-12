@@ -128,6 +128,10 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
   démarrage, ou le logo d'origine de la console.
 - 🇫🇷 **En français**, ou en anglais au choix, jusque dans le menu pause de PPSSPP.
 - 🔄 **Mises à jour depuis la console**, directement depuis ce dépôt.
+- 🔗 **Synchro entre tes consoles** (*Outils > Synchro*) : liées une fois avec un code à 4 chiffres,
+  elles partagent sauvegardes, favoris, jeux terminés et collections dès qu'elles sont sur le même
+  Wi-Fi, et se signalent les nouvelles versions de Floppy. Une sauvegarde changée des deux côtés
+  garde la plus récente, l'autre part dans `Backups/sync/`.
 
 ## Installation
 

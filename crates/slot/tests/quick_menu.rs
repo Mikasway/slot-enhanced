@@ -633,6 +633,7 @@ fn tools_holds_the_online_tools() {
             QuickRow::Romm,
             QuickRow::FetchArt,
             QuickRow::ReplaceArt,
+            QuickRow::Sync,
             #[cfg(feature = "nds")]
             QuickRow::FetchBoxArt,
         ]
@@ -644,6 +645,7 @@ fn tools_holds_the_online_tools() {
             "RomM",
             "Fetch Missing Art",
             "Replace All Art",
+            "Sync",
             #[cfg(feature = "nds")]
             "Fetch Box Art",
         ]
@@ -2011,4 +2013,53 @@ fn battery_display_steps_through_its_three_choices_and_is_saved() {
         a.quick_value(QuickRow::BatteryDisplay),
         Some(QuickValue::Percentage)
     );
+}
+
+#[test]
+fn sync_on_a_console_never_linked_offers_to_link_or_type_a_code() {
+    let (_d, mut a, _) = on_carousel();
+    let hidden = a.hidden_rows();
+    for row in QuickRow::SYNC_LINKED {
+        assert!(hidden.contains(&row), "{row:?} shown before any link");
+    }
+    for row in [QuickRow::Sync, QuickRow::SyncLink, QuickRow::SyncJoin] {
+        assert!(!hidden.contains(&row), "{row:?} hidden");
+    }
+    assert_eq!(a.sync_texts()[0], "", "a code shown before Link a Console");
+    open_at(&mut a, QuickRow::SyncJoin);
+    assert_eq!(a.quick_menu(), Some(QuickRow::SyncJoin));
+}
+
+#[test]
+fn a_linked_console_names_the_others_and_when_it_last_synced() {
+    let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
+    write_slot_state(
+        d.path(),
+        &SlotState {
+            clock_set: true,
+            pixel_wallpapers_given: true,
+            ..SlotState::default()
+        },
+    )
+    .unwrap();
+    let mut conf = slot::sync::conf::SyncConf::load(d.path());
+    conf.group = Some([7; 32]);
+    conf.meet("feed0001", "Salon");
+    conf.save(d.path()).unwrap();
+    let (mut a, _) = app_booting_at(d.path(), CLOCK_IS_SET);
+    assert!(matches!(a.phase(), Phase::Shelf), "not on the shelf: {:?}", a.phase());
+    let hidden = a.hidden_rows();
+    for row in QuickRow::SYNC_LINKED {
+        assert!(!hidden.contains(&row), "{row:?} hidden once linked");
+    }
+    let [code, peers, when] = a.sync_texts();
+    assert_eq!(code, "");
+    assert_eq!(peers, "Salon");
+    assert_eq!(when, "Never");
+    // Unlinking hides the rows of a linked console: the pointer lands on one still shown.
+    open_at(&mut a, QuickRow::SyncUnlink);
+    assert_eq!(a.quick_menu(), Some(QuickRow::SyncUnlink));
+    press(&mut a, Btn::A);
+    assert_eq!(a.quick_menu(), Some(QuickRow::SyncLink));
+    assert!(a.hidden_rows().contains(&QuickRow::SyncUnlink));
 }

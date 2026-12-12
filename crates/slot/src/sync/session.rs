@@ -1,0 +1,368 @@
+//! One sync between two consoles of the group, over TCP.
+//!
+//! ```text
+//! caller: FLOPPY1 SYNC <id> <nonce>
+//! called: OK <id> <nonce> <proof s>      (or BUSY: a game is running there)
+//! caller: <proof c>
+//! called: GO
+//! caller: LIST                            called: <sha> <mtime> <size> <path>... END
+//! caller: GET <path>                      called: DATA <size>\n<bytes>  or NONE
+//! caller: PUT <mtime> <size> <path>\n<bytes>   called: OK  or NO
+//! caller: DEL <path>                      called: OK  or NO
+//! caller: BASE                            called: OK   (both note the card as the last sync)
+//! caller: BYE
+//! ```
+//!
+//! The caller decides everything from both lists and what both held at the last sync: a file
+//! changed on one side only goes to the other; changed on both, the newer wins and the older
+//! is kept in Backups/sync.
+
+use super::conf::SyncConf;
+use super::files::{self, Kind, Manifest};
+use super::proto::{self, Key, MAGIC};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::path::Path;
+use std::time::Duration;
+
+const TIMEOUT: Duration = Duration::from_secs(15);
+const LINE_MAX: usize = 1024;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Outcome {
+    pub peer: String,
+    /// Files this console took from the other one.
+    pub pulled: usize,
+    /// Files it gave.
+    pub pushed: usize,
+    /// Files changed on both sides: the newer won, the older is in Backups/sync.
+    pub conflicts: usize,
+    /// Favorites, Finished or collections changed here: the shelf rereads them.
+    pub lists: bool,
+}
+
+#[derive(Debug)]
+pub enum Failure {
+    Io(std::io::Error),
+    /// The other console is not of the group.
+    Stranger,
+    /// A game is running there.
+    Busy,
+    Garbled,
+}
+
+impl From<std::io::Error> for Failure {
+    fn from(e: std::io::Error) -> Self {
+        Failure::Io(e)
+    }
+}
+
+struct Wire {
+    r: BufReader<TcpStream>,
+    w: TcpStream,
+}
+
+impl Wire {
+    fn new(stream: TcpStream) -> std::io::Result<Wire> {
+        stream.set_read_timeout(Some(TIMEOUT))?;
+        stream.set_write_timeout(Some(TIMEOUT))?;
+        let _ = stream.set_nodelay(true);
+        Ok(Wire {
+            w: stream.try_clone()?,
+            r: BufReader::new(stream),
+        })
+    }
+
+    fn line(&mut self) -> Result<String, Failure> {
+        let mut buf = Vec::new();
+        let n = (&mut self.r).take(LINE_MAX as u64).read_until(b'\n', &mut buf)?;
+        if n == 0 || buf.last() != Some(&b'\n') {
+            return Err(Failure::Garbled);
+        }
+        buf.pop();
+        String::from_utf8(buf).map_err(|_| Failure::Garbled)
+    }
+
+    fn say(&mut self, line: &str) -> std::io::Result<()> {
+        self.w.write_all(line.as_bytes())?;
+        self.w.write_all(b"\n")
+    }
+
+    fn bytes(&mut self, size: u64) -> Result<Vec<u8>, Failure> {
+        if size > files::MAX_FILE {
+            return Err(Failure::Garbled);
+        }
+        let mut out = vec![0u8; size as usize];
+        self.r.read_exact(&mut out)?;
+        Ok(out)
+    }
+}
+
+fn group(conf: &SyncConf) -> Result<Key, Failure> {
+    conf.group.ok_or(Failure::Stranger)
+}
+
+// ------------------------------------------------------------------------------- caller
+
+/// Syncs with the console at the other end of `stream`.
+pub fn call(stream: TcpStream, root: &Path, conf: &SyncConf) -> Result<Outcome, Failure> {
+    let key = group(conf)?;
+    let mut wire = Wire::new(stream)?;
+    let mine = proto::random::<16>();
+    wire.say(&format!("{MAGIC} SYNC {} {}", conf.id, proto::hex(&mine)))?;
+    let answer = wire.line()?;
+    if answer == "BUSY" {
+        return Err(Failure::Busy);
+    }
+    let w: Vec<&str> = answer.split(' ').collect();
+    let ["OK", peer, theirs, proof] = w.as_slice() else {
+        return Err(Failure::Stranger);
+    };
+    let theirs: [u8; 16] = proto::unhex(theirs)
+        .and_then(|b| b.try_into().ok())
+        .ok_or(Failure::Garbled)?;
+    let want = proto::proof(&key, "s", &mine, &theirs);
+    if !proto::unhex(proof).is_some_and(|p| proto::same(&p, &want)) {
+        return Err(Failure::Stranger);
+    }
+    wire.say(&proto::hex(&proto::proof(&key, "c", &mine, &theirs)))?;
+    if wire.line()? != "GO" {
+        return Err(Failure::Stranger);
+    }
+    let peer = peer.to_string();
+    let mut out = Outcome {
+        peer: peer.clone(),
+        ..Outcome::default()
+    };
+
+    wire.say("LIST")?;
+    let mut theirs = Manifest::new();
+    loop {
+        let line = wire.line()?;
+        if line == "END" {
+            break;
+        }
+        let (path, e) = files::parse_manifest_line(&line).ok_or(Failure::Garbled)?;
+        theirs.insert(path, e);
+    }
+    let mine = files::scan(root);
+    let base = files::read_base(root, &peer);
+    let mut paths: Vec<&String> = mine.keys().chain(theirs.keys()).collect();
+    paths.sort();
+    paths.dedup();
+    for path in paths {
+        let (m, t, b) = (mine.get(path), theirs.get(path), base.get(path));
+        if let (Some(m), Some(t)) = (m, t) {
+            if m.sha == t.sha {
+                continue;
+            }
+        }
+        match files::kind(path) {
+            Kind::Whole => {
+                let changed_m = m.map(|e| &e.sha) != b;
+                let changed_t = t.map(|e| &e.sha) != b;
+                let take = match (m, t) {
+                    (Some(_), None) => false,
+                    (None, Some(_)) => true,
+                    (Some(m), Some(t)) => match (changed_m, changed_t) {
+                        (true, false) => false,
+                        (false, true) => true,
+                        _ => {
+                            out.conflicts += 1;
+                            t.mtime > m.mtime
+                        }
+                    },
+                    (None, None) => continue,
+                };
+                if take {
+                    let t = t.ok_or(Failure::Garbled)?;
+                    let bytes = get(&mut wire, path)?.ok_or(Failure::Garbled)?;
+                    if files::sha(&bytes) != t.sha {
+                        return Err(Failure::Garbled);
+                    }
+                    files::put(root, path, &bytes, t.mtime)?;
+                    out.pulled += 1;
+                    out.lists |= !path.starts_with("Saves/");
+                } else if let Some(m) = m {
+                    let bytes = std::fs::read(root.join(path))?;
+                    push(&mut wire, path, &bytes, m.mtime)?;
+                    out.pushed += 1;
+                }
+            }
+            kind @ (Kind::Lines | Kind::Collection) => {
+                let base_text = b.and_then(|_| files::base_lines(root, &peer, path));
+                if kind == Kind::Collection && b.is_some() {
+                    // Deleted on one side and left alone on the other: it goes.
+                    if m.is_none() && t.map(|e| &e.sha) == b {
+                        del(&mut wire, path)?;
+                        out.pushed += 1;
+                        continue;
+                    }
+                    if t.is_none() && m.map(|e| &e.sha) == b {
+                        files::delete(root, path)?;
+                        out.pulled += 1;
+                        out.lists = true;
+                        continue;
+                    }
+                }
+                let mine_text = match m {
+                    Some(_) => Some(std::fs::read_to_string(root.join(path))?),
+                    None => None,
+                };
+                let theirs_text = match t {
+                    Some(_) => {
+                        let bytes = get(&mut wire, path)?.ok_or(Failure::Garbled)?;
+                        Some(String::from_utf8_lossy(&bytes).into_owned())
+                    }
+                    None => None,
+                };
+                let merged = files::merge_lines(
+                    base_text.as_deref(),
+                    mine_text.as_deref(),
+                    theirs_text.as_deref(),
+                );
+                let now = now_secs();
+                if mine_text.as_deref() != Some(merged.as_str()) {
+                    files::put(root, path, merged.as_bytes(), now)?;
+                    out.pulled += 1;
+                    out.lists = true;
+                }
+                if theirs_text.as_deref() != Some(merged.as_str()) {
+                    push(&mut wire, path, merged.as_bytes(), now)?;
+                    out.pushed += 1;
+                }
+            }
+        }
+    }
+    wire.say("BASE")?;
+    if wire.line()? != "OK" {
+        return Err(Failure::Garbled);
+    }
+    files::write_base(root, &peer)?;
+    let _ = wire.say("BYE");
+    Ok(out)
+}
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+fn get(wire: &mut Wire, path: &str) -> Result<Option<Vec<u8>>, Failure> {
+    wire.say(&format!("GET {path}"))?;
+    let line = wire.line()?;
+    if line == "NONE" {
+        return Ok(None);
+    }
+    let size = line
+        .strip_prefix("DATA ")
+        .and_then(|s| s.parse().ok())
+        .ok_or(Failure::Garbled)?;
+    wire.bytes(size).map(Some)
+}
+
+fn push(wire: &mut Wire, path: &str, bytes: &[u8], mtime: u64) -> Result<(), Failure> {
+    wire.say(&format!("PUT {mtime} {} {path}", bytes.len()))?;
+    wire.w.write_all(bytes)?;
+    match wire.line()?.as_str() {
+        "OK" => Ok(()),
+        _ => Err(Failure::Garbled),
+    }
+}
+
+fn del(wire: &mut Wire, path: &str) -> Result<(), Failure> {
+    wire.say(&format!("DEL {path}"))?;
+    match wire.line()?.as_str() {
+        "OK" => Ok(()),
+        _ => Err(Failure::Garbled),
+    }
+}
+
+// ------------------------------------------------------------------------------- called
+
+/// Answers a console that called. `busy`: a game runs here, so nothing is touched.
+pub fn answer(stream: TcpStream, root: &Path, conf: &SyncConf, busy: bool) -> Result<Outcome, Failure> {
+    let key = group(conf)?;
+    let mut wire = Wire::new(stream)?;
+    let first = wire.line()?;
+    let w: Vec<&str> = first.split(' ').collect();
+    let [magic, "SYNC", peer, theirs] = w.as_slice() else {
+        return Err(Failure::Garbled);
+    };
+    if *magic != MAGIC || peer.is_empty() || !peer.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(Failure::Garbled);
+    }
+    if busy {
+        let _ = wire.say("BUSY");
+        return Err(Failure::Busy);
+    }
+    let theirs: [u8; 16] = proto::unhex(theirs)
+        .and_then(|b| b.try_into().ok())
+        .ok_or(Failure::Garbled)?;
+    let mine = proto::random::<16>();
+    let proof = proto::proof(&key, "s", &theirs, &mine);
+    wire.say(&format!("OK {} {} {}", conf.id, proto::hex(&mine), proto::hex(&proof)))?;
+    let want = proto::proof(&key, "c", &theirs, &mine);
+    if !proto::unhex(&wire.line()?).is_some_and(|p| proto::same(&p, &want)) {
+        return Err(Failure::Stranger);
+    }
+    wire.say("GO")?;
+    let mut out = Outcome {
+        peer: peer.to_string(),
+        ..Outcome::default()
+    };
+    loop {
+        let line = match wire.line() {
+            Ok(l) => l,
+            Err(Failure::Garbled) => return Ok(out),
+            Err(e) => return Err(e),
+        };
+        let (verb, rest) = line.split_once(' ').unwrap_or((line.as_str(), ""));
+        match verb {
+            "LIST" => {
+                let text = files::manifest_text(&files::scan(root));
+                wire.w.write_all(text.as_bytes())?;
+                wire.say("END")?;
+            }
+            "GET" if files::allowed(rest) => match std::fs::read(root.join(rest)) {
+                Ok(bytes) if bytes.len() as u64 <= files::MAX_FILE => {
+                    wire.say(&format!("DATA {}", bytes.len()))?;
+                    wire.w.write_all(&bytes)?;
+                }
+                _ => wire.say("NONE")?,
+            },
+            "PUT" => {
+                let mut w = rest.splitn(3, ' ');
+                let (Some(mtime), Some(size), Some(path)) = (w.next(), w.next(), w.next()) else {
+                    return Err(Failure::Garbled);
+                };
+                let mtime: u64 = mtime.parse().map_err(|_| Failure::Garbled)?;
+                let size: u64 = size.parse().map_err(|_| Failure::Garbled)?;
+                let bytes = wire.bytes(size)?;
+                match files::put(root, path, &bytes, mtime) {
+                    Ok(()) => {
+                        out.pulled += 1;
+                        out.lists |= !path.starts_with("Saves/");
+                        wire.say("OK")?
+                    }
+                    Err(_) => wire.say("NO")?,
+                }
+            }
+            "DEL" => match files::delete(root, rest) {
+                Ok(()) => {
+                    out.pulled += 1;
+                    out.lists = true;
+                    wire.say("OK")?
+                }
+                Err(_) => wire.say("NO")?,
+            },
+            "BASE" => {
+                files::write_base(root, peer)?;
+                wire.say("OK")?;
+            }
+            "BYE" => return Ok(out),
+            _ => wire.say("NO")?,
+        }
+    }
+}
