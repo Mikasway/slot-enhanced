@@ -49,6 +49,10 @@ pub fn allowed(path: &str) -> bool {
         return false;
     }
     match parts.as_slice() {
+        // PPSSPP also keeps hardware-specific controls and settings on its memory stick.
+        ["Saves", system, folder, rest @ ..] if system.eq_ignore_ascii_case("PSP") => {
+            folder.eq_ignore_ascii_case("SAVEDATA") && !rest.is_empty()
+        }
         ["Saves", _, _, ..] => true,
         ["Config", _] => LISTS.contains(&path),
         ["Collections", name] => name.to_ascii_lowercase().ends_with(".txt"),

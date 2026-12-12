@@ -43,7 +43,7 @@ de là, avec toutes les nouveautés ci-dessous.
 
 Les consoles Anbernic à puce H700 sont partout, et beaucoup de joueurs en ont plusieurs, une dans le salon, une dans le sac, celle des enfants. **Floppy les
 relie** : tu commences une partie sur l'une, tu la continues sur l'autre, sans câble, sans carte SD
-à recopier, sans compte ni cloud. Tout reste sur ton Wi-Fi.
+à recopier, sans compte ni cloud. Tes données de jeu restent sur ton Wi-Fi.
 
 **Une seule fois, pour lier deux consoles** (sur le même Wi-Fi) :
 
@@ -59,7 +59,10 @@ partie, toutes les 10 minutes, ou tout de suite avec *Synchroniser*.
 | 💾 **Sauvegardes** | Changée sur une console, elle passe sur l'autre. Changée sur les deux, la plus récente gagne et l'autre est gardée dans `Backups/sync/`. |
 | ⭐ **Favoris** et ✔️ **jeux terminés** | Ce qui est ajouté ou retiré d'un côté l'est aussi de l'autre. |
 | 📚 **Collections** | Pareil, jusqu'à la suppression d'une collection. |
-| 🔄 **Mises à jour de Floppy** | Si une console liée a une version plus récente, les autres la proposent aussitôt. |
+| 🔄 **Mises à jour de Floppy** | Les consoles se signalent les versions plus récentes sur le Wi-Fi. Le téléchargement de la mise à jour passe par GitHub et nécessite Internet. |
+
+Pour la PSP, seul le dossier `Saves/PSP/SAVEDATA/` voyage entre les consoles. Les commandes,
+les filtres et les états instantanés de PPSSPP restent propres à chaque appareil.
 
 Rien ne bouge pendant qu'un jeu tourne, une sauvegarde supprimée n'est jamais supprimée sur l'autre
 console, et seules les consoles liées avec le code se reconnaissent : le secret partagé ne passe
@@ -93,6 +96,8 @@ texte blanc restent lisibles par-dessus. Ils s'ajoutent à **Floppy**, le fond d
 disquettes dans la nuit, choisi sur une carte neuve), et au bureau en bois de slot, *Bureau* et
 *Bureau flou* (les anciens *Slot* et *Slot Blur*, renommés tout seuls à la mise à jour) dans
 `Wallpapers/` ; on peut en supprimer ou y poser ses propres `.png`.
+
+<a id="boot-logo"></a>
 
 ### 🚀 Écran de démarrage au choix
 

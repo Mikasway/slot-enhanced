@@ -123,10 +123,12 @@ SYNCHRO ENTRE CONSOLES (Réglages > Outils > Synchro)
   - Une sauvegarde changée sur une seule console passe sur l'autre. Changée sur les deux,
     la plus récente gagne et l'autre est gardée dans Backups/sync/<date>/. Une sauvegarde
     supprimée n'est jamais supprimée sur l'autre console.
+  - Pour la PSP, seules les sauvegardes de Saves/PSP/SAVEDATA/ sont partagées.
+    Les commandes, les filtres et les états instantanés restent sur chaque console.
   - Favoris, jeux terminés et collections : ce qui est ajouté d'un côté arrive de l'autre,
     ce qui est retiré d'un côté est retiré de l'autre.
-  - Si une console liée a une version de Floppy plus récente, les autres proposent aussitôt
-    la mise à jour.
+  - Les consoles se signalent les versions plus récentes sur le Wi-Fi.
+    Le téléchargement de la mise à jour depuis GitHub demande Internet.
   Délier cette console la sort du groupe (rien n'est effacé). Les états de sauvegarde
   rapides (States/) ne sont pas synchronisés.
 

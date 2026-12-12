@@ -74,6 +74,11 @@ fn only_saves_lists_and_collections_may_be_named() {
         assert!(files::allowed(ok), "{ok}");
     }
     for no in [
+        "Saves/PSP/SYSTEM/controls.ini",
+        "Saves/psp/system/ppsspp.ini",
+        "Saves/PSP/shaders/filter.fsh",
+        "Saves/PSP/PPSSPP_STATE/save.ppst",
+        "Saves/PSP/SAVEDATA",
         "Saves/../Config/slot.state",
         "Saves/GBA",
         "Config/slot.state",
