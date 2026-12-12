@@ -225,7 +225,10 @@ pub fn merge_lines(base: Option<&str>, mine: Option<&str>, theirs: Option<&str>)
 /// Writes a synced file and gives it the time it had on the other console.
 pub fn put(root: &Path, path: &str, bytes: &[u8], mtime: u64) -> std::io::Result<()> {
     if !allowed(path) {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "path refused"));
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "path refused",
+        ));
     }
     let to = root.join(path);
     if path.starts_with("Saves/") && to.exists() {
@@ -247,7 +250,10 @@ pub fn put(root: &Path, path: &str, bytes: &[u8], mtime: u64) -> std::io::Result
 /// Takes a synced file away (a collection deleted on the other console), copy kept aside.
 pub fn delete(root: &Path, path: &str) -> std::io::Result<()> {
     if !allowed(path) || kind(path) != Kind::Collection {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "path refused"));
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "path refused",
+        ));
     }
     keep_aside(root, path)?;
     std::fs::remove_file(root.join(path))
@@ -265,7 +271,10 @@ pub fn keep_aside(root: &Path, path: &str) -> std::io::Result<()> {
     let mut to = root.join(BACKUPS).join(day(secs)).join(path);
     if to.exists() {
         let stamp = format!(".{secs}");
-        let name = to.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let name = to
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
         to.set_file_name(format!("{name}{stamp}"));
     }
     if let Some(dir) = to.parent() {

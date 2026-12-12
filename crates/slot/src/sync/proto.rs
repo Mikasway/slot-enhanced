@@ -73,7 +73,7 @@ pub fn hex(bytes: &[u8]) -> String {
 }
 
 pub fn unhex(text: &str) -> Option<Vec<u8>> {
-    if text.len() % 2 != 0 {
+    if !text.len().is_multiple_of(2) {
         return None;
     }
     (0..text.len())
@@ -183,7 +183,10 @@ pub fn parse_pair(line: &str) -> Option<PairAsk> {
 
 /// The ask was made with this code.
 pub fn pair_ok(code: &str, ask: &PairAsk) -> bool {
-    let want = hmac(code.as_bytes(), &[b"floppy-pair", ask.id.as_bytes(), &ask.nonce]);
+    let want = hmac(
+        code.as_bytes(),
+        &[b"floppy-pair", ask.id.as_bytes(), &ask.nonce],
+    );
     same(&want, &ask.mac)
 }
 
@@ -191,10 +194,20 @@ fn seal_key(code: &str, asker: &[u8; 16], answerer: &[u8; 16]) -> Key {
     hmac(code.as_bytes(), &[b"floppy-seal", asker, answerer])
 }
 
-pub fn welcome(code: &str, ask: &PairAsk, id: &str, nonce: &[u8; 16], group: &Key, name: &str) -> String {
+pub fn welcome(
+    code: &str,
+    ask: &PairAsk,
+    id: &str,
+    nonce: &[u8; 16],
+    group: &Key,
+    name: &str,
+) -> String {
     let key = seal_key(code, &ask.nonce, nonce);
     let sealed: Vec<u8> = group.iter().zip(key).map(|(g, k)| g ^ k).collect();
-    let mac = hmac(code.as_bytes(), &[b"floppy-welcome", &ask.nonce, nonce, group]);
+    let mac = hmac(
+        code.as_bytes(),
+        &[b"floppy-welcome", &ask.nonce, nonce, group],
+    );
     format!(
         "{MAGIC} WELCOME {id} {} {} {} {}",
         hex(nonce),

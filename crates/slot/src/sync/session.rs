@@ -75,7 +75,9 @@ impl Wire {
 
     fn line(&mut self) -> Result<String, Failure> {
         let mut buf = Vec::new();
-        let n = (&mut self.r).take(LINE_MAX as u64).read_until(b'\n', &mut buf)?;
+        let n = (&mut self.r)
+            .take(LINE_MAX as u64)
+            .read_until(b'\n', &mut buf)?;
         if n == 0 || buf.last() != Some(&b'\n') {
             return Err(Failure::Garbled);
         }
@@ -282,7 +284,12 @@ fn del(wire: &mut Wire, path: &str) -> Result<(), Failure> {
 // ------------------------------------------------------------------------------- called
 
 /// Answers a console that called. `busy`: a game runs here, so nothing is touched.
-pub fn answer(stream: TcpStream, root: &Path, conf: &SyncConf, busy: bool) -> Result<Outcome, Failure> {
+pub fn answer(
+    stream: TcpStream,
+    root: &Path,
+    conf: &SyncConf,
+    busy: bool,
+) -> Result<Outcome, Failure> {
     let key = group(conf)?;
     let mut wire = Wire::new(stream)?;
     let first = wire.line()?;
@@ -302,7 +309,12 @@ pub fn answer(stream: TcpStream, root: &Path, conf: &SyncConf, busy: bool) -> Re
         .ok_or(Failure::Garbled)?;
     let mine = proto::random::<16>();
     let proof = proto::proof(&key, "s", &theirs, &mine);
-    wire.say(&format!("OK {} {} {}", conf.id, proto::hex(&mine), proto::hex(&proof)))?;
+    wire.say(&format!(
+        "OK {} {} {}",
+        conf.id,
+        proto::hex(&mine),
+        proto::hex(&proof)
+    ))?;
     let want = proto::proof(&key, "c", &theirs, &mine);
     if !proto::unhex(&wire.line()?).is_some_and(|p| proto::same(&p, &want)) {
         return Err(Failure::Stranger);

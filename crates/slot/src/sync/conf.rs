@@ -45,12 +45,11 @@ impl SyncConf {
                 "id" if value.len() >= 8 && value.bytes().all(|b| b.is_ascii_hexdigit()) => {
                     conf.id = value.to_string()
                 }
-                "group" => {
-                    conf.group = proto::unhex(value.trim()).and_then(|b| b.try_into().ok())
-                }
+                "group" => conf.group = proto::unhex(value.trim()).and_then(|b| b.try_into().ok()),
                 "peer" => {
                     let mut parts = value.splitn(3, '|');
-                    let (Some(id), Some(at), Some(name)) = (parts.next(), parts.next(), parts.next())
+                    let (Some(id), Some(at), Some(name)) =
+                        (parts.next(), parts.next(), parts.next())
                     else {
                         continue;
                     };
@@ -77,7 +76,12 @@ impl SyncConf {
             text.push_str(&format!("group={}\n", proto::hex(group)));
         }
         for p in &self.peers {
-            text.push_str(&format!("peer={}|{}|{}\n", p.id, p.last_sync, proto::clean_name(&p.name)));
+            text.push_str(&format!(
+                "peer={}|{}|{}\n",
+                p.id,
+                p.last_sync,
+                proto::clean_name(&p.name)
+            ));
         }
         let file = path(root);
         if let Some(dir) = file.parent() {

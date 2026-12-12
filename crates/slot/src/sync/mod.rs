@@ -63,8 +63,13 @@ pub enum SyncEvent {
     /// Nobody answered: no console showing a code, or none of the group around.
     NotFound,
     Running,
-    Done { outcome: Outcome, asked: bool },
-    Failed { asked: bool },
+    Done {
+        outcome: Outcome,
+        asked: bool,
+    },
+    Failed {
+        asked: bool,
+    },
     /// The consoles of the group, as now known.
     Peers(Vec<Peer>),
     /// A console of the group runs this newer Floppy.
@@ -330,7 +335,12 @@ impl Service {
             if h.id == self.conf.id || h.tag != proto::tag(&group) {
                 return;
             }
-            let known = self.conf.peers.iter().find(|p| p.id == h.id).map(|p| p.name.clone());
+            let known = self
+                .conf
+                .peers
+                .iter()
+                .find(|p| p.id == h.id)
+                .map(|p| p.name.clone());
             if known.as_deref() != Some(h.name.as_str()) {
                 self.conf.meet(&h.id, &h.name);
                 self.save();
@@ -419,7 +429,9 @@ impl Service {
 
     fn accept(&mut self) {
         let Some(tcp) = &self.tcp else { return };
-        let Ok((stream, _)) = tcp.accept() else { return };
+        let Ok((stream, _)) = tcp.accept() else {
+            return;
+        };
         let _ = stream.set_nonblocking(false);
         let conf = self.conf.clone();
         match session::answer(stream, &self.root, &conf, self.playing) {
@@ -452,7 +464,8 @@ impl Service {
             let line = proto::hello(&group, &self.conf.id, self.gen, &self.version, &self.name);
             self.broadcast(&line);
         }
-        self.seen.retain(|_, s| now.duration_since(s.at) < GONE_AFTER);
+        self.seen
+            .retain(|_, s| now.duration_since(s.at) < GONE_AFTER);
         if self.playing {
             return;
         }
@@ -468,9 +481,10 @@ impl Service {
             .collect();
         for (id, addr) in ready {
             self.tell(SyncEvent::Running);
-            let result = TcpStream::connect_timeout(&SocketAddr::new(addr, PORT), Duration::from_secs(4))
-                .map_err(Failure::Io)
-                .and_then(|s| session::call(s, &self.root, &self.conf));
+            let result =
+                TcpStream::connect_timeout(&SocketAddr::new(addr, PORT), Duration::from_secs(4))
+                    .map_err(Failure::Io)
+                    .and_then(|s| session::call(s, &self.root, &self.conf));
             match result {
                 Ok(outcome) => {
                     self.due.insert(id, now + SYNC_EVERY);

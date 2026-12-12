@@ -25,9 +25,15 @@ fn the_code_seals_the_group_and_a_wrong_code_opens_nothing() {
     assert!(!proto::pair_ok("4822", &ask));
     let answer = proto::random::<16>();
     let welcome = proto::welcome("4821", &ask, "feed0001", &answer, &group, "Salon");
-    assert!(!welcome.contains(&proto::hex(&group)), "the secret travelled in the clear");
+    assert!(
+        !welcome.contains(&proto::hex(&group)),
+        "the secret travelled in the clear"
+    );
     let (id, got, name) = proto::open_welcome("4821", &asked, &welcome).unwrap();
-    assert_eq!((id.as_str(), got, name.as_str()), ("feed0001", group, "Salon"));
+    assert_eq!(
+        (id.as_str(), got, name.as_str()),
+        ("feed0001", group, "Salon")
+    );
     assert!(proto::open_welcome("4822", &asked, &welcome).is_none());
     assert!(proto::open_welcome("4821", &proto::random::<16>(), &welcome).is_none());
 }
@@ -97,7 +103,10 @@ fn lines_merge_keeps_what_either_added_and_drops_what_either_took_away() {
         "gb/X\ngb/Y\n"
     );
     // A list gone on one side since the last sync: its lines go.
-    assert_eq!(merge_lines(Some("gb/X\n"), None, Some("gb/X\ngb/Z\n")), "gb/Z\n");
+    assert_eq!(
+        merge_lines(Some("gb/X\n"), None, Some("gb/X\ngb/Z\n")),
+        "gb/Z\n"
+    );
 }
 
 #[test]
@@ -163,7 +172,13 @@ fn card(group: [u8; 32], id: &str) -> (tempfile::TempDir, SyncConf) {
 }
 
 /// One sync: `a` calls `b`.
-fn sync(a: &Path, ca: &SyncConf, b: &Path, cb: &SyncConf, busy: bool) -> Result<session::Outcome, Failure> {
+fn sync(
+    a: &Path,
+    ca: &SyncConf,
+    b: &Path,
+    cb: &SyncConf,
+    busy: bool,
+) -> Result<session::Outcome, Failure> {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let (b, cb) = (b.to_path_buf(), cb.clone());
@@ -198,8 +213,14 @@ fn two_consoles_end_with_each_others_saves_and_marks() {
         assert_eq!(read(root, "Config/finished.txt").unwrap(), b"gb/Tetris\n");
         assert_eq!(read(root, "Collections/RPG.txt").unwrap(), b"gba/Emerald\n");
     }
-    assert_eq!(read(a.path(), "Config/favorites.txt").unwrap(), b"gba/Emerald\ngb/Tetris\n");
-    assert_eq!(read(b.path(), "Config/favorites.txt"), read(a.path(), "Config/favorites.txt"));
+    assert_eq!(
+        read(a.path(), "Config/favorites.txt").unwrap(),
+        b"gba/Emerald\ngb/Tetris\n"
+    );
+    assert_eq!(
+        read(b.path(), "Config/favorites.txt"),
+        read(a.path(), "Config/favorites.txt")
+    );
     // A copied save keeps the time it had where it was made.
     let m = std::fs::metadata(b.path().join("Saves/GBA/Emerald.sav")).unwrap();
     assert_eq!(files::mtime_of(&m), t);
@@ -214,7 +235,10 @@ fn two_consoles_end_with_each_others_saves_and_marks() {
     std::fs::remove_file(a.path().join("Collections/RPG.txt")).unwrap();
     let out = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
     assert_eq!(out.conflicts, 0);
-    assert_eq!(read(a.path(), "Saves/GB/Tetris.sav").unwrap(), b"tetris, later");
+    assert_eq!(
+        read(a.path(), "Saves/GB/Tetris.sav").unwrap(),
+        b"tetris, later"
+    );
     assert_eq!(read(a.path(), "Config/finished.txt").unwrap(), b"");
     assert!(read(b.path(), "Collections/RPG.txt").is_none());
     // A deleted save is not deleted on the other console.
@@ -233,13 +257,25 @@ fn a_save_changed_on_both_keeps_the_newer_and_the_older_goes_to_backups() {
     write(a.path(), "Saves/GBA/Emerald.sav", b"start", t);
     sync(a.path(), &ca, b.path(), &cb, false).unwrap();
     write(a.path(), "Saves/GBA/Emerald.sav", b"played on A", t + 10);
-    write(b.path(), "Saves/GBA/Emerald.sav", b"played on B, later", t + 20);
+    write(
+        b.path(),
+        "Saves/GBA/Emerald.sav",
+        b"played on B, later",
+        t + 20,
+    );
     let out = sync(a.path(), &ca, b.path(), &cb, false).unwrap();
     assert_eq!(out.conflicts, 1);
     for root in [a.path(), b.path()] {
-        assert_eq!(read(root, "Saves/GBA/Emerald.sav").unwrap(), b"played on B, later");
+        assert_eq!(
+            read(root, "Saves/GBA/Emerald.sav").unwrap(),
+            b"played on B, later"
+        );
     }
-    let kept = a.path().join(files::BACKUPS).join(files::day(now())).join("Saves/GBA/Emerald.sav");
+    let kept = a
+        .path()
+        .join(files::BACKUPS)
+        .join(files::day(now()))
+        .join("Saves/GBA/Emerald.sav");
     assert_eq!(std::fs::read(kept).unwrap(), b"played on A");
 }
 
