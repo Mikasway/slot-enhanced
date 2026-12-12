@@ -13,7 +13,9 @@ NOUVEAU : MODE PIXEL, FONDS D'ÉCRAN, ÉCRAN DE DÉMARRAGE
     Tout le texte de Floppy passe en police pixel : menus, légendes, barre d'état, étiquettes.
     Floppy redémarre tout seul quand on change ce réglage.
   Fonds d'écran (Réglages > Étagère > Fond d'écran)
-    Six fonds pixel art : Cosmos, Crépuscule, Désert, Forêt, Montagnes, Ville la nuit.
+    Floppy (le fond de Floppy, choisi sur une carte neuve) et six fonds pixel art : Cosmos,
+    Crépuscule, Désert, Forêt, Montagnes, Ville la nuit. Le bureau en bois de slot est là
+    aussi : Bureau et Bureau flou (ex-Slot et Slot Blur, renommés tout seuls).
     Floppy les pose une fois dans Wallpapers/ ; supprimés, ils ne reviennent pas. Tes propres
     .png vont dans Wallpapers/ (720 x 480 sur RG34XXSP, 640 x 480 sur RG35XX).
   Écran de démarrage (Réglages > Système > Écran de démarrage)
@@ -171,6 +173,6 @@ CRÉDITS ET LICENCES
   - PPSSPP (GPL-2.0+) : v1.20.4 + ppsspp-v1.20.4-slot-enhanced.patch, voir
     System/licenses/ppsspp.source.txt.
   - Police du mode pixel : Jersey 10 (The Soft Type Project, SIL OFL 1.1), modifiée et
-    renommée « Slot Pixel ».
+    renommée « Floppy Pixel ».
   - Fonds d'écran et écrans de démarrage pixel art : dessinés pour Floppy
     (tools/pixel-art/make_art.py).

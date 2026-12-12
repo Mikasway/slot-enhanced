@@ -1442,6 +1442,7 @@ impl App {
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         app.give_pixel_wallpapers(root);
+        app.rename_slot_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
         app.romm = crate::romm::RommConf::load(root);
         app.gifts = crate::romm::Gifts::load(root);
@@ -3734,13 +3735,27 @@ impl App {
             return;
         }
         self.state.wallpaper = match &self.state.wallpaper {
-            WallpaperPick::Default => WallpaperPick::File(crate::wallpaper::SLOT_FILE.into()),
-            WallpaperPick::Blur => WallpaperPick::File(crate::wallpaper::SLOT_BLUR_FILE.into()),
+            WallpaperPick::Default => WallpaperPick::File(crate::wallpaper::FLOPPY_FILE.into()),
+            WallpaperPick::Blur => WallpaperPick::File(crate::wallpaper::DESK_BLUR_FILE.into()),
             other => other.clone(),
         };
         self.state.wallpapers_given = true;
         if let Err(e) = write_slot_state(root, &self.state) {
             eprintln!("slot: slot.state: {e}");
+        }
+    }
+
+    /// slot's desk takes its Floppy name on the card; a pick of it follows.
+    fn rename_slot_wallpapers(&mut self, root: &Path) {
+        let renamed = crate::wallpaper::rename_slot_files(root);
+        let picked = renamed
+            .iter()
+            .find(|(old, _)| self.state.wallpaper == WallpaperPick::File((*old).into()));
+        if let Some((_, new)) = picked {
+            self.state.wallpaper = WallpaperPick::File((*new).into());
+            if let Err(e) = write_slot_state(root, &self.state) {
+                eprintln!("slot: slot.state: {e}");
+            }
         }
     }
 

@@ -430,21 +430,26 @@ fn booted_with(wallpaper: WallpaperPick) -> (tempfile::TempDir, App) {
 }
 
 #[test]
-fn the_first_boot_puts_slots_wallpapers_on_the_card() {
+fn the_first_boot_puts_floppys_wallpaper_and_slots_desk_on_the_card() {
     let d = common::tmp_root_with_carts(&["Emerald"]);
     let a = App::boot(d.path());
     let dir = d.path().join("Wallpapers");
     assert_eq!(
-        std::fs::read(dir.join("Slot.png")).unwrap(),
+        std::fs::read(dir.join("Floppy.png")).unwrap(),
+        slot_ui::FLOPPY_WALLPAPER_PNG
+    );
+    assert_eq!(
+        std::fs::read(dir.join("Bureau.png")).unwrap(),
         slot_ui::SLOT_WALLPAPER_PNG
     );
     assert_eq!(
-        std::fs::read(dir.join("Slot Blur.png")).unwrap(),
+        std::fs::read(dir.join("Bureau flou.png")).unwrap(),
         slot_ui::SLOT_BLUR_WALLPAPER_PNG
     );
-    assert_eq!(a.wallpaper(), WallpaperPick::File("Slot.png".into()));
+    assert!(!dir.join("Slot.png").exists());
+    assert_eq!(a.wallpaper(), WallpaperPick::File("Floppy.png".into()));
     let saved = slot_store::read_slot_state(d.path());
-    assert_eq!(saved.wallpaper, WallpaperPick::File("Slot.png".into()));
+    assert_eq!(saved.wallpaper, WallpaperPick::File("Floppy.png".into()));
     assert!(saved.wallpapers_given);
 }
 
@@ -464,38 +469,102 @@ fn the_pixel_wallpapers_are_given_once_and_stay_deleted() {
 }
 
 #[test]
-fn default_blur_moves_to_slot_blur_png() {
+fn default_blur_moves_to_the_blurred_desk() {
     let (_d, a) = booted_with(WallpaperPick::Blur);
-    assert_eq!(a.wallpaper(), WallpaperPick::File("Slot Blur.png".into()));
+    assert_eq!(a.wallpaper(), WallpaperPick::File("Bureau flou.png".into()));
 }
 
 #[test]
 fn another_pick_is_kept_when_slots_wallpapers_arrive() {
     let (d, a) = booted_with(WallpaperPick::Shelf);
     assert_eq!(a.wallpaper(), WallpaperPick::Shelf);
-    assert!(d.path().join("Wallpapers/Slot.png").exists());
+    assert!(d.path().join("Wallpapers/Floppy.png").exists());
+    assert!(d.path().join("Wallpapers/Bureau.png").exists());
 }
 
 #[test]
 fn deleted_slot_wallpapers_stay_deleted() {
     let (d, _) = booted_with(WallpaperPick::Default);
     let dir = d.path().join("Wallpapers");
-    std::fs::remove_file(dir.join("Slot.png")).unwrap();
-    std::fs::remove_file(dir.join("Slot Blur.png")).unwrap();
+    for name in ["Floppy.png", "Bureau.png", "Bureau flou.png"] {
+        std::fs::remove_file(dir.join(name)).unwrap();
+    }
     let a = App::boot(d.path());
-    assert!(!dir.join("Slot.png").exists());
-    assert!(!dir.join("Slot Blur.png").exists());
+    for name in ["Floppy.png", "Bureau.png", "Bureau flou.png"] {
+        assert!(!dir.join(name).exists(), "{name} came back");
+    }
     assert_eq!(a.resolved_wallpaper(), WallpaperPick::None);
 }
 
 #[test]
-fn a_users_slot_png_is_not_overwritten() {
-    let (d, dir) = papers(&["Slot.png"]);
-    let mine = std::fs::read(dir.join("Slot.png")).unwrap();
+fn a_users_floppy_png_is_not_overwritten() {
+    let (d, dir) = papers(&["Floppy.png"]);
+    let mine = std::fs::read(dir.join("Floppy.png")).unwrap();
     App::boot(d.path());
-    assert_eq!(std::fs::read(dir.join("Slot.png")).unwrap(), mine);
+    assert_eq!(std::fs::read(dir.join("Floppy.png")).unwrap(), mine);
     assert_eq!(
-        std::fs::read(dir.join("Slot Blur.png")).unwrap(),
+        std::fs::read(dir.join("Bureau flou.png")).unwrap(),
         slot_ui::SLOT_BLUR_WALLPAPER_PNG
     );
+}
+
+/// A card from before Floppy: slot's desk under its old names, picked, wallpapers given.
+fn slot_era_card(pick: &str) -> (tempfile::TempDir, PathBuf) {
+    let (d, dir) = papers(&[]);
+    std::fs::write(dir.join("Slot.png"), slot_ui::SLOT_WALLPAPER_PNG).unwrap();
+    std::fs::write(dir.join("Slot Blur.png"), slot_ui::SLOT_BLUR_WALLPAPER_PNG).unwrap();
+    write_slot_state(
+        d.path(),
+        &SlotState {
+            clock_set: true,
+            wallpaper: WallpaperPick::File(pick.into()),
+            wallpapers_given: true,
+            pixel_wallpapers_given: true,
+            ..SlotState::default()
+        },
+    )
+    .unwrap();
+    (d, dir)
+}
+
+#[test]
+fn slots_desk_takes_its_floppy_name_and_the_pick_follows_it() {
+    let (d, dir) = slot_era_card("Slot Blur.png");
+    let a = App::boot(d.path());
+    assert!(!dir.join("Slot.png").exists());
+    assert!(!dir.join("Slot Blur.png").exists());
+    assert_eq!(
+        std::fs::read(dir.join("Bureau.png")).unwrap(),
+        slot_ui::SLOT_WALLPAPER_PNG
+    );
+    assert_eq!(
+        std::fs::read(dir.join("Bureau flou.png")).unwrap(),
+        slot_ui::SLOT_BLUR_WALLPAPER_PNG
+    );
+    assert_eq!(
+        std::fs::read(dir.join("Floppy.png")).unwrap(),
+        slot_ui::FLOPPY_WALLPAPER_PNG,
+        "Floppy's own wallpaper did not join the desk"
+    );
+    let want = WallpaperPick::File("Bureau flou.png".into());
+    assert_eq!(a.wallpaper(), want);
+    assert_eq!(slot_store::read_slot_state(d.path()).wallpaper, want);
+    drop(a);
+    // Done once: deleting Floppy.png afterwards sticks.
+    std::fs::remove_file(dir.join("Floppy.png")).unwrap();
+    App::boot(d.path());
+    assert!(!dir.join("Floppy.png").exists());
+}
+
+#[test]
+fn a_slot_png_the_player_drew_keeps_its_name() {
+    let (d, dir) = slot_era_card("Slot.png");
+    write_png(&dir, "Slot.png");
+    let mine = std::fs::read(dir.join("Slot.png")).unwrap();
+    let a = App::boot(d.path());
+    assert_eq!(std::fs::read(dir.join("Slot.png")).unwrap(), mine);
+    assert!(!dir.join("Bureau.png").exists());
+    assert_eq!(a.wallpaper(), WallpaperPick::File("Slot.png".into()));
+    // The untouched blurred desk still moves.
+    assert!(dir.join("Bureau flou.png").exists());
 }
