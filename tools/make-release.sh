@@ -78,7 +78,7 @@ SLOT_VERSION="$VERSION" cargo zigbuild --profile device --target aarch64-unknown
 	-p slot --no-default-features --features device
 aarch64-linux-gnu-strip --strip-debug -o "$TREE/System/slot" \
 	target/aarch64-unknown-linux-gnu/device/slot
-git diff v1.16.0..HEAD -- . ':(exclude)card/System/*-labels.txt' \
+git diff 8fbc6084ece5bc9b4b18a0fb6ef423df21606f49..HEAD -- . ':(exclude)card/System/*-labels.txt' \
 	> "$TREE/System/licenses/floppy-vs-slot-v1.16.0.patch"
 
 for need in slot launch_frontend.sh mgba_libretro.so gpsp_libretro.so gambatte_libretro.so \

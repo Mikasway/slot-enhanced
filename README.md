@@ -13,7 +13,7 @@ Pour les Anbernic H700 : RG34XXSP, RG35XXH, RG35XXSP…
 </p>
 
 <p align="center">
-<a href="https://github.com/Mikasway/floppy/releases"><b>Versions Floppy</b></a> ·
+<a href="https://github.com/Mikasway/floppy/releases/latest"><b>⬇ Télécharger Floppy</b></a> ·
 <a href="#-nouveau--la-synchro-entre-consoles"><b>Synchro</b></a> ·
 <a href="#-nouveau--le-mode-pixel"><b>Mode pixel</b></a> ·
 <a href="#installation"><b>Installer</b></a> ·
@@ -31,9 +31,9 @@ maintenant **la synchro entre toutes tes consoles**.
 Merci à [slot.](https://github.com/slot-cfw/slot) pour l'idée de départ : on a créé Floppy à partir
 de là, avec toutes les nouveautés ci-dessous.
 
-> [!NOTE]
-> La première version publique sous le nom **Floppy** sera disponible dans les [releases](https://github.com/Mikasway/floppy/releases).
-> Si la liste est vide, aucune archive prête à installer n’est disponible.
+> [!TIP]
+> **[Télécharger Floppy 3.0.0 pour H700](https://github.com/Mikasway/floppy/releases/download/v3.0.0/floppy-v3.0.0-h700.zip)** · 80,3 Mo
+> Depuis une version 2.x, sauvegarde ta carte SD et suis le [guide d’installation](#installation).
 
 ## 🔗 Nouveau : la synchro entre consoles
 
