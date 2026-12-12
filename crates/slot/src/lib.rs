@@ -77,6 +77,7 @@ pub mod studio_faces;
 pub mod studio_view;
 pub mod thumb;
 pub mod unwrap_scene;
+pub mod sync;
 pub mod update;
 pub mod video_mode;
 pub mod wallpaper;

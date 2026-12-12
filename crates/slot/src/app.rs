@@ -504,6 +504,7 @@ pub enum KeyboardFor {
     RommServer,
     RommPort,
     Nickname,
+    SyncCode,
 }
 
 pub struct NetLegends {
@@ -788,6 +789,15 @@ pub struct App {
     quick_wallpaper_faces: Option<[(TexId, u32, u32); 2]>,
     quick_network_faces: Option<[(TexId, u32, u32); 2]>,
     quick_romm_faces: [Option<[(TexId, u32, u32); 2]>; 4],
+    quick_sync_faces: [Option<[(TexId, u32, u32); 2]>; 3],
+    /// Sync with the other consoles of the player (crate::sync): runs once linked.
+    sync: Option<crate::sync::Syncer>,
+    /// The code Link a Console shows while another console may type it.
+    sync_code: Option<String>,
+    sync_peers: Vec<crate::sync::conf::Peer>,
+    sync_running: bool,
+    sync_failed: bool,
+    sync_was_playing: bool,
     quick_kid_shelf_faces: Option<[(TexId, u32, u32); 2]>,
     quick_nickname_faces: Option<[(TexId, u32, u32); 2]>,
     quick_boot_screen_faces: Option<[(TexId, u32, u32); 2]>,
@@ -1339,6 +1349,13 @@ impl App {
             quick_wallpaper_faces: None,
             quick_network_faces: None,
             quick_romm_faces: [None; 4],
+            quick_sync_faces: [None; 3],
+            sync: None,
+            sync_code: None,
+            sync_peers: Vec::new(),
+            sync_running: false,
+            sync_failed: false,
+            sync_was_playing: false,
             quick_kid_shelf_faces: None,
             quick_nickname_faces: None,
             quick_boot_screen_faces: None,
@@ -1443,6 +1460,11 @@ impl App {
         app.give_wallpapers(root);
         app.give_pixel_wallpapers(root);
         app.rename_slot_wallpapers(root);
+        let sync = crate::sync::conf::SyncConf::load(root);
+        if sync.linked() && !sync.peers.is_empty() {
+            app.sync_peers = sync.peers;
+            app.start_sync();
+        }
         tell_libc_the_zone(app.state.zone);
         app.romm = crate::romm::RommConf::load(root);
         app.gifts = crate::romm::Gifts::load(root);
@@ -3091,6 +3113,12 @@ impl App {
             | QuickRow::RommStatus
             | QuickRow::RommPairedServer
             | QuickRow::RommDisconnect
+            | QuickRow::Sync
+            | QuickRow::SyncPeers
+            | QuickRow::SyncNow
+            | QuickRow::SyncLink
+            | QuickRow::SyncJoin
+            | QuickRow::SyncUnlink
             | QuickRow::DateTime
             | QuickRow::FetchArt
             | QuickRow::ReplaceArt
@@ -3193,6 +3221,135 @@ impl App {
 
     pub fn set_quick_network_faces(&mut self, dim: (TexId, u32, u32), lit: (TexId, u32, u32)) {
         self.quick_network_faces = Some([dim, lit]);
+    }
+
+    pub fn set_quick_sync_faces(&mut self, faces: [Option<[(TexId, u32, u32); 2]>; 3]) {
+        self.quick_sync_faces = faces;
+    }
+
+    /// Link a Console (the code to type on the other one), Linked Consoles, Sync Now.
+    pub fn sync_texts(&self) -> [String; 3] {
+        let code = self.sync_code.clone().unwrap_or_default();
+        let names: Vec<&str> = self
+            .sync_peers
+            .iter()
+            .map(|p| if p.name.is_empty() { "Console" } else { p.name.as_str() })
+            .collect();
+        let peers = match names.len() {
+            0 => "None".to_string(),
+            1 | 2 if names.join(", ").chars().count() <= 24 => names.join(", "),
+            n => format!("{n} Consoles"),
+        };
+        let last = self.sync_peers.iter().map(|p| p.last_sync).max().unwrap_or(0);
+        let ago = (self.utc_secs() as u64).saturating_sub(last);
+        let when = if self.sync_running {
+            "Syncing".to_string()
+        } else if self.sync_failed {
+            "Failed".to_string()
+        } else if last == 0 {
+            "Never".to_string()
+        } else if ago < 60 {
+            "Just Now".to_string()
+        } else if ago < 3600 {
+            format!("{} Min Ago", ago / 60)
+        } else if ago < 86_400 {
+            format!("{} H Ago", ago / 3600)
+        } else {
+            format!("{} D Ago", ago / 86_400)
+        };
+        [code, peers, when]
+    }
+
+    fn start_sync(&mut self) {
+        if self.sync.is_some() {
+            return;
+        }
+        let Some(root) = self.root.clone() else {
+            return;
+        };
+        self.sync = crate::sync::Syncer::spawn(root, self.nickname(), env!("SLOT_VERSION").to_string());
+    }
+
+    fn ask_sync(&self, cmd: crate::sync::SyncCmd) {
+        if let Some(sync) = &self.sync {
+            sync.ask(cmd);
+        }
+    }
+
+    /// What the sync thread said: codes, links, syncs done. Saves need nothing (a game reads
+    /// its save when it starts); Favorites, Finished and collections are read again.
+    fn take_sync_events(&mut self) {
+        use crate::sync::{SyncCmd, SyncEvent};
+        let playing = matches!(self.phase, Phase::Playing { .. });
+        if playing != self.sync_was_playing {
+            self.sync_was_playing = playing;
+            self.ask_sync(SyncCmd::Playing(playing));
+        }
+        let mut events = Vec::new();
+        if let Some(sync) = &self.sync {
+            while let Some(e) = sync.take() {
+                events.push(e);
+            }
+        }
+        let now = self.now();
+        for event in events {
+            match event {
+                SyncEvent::Code(code) => self.sync_code = code,
+                SyncEvent::Linked => self.hud.toast(Toast::SyncLinked, now),
+                SyncEvent::BadCode => self.hud.toast(Toast::SyncBadCode, now),
+                SyncEvent::NotFound => {
+                    self.sync_running = false;
+                    self.hud.toast(Toast::SyncNotFound, now);
+                }
+                SyncEvent::Running => self.sync_running = true,
+                SyncEvent::Done { outcome, asked } => {
+                    self.sync_running = false;
+                    self.sync_failed = false;
+                    if outcome.lists {
+                        self.reload_synced();
+                    }
+                    let moved = outcome.pulled + outcome.pushed > 0;
+                    if asked || outcome.pulled > 0 {
+                        let toast = if moved { Toast::SyncDone } else { Toast::SyncNothing };
+                        self.hud.toast(toast, now);
+                    }
+                }
+                SyncEvent::Failed { asked } => {
+                    self.sync_running = false;
+                    self.sync_failed = true;
+                    if asked {
+                        self.hud.toast(Toast::SyncFailed, now);
+                    }
+                }
+                SyncEvent::Peers(peers) => {
+                    self.sync_peers = peers;
+                    self.reseat_sync_cursor();
+                }
+                // Another console of the player runs a newer Floppy: look for it now.
+                SyncEvent::Newer(_) => self.auto_update_at = Some(now),
+            }
+        }
+    }
+
+    /// Linked Consoles, Sync Now and Unlink come and go with the link: the pointer stays on a row
+    /// that is shown.
+    fn reseat_sync_cursor(&mut self) {
+        if let Phase::QuickMenu { row } = self.phase {
+            let hidden = self.hidden_rows();
+            if row.page() == QuickRow::SYNC && hidden.contains(&row) {
+                self.phase = Phase::QuickMenu {
+                    row: QuickRow::SYNC[0].shown(&hidden)[0],
+                };
+            }
+        }
+    }
+
+    /// Favorites, Finished and collections, as another console left them on the card.
+    fn reload_synced(&mut self) {
+        self.reload_server_edits();
+        if let Some(root) = &self.root {
+            self.state.finished = read_slot_state(root).finished;
+        }
     }
 
     pub fn set_quick_romm_faces(&mut self, faces: [Option<[(TexId, u32, u32); 2]>; 4]) {
@@ -4031,6 +4188,9 @@ impl App {
         }
         if !cfg!(feature = "romm") {
             hidden.push(QuickRow::Romm);
+        }
+        if self.sync_peers.is_empty() {
+            hidden.extend(QuickRow::SYNC_LINKED);
         }
         match self.romm.paired() {
             true => hidden.extend(QuickRow::ROMM_SETUP),
@@ -6955,7 +7115,33 @@ impl App {
             QuickRow::RommDisconnect => {
                 self.romm_jobs.ask(RommJob::Disconnect(self.romm.clone()));
             }
-            QuickRow::RommStatus | QuickRow::RommPairedServer => {}
+            QuickRow::RommStatus | QuickRow::RommPairedServer | QuickRow::SyncPeers => {}
+            QuickRow::SyncLink | QuickRow::SyncJoin | QuickRow::SyncNow if !self.wifi_up() => {
+                self.set_update(Some(UpdateState::Notice(NetNotice::NoNetwork)));
+            }
+            QuickRow::SyncLink => {
+                self.start_sync();
+                self.ask_sync(crate::sync::SyncCmd::Link);
+            }
+            QuickRow::SyncJoin => self.open_keyboard(
+                "Code",
+                None,
+                KeyboardFor::SyncCode,
+                slot_ui::Layout::Numeric,
+                "",
+            ),
+            QuickRow::SyncNow => {
+                self.start_sync();
+                self.sync_running = true;
+                self.ask_sync(crate::sync::SyncCmd::Now);
+            }
+            QuickRow::SyncUnlink => {
+                self.ask_sync(crate::sync::SyncCmd::Unlink);
+                self.sync_peers.clear();
+                self.sync_code = None;
+                self.reseat_sync_cursor();
+                self.hud.toast(Toast::SyncUnlinked, self.now());
+            }
             QuickRow::Screen
             | QuickRow::ScreenGeneral
             | QuickRow::Game
@@ -6967,6 +7153,7 @@ impl App {
             | QuickRow::System
             | QuickRow::Network
             | QuickRow::Romm
+            | QuickRow::Sync
             | QuickRow::Wifi
             | QuickRow::Controls
             | QuickRow::ControlsShelf
@@ -7458,6 +7645,12 @@ impl App {
             | QuickRow::RommStatus
             | QuickRow::RommPairedServer
             | QuickRow::RommDisconnect
+            | QuickRow::Sync
+            | QuickRow::SyncPeers
+            | QuickRow::SyncNow
+            | QuickRow::SyncLink
+            | QuickRow::SyncJoin
+            | QuickRow::SyncUnlink
             | QuickRow::Nickname
             | QuickRow::Disc
             | QuickRow::Finished
@@ -8188,6 +8381,7 @@ impl App {
         self.romm_tick(self.now());
         self.auto_update_tick();
         self.take_update_events();
+        self.take_sync_events();
         self.play_hold();
         self.repeat_held_dir();
         self.take_shot_list();
@@ -9069,6 +9263,7 @@ impl App {
                     wallpaper: self.quick_wallpaper_faces,
                     networks: self.quick_network_faces,
                     romm: self.quick_romm_faces,
+                    sync: self.quick_sync_faces,
                     kid_shelf: self.quick_kid_shelf_faces,
                     nickname: self.quick_nickname_faces,
                     boot_screen: self.quick_boot_screen_faces,
@@ -9307,6 +9502,7 @@ impl App {
                 wallpaper: None,
                 networks: None,
                 romm: [None; 4],
+                sync: [None; 3],
                 kid_shelf: None,
                 nickname: None,
                 boot_screen: None,
@@ -14899,6 +15095,16 @@ impl App {
                 self.state.nickname = crate::invite::cut_name(text.trim()).to_string();
                 self.keyboard = None;
                 self.persist();
+                self.ask_sync(crate::sync::SyncCmd::Name(self.nickname()));
+            }
+            KeyboardFor::SyncCode => {
+                let code = text.trim().to_string();
+                if code.len() != 4 || !code.bytes().all(|b| b.is_ascii_digit()) {
+                    return refuse(self);
+                }
+                self.keyboard = None;
+                self.start_sync();
+                self.ask_sync(crate::sync::SyncCmd::Join(code));
             }
             KeyboardFor::RommPort => {
                 let port = match text.trim() {

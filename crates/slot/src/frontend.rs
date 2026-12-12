@@ -82,6 +82,7 @@ pub struct Frontend {
     quick_clock: QuickClock,
     quick_network: QuickClock,
     quick_romm: [QuickClock; 4],
+    quick_sync: [QuickClock; 3],
     quick_kid_shelf: QuickClock,
     quick_nickname: QuickClock,
     quick_boot_screen: QuickClock,
@@ -670,6 +671,7 @@ impl Frontend {
             quick_clock: QuickClock::default(),
             quick_network: QuickClock::default(),
             quick_romm: Default::default(),
+            quick_sync: Default::default(),
             quick_kid_shelf: Default::default(),
             quick_nickname: Default::default(),
             quick_boot_screen: Default::default(),
@@ -1358,6 +1360,7 @@ impl Frontend {
         sync_quick_clock(self.session.app_mut(), compositor, &mut self.quick_clock);
         sync_quick_network(self.session.app_mut(), compositor, &mut self.quick_network);
         sync_quick_romm(self.session.app_mut(), compositor, &mut self.quick_romm);
+        sync_quick_sync(self.session.app_mut(), compositor, &mut self.quick_sync);
         sync_quick_kid_shelf(
             self.session.app_mut(),
             compositor,
@@ -2707,6 +2710,37 @@ fn sync_invite(app: &mut App, compositor: &mut Compositor, state: &mut InviteSyn
         art: None,
     });
     state.shown = Some(key);
+}
+
+fn sync_quick_sync(app: &mut App, compositor: &mut Compositor, state: &mut [QuickClock; 3]) {
+    if app.quick_menu().is_none() {
+        return;
+    }
+    let texts = app.sync_texts();
+    if texts.iter().zip(state.iter()).all(|(t, s)| *t == s.shown) {
+        return;
+    }
+    let mut faces = [None; 3];
+    for ((text, slot), face) in texts
+        .into_iter()
+        .zip(state.iter_mut())
+        .zip(faces.iter_mut())
+    {
+        if text.is_empty() {
+            slot.shown = text;
+            continue;
+        }
+        let (dim, lit) = (
+            quick_value_face(&text, false),
+            quick_value_face(&text, true),
+        );
+        let (dim_size, lit_size) = ((dim.w, dim.h), (lit.w, lit.h));
+        let dim = upload(compositor, &mut slot.dim, dim);
+        let lit = upload(compositor, &mut slot.lit, lit);
+        *face = Some([(dim, dim_size.0, dim_size.1), (lit, lit_size.0, lit_size.1)]);
+        slot.shown = text;
+    }
+    app.set_quick_sync_faces(faces);
 }
 
 fn sync_quick_romm(app: &mut App, compositor: &mut Compositor, state: &mut [QuickClock; 4]) {

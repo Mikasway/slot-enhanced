@@ -111,6 +111,25 @@ MISES À JOUR
   propose : A pour l'installer, B pour plus tard (elle ne la repropose pas avant le
   prochain démarrage). Pas en Mode Enfant.
 
+SYNCHRO ENTRE CONSOLES (Réglages > Outils > Synchro)
+  Pour retrouver tes sauvegardes, tes favoris, tes jeux terminés et tes collections sur
+  toutes tes consoles Floppy. Une seule fois, les deux consoles sur le même Wi-Fi : sur
+  la première, Lier une console affiche un code à 4 chiffres ; sur l'autre, Entrer un
+  code et taper ce code. Pour une troisième console, recommencer depuis n'importe
+  laquelle des deux.
+  Ensuite les consoles liées se synchronisent seules dès qu'elles sont sur le même Wi-Fi :
+  toutes les 10 minutes et juste après une partie, ou tout de suite avec Synchroniser.
+  Rien ne bouge pendant qu'un jeu tourne.
+  - Une sauvegarde changée sur une seule console passe sur l'autre. Changée sur les deux,
+    la plus récente gagne et l'autre est gardée dans Backups/sync/<date>/. Une sauvegarde
+    supprimée n'est jamais supprimée sur l'autre console.
+  - Favoris, jeux terminés et collections : ce qui est ajouté d'un côté arrive de l'autre,
+    ce qui est retiré d'un côté est retiré de l'autre.
+  - Si une console liée a une version de Floppy plus récente, les autres proposent aussitôt
+    la mise à jour.
+  Délier cette console la sort du groupe (rien n'est effacé). Les états de sauvegarde
+  rapides (States/) ne sont pas synchronisés.
+
 IMAGES AUTOMATIQUES (Réglages > Réseau > Récupérer les images, Wi-Fi requis)
   Pour les jeux sans image dans Labels/ :
     NES, Famicom, SNES, Mega Drive, Master System, Game Gear : la vraie étiquette, découpée

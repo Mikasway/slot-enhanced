@@ -1,0 +1,290 @@
+//! What is synced, how each console lists it, and what was agreed at the last sync.
+//!
+//! - `Saves/**`: game saves. Whole files; a deleted save is never deleted elsewhere.
+//! - `Config/favorites.txt`, `Config/finished.txt`: one game per line, merged line by line.
+//! - `Collections/<name>.txt`: merged line by line; a collection deleted on one side goes.
+//! - `Collections/order.txt`: whole file, as saves.
+
+use super::conf::BASES;
+use super::proto;
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// Saves bigger than this stay put (no handheld save comes near).
+pub const MAX_FILE: u64 = 64 << 20;
+const LISTS: [&str; 2] = ["Config/favorites.txt", "Config/finished.txt"];
+const ORDER: &str = "Collections/order.txt";
+/// Where a save goes before another console's copy replaces it.
+pub const BACKUPS: &str = "Backups/sync";
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Copied whole; the newer wins when both changed.
+    Whole,
+    /// Lines merged; the file missing means no lines.
+    Lines,
+    /// Lines merged; the file missing means it was deleted.
+    Collection,
+}
+
+pub fn kind(path: &str) -> Kind {
+    if LISTS.contains(&path) {
+        Kind::Lines
+    } else if path.starts_with("Collections/") && path != ORDER {
+        Kind::Collection
+    } else {
+        Kind::Whole
+    }
+}
+
+/// A path another console may name: inside what is synced, no way out of it.
+pub fn allowed(path: &str) -> bool {
+    let parts: Vec<&str> = path.split('/').collect();
+    let clean = parts
+        .iter()
+        .all(|p| !p.is_empty() && !p.starts_with('.') && !p.contains('\\') && !p.contains('\0'));
+    if !clean || path.len() > 400 {
+        return false;
+    }
+    match parts.as_slice() {
+        ["Saves", _, _, ..] => true,
+        ["Config", _] => LISTS.contains(&path),
+        ["Collections", name] => name.to_ascii_lowercase().ends_with(".txt"),
+        _ => false,
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entry {
+    pub sha: String,
+    pub mtime: u64,
+    pub size: u64,
+}
+
+pub type Manifest = BTreeMap<String, Entry>;
+
+pub fn sha(bytes: &[u8]) -> String {
+    proto::hex(&Sha256::digest(bytes))
+}
+
+pub fn mtime_of(meta: &std::fs::Metadata) -> u64 {
+    meta.modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_secs())
+}
+
+fn entry(path: &Path) -> Option<Entry> {
+    let meta = std::fs::symlink_metadata(path).ok()?;
+    if !meta.is_file() || meta.len() > MAX_FILE {
+        return None;
+    }
+    let bytes = std::fs::read(path).ok()?;
+    Some(Entry {
+        sha: sha(&bytes),
+        mtime: mtime_of(&meta),
+        size: bytes.len() as u64,
+    })
+}
+
+fn walk(root: &Path, rel: &str, out: &mut Manifest) {
+    let Ok(dir) = std::fs::read_dir(root.join(rel)) else {
+        return;
+    };
+    for e in dir.flatten() {
+        let Ok(name) = e.file_name().into_string() else {
+            continue;
+        };
+        let path = format!("{rel}/{name}");
+        let Ok(ft) = e.file_type() else { continue };
+        if name.starts_with('.') || ft.is_symlink() {
+            continue;
+        }
+        if ft.is_dir() {
+            walk(root, &path, out);
+        } else if allowed(&path) {
+            if let Some(entry) = entry(&e.path()) {
+                out.insert(path, entry);
+            }
+        }
+    }
+}
+
+/// Everything synced that is on this card.
+pub fn scan(root: &Path) -> Manifest {
+    let mut out = Manifest::new();
+    walk(root, "Saves", &mut out);
+    for list in LISTS {
+        if let Some(e) = entry(&root.join(list)) {
+            out.insert(list.to_string(), e);
+        }
+    }
+    if let Ok(dir) = std::fs::read_dir(root.join("Collections")) {
+        for e in dir.flatten() {
+            let Ok(name) = e.file_name().into_string() else {
+                continue;
+            };
+            let path = format!("Collections/{name}");
+            if allowed(&path) {
+                if let Some(entry) = entry(&e.path()) {
+                    out.insert(path, entry);
+                }
+            }
+        }
+    }
+    out
+}
+
+pub fn manifest_text(m: &Manifest) -> String {
+    m.iter()
+        .map(|(p, e)| format!("{} {} {} {p}\n", e.sha, e.mtime, e.size))
+        .collect()
+}
+
+pub fn parse_manifest_line(line: &str) -> Option<(String, Entry)> {
+    let mut w = line.splitn(4, ' ');
+    let sha = w.next()?.to_string();
+    let mtime = w.next()?.parse().ok()?;
+    let size = w.next()?.parse().ok()?;
+    let path = w.next()?.to_string();
+    (sha.len() == 64 && allowed(&path)).then_some((path, Entry { sha, mtime, size }))
+}
+
+// ------------------------------------------------------------------ the last sync, per peer
+
+fn base_dir(root: &Path, peer: &str) -> PathBuf {
+    root.join(BASES).join(peer)
+}
+
+/// What both consoles held at the end of the last sync with `peer`: path to sha.
+pub fn read_base(root: &Path, peer: &str) -> BTreeMap<String, String> {
+    std::fs::read_to_string(base_dir(root, peer).join("base.txt"))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(sha, path)| (path.to_string(), sha.to_string()))
+        .collect()
+}
+
+/// The lines a merged file held at the last sync with `peer`.
+pub fn base_lines(root: &Path, peer: &str, path: &str) -> Option<String> {
+    std::fs::read_to_string(base_dir(root, peer).join("files").join(path)).ok()
+}
+
+/// Notes the card as it is now as the last sync with `peer`.
+pub fn write_base(root: &Path, peer: &str) -> std::io::Result<()> {
+    let dir = base_dir(root, peer);
+    let _ = std::fs::remove_dir_all(dir.join("files"));
+    std::fs::create_dir_all(&dir)?;
+    let now = scan(root);
+    let mut text = String::new();
+    for (path, e) in &now {
+        text.push_str(&format!("{} {path}\n", e.sha));
+        if kind(path) != Kind::Whole {
+            let to = dir.join("files").join(path);
+            if let Some(parent) = to.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            std::fs::copy(root.join(path), to)?;
+        }
+    }
+    slot_store::atomic_write(&dir.join("base.txt"), text.as_bytes())
+}
+
+// ------------------------------------------------------------------------------ merging
+
+fn lines(text: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for l in text.unwrap_or("").lines() {
+        let l = l.trim_start_matches('\u{feff}').trim();
+        if !l.is_empty() && !out.iter().any(|o| o == l) {
+            out.push(l.to_string());
+        }
+    }
+    out
+}
+
+/// Both consoles' lines since the last sync: what either added stays, what either took
+/// away goes. Mine keep their order; theirs that are new follow.
+pub fn merge_lines(base: Option<&str>, mine: Option<&str>, theirs: Option<&str>) -> String {
+    let (b, m, t) = (lines(base), lines(mine), lines(theirs));
+    let gone = |l: &String| b.contains(l) && (!m.contains(l) || !t.contains(l));
+    let mut out: Vec<&String> = Vec::new();
+    for l in m.iter().chain(t.iter()) {
+        if !gone(l) && !out.contains(&l) {
+            out.push(l);
+        }
+    }
+    out.iter().map(|l| format!("{l}\n")).collect()
+}
+
+// ------------------------------------------------------------------------------ writing
+
+/// Writes a synced file and gives it the time it had on the other console.
+pub fn put(root: &Path, path: &str, bytes: &[u8], mtime: u64) -> std::io::Result<()> {
+    if !allowed(path) {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "path refused"));
+    }
+    let to = root.join(path);
+    if path.starts_with("Saves/") && to.exists() {
+        keep_aside(root, path)?;
+    }
+    if let Some(dir) = to.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    slot_store::atomic_write(&to, bytes)?;
+    if mtime > 0 {
+        let at = UNIX_EPOCH + Duration::from_secs(mtime);
+        if let Ok(f) = std::fs::File::options().write(true).open(&to) {
+            let _ = f.set_modified(at);
+        }
+    }
+    Ok(())
+}
+
+/// Takes a synced file away (a collection deleted on the other console), copy kept aside.
+pub fn delete(root: &Path, path: &str) -> std::io::Result<()> {
+    if !allowed(path) || kind(path) != Kind::Collection {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "path refused"));
+    }
+    keep_aside(root, path)?;
+    std::fs::remove_file(root.join(path))
+}
+
+/// Copies a file to Backups/sync/<date>/ before it is replaced or deleted.
+pub fn keep_aside(root: &Path, path: &str) -> std::io::Result<()> {
+    let from = root.join(path);
+    if !from.exists() {
+        return Ok(());
+    }
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let mut to = root.join(BACKUPS).join(day(secs)).join(path);
+    if to.exists() {
+        let stamp = format!(".{secs}");
+        let name = to.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        to.set_file_name(format!("{name}{stamp}"));
+    }
+    if let Some(dir) = to.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::copy(&from, &to).map(|_| ())
+}
+
+/// `YYYY-MM-DD` of unix seconds, UTC.
+pub fn day(secs: u64) -> String {
+    let days = (secs / 86_400) as i64;
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + (m <= 2) as i64;
+    format!("{y:04}-{m:02}-{d:02}")
+}
