@@ -91,6 +91,8 @@ Sur Super Nintendo, START propose Snes9x 2005 Plus (rapide) ou Snes9x (précis),
 sur GBA. Les consoles qui n'ont qu'un émulateur montrent leur puce seule. Chaque console a sa
 carte : le circuit de la cartouche NES, SNES, Mega Drive, Master System ou Game Gear (avec les
 contacts de son port), la carte mère de la PlayStation ou de la PSP pour un disque ou un UMD.
+Comme sur GBA, la carte reste posée dans son support : le dos de la coque de la cartouche, à sa
+couleur, ou le boîtier ouvert de la console (la PS1 grise et ses ports, la PSP et sa forme ovale).
 
 *Terminé* est aussi dans le menu en jeu. Les jeux terminés se rangent tout seuls dans la collection
 **Jeux terminés** (créée au premier, retirée avec le dernier), et le nom de chaque console, en

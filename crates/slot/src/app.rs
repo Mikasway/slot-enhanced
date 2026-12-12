@@ -11100,7 +11100,7 @@ impl App {
         let lift = lift_of(progress);
         let (rest, scale) = self.shelf().selected_at(self.canvas());
         let shell = self.shelf().selected_shell();
-        // A console cart opens on the GBA's board, a disc or UMD on its own mainboard, from its outline.
+        // A console cart opens on its own board, a disc or UMD on its console's mainboard, from its outline.
         let boxed = self
             .selected_cart()
             .filter(|c| c.platform.is_console())
@@ -11121,8 +11121,8 @@ impl App {
         let ready = self.core_faces_ready();
 
         if ready {
-            // The GBA's shell back would show around a console's board; it has none to show.
-            if let Some(tex) = self.core_interior_face.filter(|_| boxed.is_none()) {
+            // Under the board, what it lies in: a cart's back shell, a disc console's housing.
+            if let Some(tex) = self.core_interior_face {
                 out.push(Draw::Tex {
                     x: board.x,
                     y: board.y,

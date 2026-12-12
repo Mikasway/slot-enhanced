@@ -498,3 +498,37 @@ fn every_console_opens_on_its_own_board_with_the_title_chip_where_the_gba_has_it
     }
     assert_eq!(on(Platform::Gbav).rgba, gba.rgba, "a GBA cart left the GBA's board");
 }
+
+#[test]
+fn every_console_board_lies_in_its_shell_or_its_housing_shown_round_it() {
+    let on = |platform| Cart { platform, ..cart(EMERALD, "") };
+    for p in [
+        Platform::Ps1,
+        Platform::Psp,
+        Platform::Nes,
+        Platform::Snes,
+        Platform::Md,
+        Platform::Sms,
+        Platform::Gg,
+    ] {
+        let under = slot_ui::board_interior(&on(p));
+        let board = board_face(&on(p));
+        assert_eq!((under.w, under.h), (BOARD_W, BOARD_H));
+        // Left of the board, halfway down: solid plastic with no board over it.
+        let shown = (0..30).filter(|x| alpha(&under, *x, 106) == 255 && alpha(&board, *x, 106) == 0);
+        assert!(shown.count() >= 4, "{p:?}: nothing shows round the board");
+    }
+    // A cart's shell takes the cart's colour: the NES's grey, the Mega Drive's black.
+    let lum = |f: &CartFace| rgb(f, 16, 106).iter().map(|c| u32::from(*c)).sum::<u32>();
+    let (nes, md) = (
+        slot_ui::board_interior(&on(Platform::Nes)),
+        slot_ui::board_interior(&on(Platform::Md)),
+    );
+    assert!(lum(&nes) > lum(&md) + 150, "the NES and Mega Drive shells look alike");
+    let gba = cart(EMERALD, "BPEE");
+    assert_eq!(
+        slot_ui::board_interior(&gba).rgba,
+        slot_ui::cart_interior(&gba).rgba,
+        "a GBA cart left its own back shell"
+    );
+}

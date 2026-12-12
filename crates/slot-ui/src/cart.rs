@@ -384,6 +384,29 @@ pub fn cart_interior(cart: &Cart) -> CartFace {
     CartFace { rgba, w, h }
 }
 
+/// What the core picker opens a game's board in. A console's own: the PlayStation's or the PSP's
+/// housing as it is, a cart's back shell in the cart's colour, solid. A GBA cart or a pak gets
+/// `cart_interior`.
+pub fn board_interior(cart: &Cart) -> CartFace {
+    let Some(src) = bitmaps::console_interior(cart.platform) else {
+        return cart_interior(cart);
+    };
+    let mut rgba = src.to_vec();
+    if !matches!(cart.platform, Platform::Ps1 | Platform::Psp) {
+        let colour = shell_for(cart).colour;
+        for px in rgba.chunks_exact_mut(4).filter(|px| px[3] > 0) {
+            for c in 0..3 {
+                px[c] = overlay(px[c], colour[c]);
+            }
+        }
+    }
+    CartFace {
+        rgba,
+        w: BOARD_W,
+        h: BOARD_H,
+    }
+}
+
 /// The board a clear cart's plastic is drawn over, between the back and front shells. A GBA cart
 /// gets `board.png`. A pak gets `gb_board.png`, cut to the notched or rounded outline.
 pub fn cart_backing(shell: Option<GbShell>) -> CartFace {

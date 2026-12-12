@@ -1,6 +1,7 @@
 use std::sync::OnceLock;
 
 use slot_gfx::OUT_W;
+use slot_store::Platform;
 
 use crate::art::decode_png_bytes;
 
@@ -57,6 +58,13 @@ const SNES_BOARD_PNG: &[u8] = include_bytes!("../../../assets/snes_board.png");
 const MD_BOARD_PNG: &[u8] = include_bytes!("../../../assets/md_board.png");
 const SMS_BOARD_PNG: &[u8] = include_bytes!("../../../assets/sms_board.png");
 const GG_BOARD_PNG: &[u8] = include_bytes!("../../../assets/gg_board.png");
+const PS1_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/ps1_interior.png");
+const PSP_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/psp_interior.png");
+const NES_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/nes_interior.png");
+const SNES_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/snes_interior.png");
+const MD_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/md_interior.png");
+const SMS_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/sms_interior.png");
+const GG_INTERIOR_PNG: &[u8] = include_bytes!("../../../assets/gg_interior.png");
 const UPDATE_CART_PNG: &[u8] = include_bytes!("../../../assets/update_cart.png");
 const BASEOS_CART_PNG: &[u8] = include_bytes!("../../../assets/baseos_cart.png");
 const SOCKET_PNG: &[u8] = include_bytes!("../../../assets/socket.png");
@@ -244,6 +252,24 @@ pub fn sms_board() -> &'static [u8] {
 pub fn gg_board() -> &'static [u8] {
     static P: OnceLock<Vec<u8>> = OnceLock::new();
     load(GG_BOARD_PNG, BOARD_W, BOARD_H, &P)
+}
+
+/// What a console's board lies in, shown round it as the GBA's back shell is: the PlayStation's
+/// and the PSP's open housing, a home or Game Gear cart's back shell in neutral grey (the cart's
+/// colour is blended in). From `assets/*_interior.png` (`tools/boards/make_boards.py`).
+pub fn console_interior(platform: Platform) -> Option<&'static [u8]> {
+    static P: [OnceLock<Vec<u8>>; 7] = [const { OnceLock::new() }; 7];
+    let (i, png) = match platform {
+        Platform::Ps1 => (0, PS1_INTERIOR_PNG),
+        Platform::Psp => (1, PSP_INTERIOR_PNG),
+        Platform::Nes => (2, NES_INTERIOR_PNG),
+        Platform::Snes => (3, SNES_INTERIOR_PNG),
+        Platform::Md => (4, MD_INTERIOR_PNG),
+        Platform::Sms => (5, SMS_INTERIOR_PNG),
+        Platform::Gg => (6, GG_INTERIOR_PNG),
+        _ => return None,
+    };
+    Some(load(png, BOARD_W, BOARD_H, &P[i]))
 }
 
 pub fn socket() -> &'static [u8] {

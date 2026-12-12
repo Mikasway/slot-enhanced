@@ -3,7 +3,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
 use slot_store::{Cart, Platform};
-use slot_ui::{board_face, cart_face_with, cart_interior, padded, CartFace, TURN_PAD};
+use slot_ui::{board_face, board_interior, cart_face_with, padded, CartFace, TURN_PAD};
 
 use crate::label_cache::label_art;
 
@@ -34,7 +34,7 @@ impl FaceBuilder {
                     let faces = BuiltFaces {
                         platform: cart.platform,
                         stem: cart.stem.clone(),
-                        interior: cart_interior(&cart),
+                        interior: board_interior(&cart),
                         board: board_face(&cart),
                         lid: padded(&cart_face_with(&cart, label_art(&root, &cart)), TURN_PAD),
                     };
