@@ -3,8 +3,8 @@
 <h1 align="center">Floppy</h1>
 
 <p align="center">
-<b>Dix consoles sur une étagère de cartouches… et un mode pixel.</b><br>
-Pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP… Construit sur <a href="https://github.com/slot-cfw/slot">slot.</a>, de Brandon Kowalski.
+<b>Dix consoles sur une étagère de cartouches, et toutes tes consoles synchronisées.</b><br>
+Pour les Anbernic H700 : RG34XXSP, RG35XXH, RG35XXSP…
 </p>
 
 <p align="center">
@@ -16,7 +16,8 @@ Pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP… Construit sur <a 
 
 <p align="center">
 <a href="https://github.com/Mikasway/floppy/releases/latest"><b>⬇ Télécharger</b></a> ·
-<a href="#-nouveau--le-mode-pixel"><b>Nouveautés</b></a> ·
+<a href="#-nouveau--la-synchro-entre-consoles"><b>Synchro</b></a> ·
+<a href="#-nouveau--le-mode-pixel"><b>Mode pixel</b></a> ·
 <a href="#installation"><b>Installer</b></a> ·
 <a href="#consoles"><b>Consoles</b></a> ·
 <a href="#sources-et-crédits"><b>Crédits</b></a>
@@ -24,17 +25,47 @@ Pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP… Construit sur <a 
 
 ---
 
-Comme dans [slot.](https://github.com/slot-cfw/slot), chaque jeu est une **cartouche sur une
-étagère** : on la choisit, on l'insère, on joue. Floppy garde tout ce que slot fait pour le Game Boy,
-le Game Boy Color et la GBA, et range
-à côté **la NES, la Super Nintendo, la Mega Drive, la Master System, la Game Gear, la PlayStation et
-la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
+Dans Floppy, chaque jeu est une **cartouche sur une étagère** : on la choisit, on l'insère, on
+joue. **Game Boy, Game Boy Color, GBA, NES, Super Nintendo, Mega Drive, Master System, Game Gear,
+PlayStation et PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD, et
+maintenant **la synchro entre toutes tes consoles**.
 
-## ✨ Nouveau : le mode pixel
+Merci à [slot.](https://github.com/slot-cfw/slot) pour l'idée de départ : on a créé Floppy à partir
+de là, avec toutes les nouveautés ci-dessous.
 
 > [!NOTE]
-> Le mode pixel, les fonds d'écran et les écrans de démarrage arrivent avec la **prochaine
-> version** : la release actuelle ne les contient pas encore.
+> La synchro, le mode pixel, les fonds d'écran et les écrans de démarrage arrivent avec la
+> **prochaine version** : la release actuelle ne les contient pas encore.
+
+## 🔗 Nouveau : la synchro entre consoles
+
+*Réglages > Outils > Synchro*
+
+Les consoles Anbernic à puce H700 sont partout, et beaucoup de joueurs en ont plusieurs, une dans le salon, une dans le sac, celle des enfants. **Floppy les
+relie** : tu commences une partie sur l'une, tu la continues sur l'autre, sans câble, sans carte SD
+à recopier, sans compte ni cloud. Tout reste sur ton Wi-Fi.
+
+**Une seule fois, pour lier deux consoles** (sur le même Wi-Fi) :
+
+1. Sur la première : *Lier une console*. Un code à 4 chiffres s'affiche.
+2. Sur l'autre : *Entrer un code*, et taper ce code.
+
+Pour une troisième, recommencer depuis n'importe laquelle des deux. Ensuite **elles se
+synchronisent toutes seules** dès qu'elles se retrouvent sur le même Wi-Fi : juste après chaque
+partie, toutes les 10 minutes, ou tout de suite avec *Synchroniser*.
+
+| Ce qui se synchronise | Comment |
+|---|---|
+| 💾 **Sauvegardes** | Changée sur une console, elle passe sur l'autre. Changée sur les deux, la plus récente gagne et l'autre est gardée dans `Backups/sync/`. |
+| ⭐ **Favoris** et ✔️ **jeux terminés** | Ce qui est ajouté ou retiré d'un côté l'est aussi de l'autre. |
+| 📚 **Collections** | Pareil, jusqu'à la suppression d'une collection. |
+| 🔄 **Mises à jour de Floppy** | Si une console liée a une version plus récente, les autres la proposent aussitôt. |
+
+Rien ne bouge pendant qu'un jeu tourne, une sauvegarde supprimée n'est jamais supprimée sur l'autre
+console, et seules les consoles liées avec le code se reconnaissent : le secret partagé ne passe
+jamais en clair sur le réseau. *Délier cette console* la sort du groupe sans rien effacer.
+
+## ✨ Nouveau : le mode pixel
 
 <p align="center"><img src=".github/resources/pixel/ecrans.png" alt="Sur la console : l'écran de démarrage Pixel Aube, le menu Système en police pixel, et l'étagère PSP sur le fond Crépuscule" width="100%"></p>
 <p align="center"><i>Écran de démarrage « Pixel Aube », réglages en police pixel, étagère sur le fond « Crépuscule ».</i></p>
@@ -103,6 +134,8 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
 
 ## Points forts
 
+- 🔗 **Toutes tes consoles synchronisées** : sauvegardes, favoris, jeux terminés, collections et
+  mises à jour, sur ton Wi-Fi, sans compte. Voir [la synchro](#-nouveau--la-synchro-entre-consoles).
 - 🎮 **Dix consoles, une seule étagère.** Game Boy, GBC, GBA, NES, SNES, Mega Drive, Master System,
   Game Gear, PS1 et PSP, avec les bons émulateurs déjà installés.
 - 🧩 **De vraies cartouches.** Chaque jeu prend la forme et la couleur de sa cartouche d'origine,
@@ -128,10 +161,6 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
   démarrage, ou le logo d'origine de la console.
 - 🇫🇷 **En français**, ou en anglais au choix, jusque dans le menu pause de PPSSPP.
 - 🔄 **Mises à jour depuis la console**, directement depuis ce dépôt.
-- 🔗 **Synchro entre tes consoles** (*Outils > Synchro*) : liées une fois avec un code à 4 chiffres,
-  elles partagent sauvegardes, favoris, jeux terminés et collections dès qu'elles sont sur le même
-  Wi-Fi, et se signalent les nouvelles versions de Floppy. Une sauvegarde changée des deux côtés
-  garde la plus récente, l'autre part dans `Backups/sync/`.
 
 ## Installation
 
@@ -218,9 +247,9 @@ partie en link.
 
 Floppy réunit le travail de beaucoup de monde :
 
-- **[slot.](https://github.com/slot-cfw/slot)** (Brandon Kowalski, slot-cfw) : le frontend sur lequel
-  tout repose, son art par [Markus](https://github.com/MarkusMaribu), et **BaseOS**, le système qui
-  le fait tourner.
+- **[slot.](https://github.com/slot-cfw/slot)** (Brandon Kowalski, slot-cfw) : merci pour l'input
+  de départ, l'art de [Markus](https://github.com/MarkusMaribu) et **BaseOS**, le système sur lequel
+  Floppy tourne.
 - **[slot. for Android](https://github.com/Baggio94/slot-for-android)** (Baggio94) : les moules des
   cartouches NES / Famicom, Super Nintendo, Mega Drive, Master System et Game Gear, dessinés par
   Siham d'après les captures *support-2D* de [ScreenScraper](https://www.screenscraper.fr), et le
@@ -257,10 +286,8 @@ Floppy réunit le travail de beaucoup de monde :
 - Fonds d'écran et écrans de démarrage pixel art : dessinés pour Floppy par
   `tools/pixel-art/make_art.py`.
 
-Le détail des licences est dans `System/licenses/` de chaque release, avec le patch complet de
-Floppy par rapport à slot v1.16.0. Floppy s'appelait slot-enhanced : il a pris son propre nom parce
-qu'il ajoute d'autres consoles, comme l'auteur de slot le demande aux forks. C'est un projet non
-officiel, sans lien avec les auteurs de slot. ni avec Anbernic.
+Le détail des licences est dans `System/licenses/` de chaque release. Floppy est un projet
+indépendant, sans lien avec les auteurs de slot. ni avec Anbernic.
 
 ## Développement
 
