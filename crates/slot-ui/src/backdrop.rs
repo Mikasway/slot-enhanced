@@ -20,7 +20,7 @@ pub const SLOT_BLUR_WALLPAPER_PNG: &[u8] =
     include_bytes!("../../../assets/background_default_blur.png");
 const BLUR_PNG: &[u8] = SLOT_BLUR_WALLPAPER_PNG;
 
-/// slot-enhanced's pixel-art wallpapers (tools/pixel-art/make_art.py), given to the card once.
+/// Floppy's pixel-art wallpapers (tools/pixel-art/make_art.py), given to the card once.
 pub const PIXEL_WALLPAPERS: [(&str, &[u8]); 6] = [
     ("Cosmos.png", include_bytes!("../../../assets/wallpapers/Cosmos.png")),
     ("Crépuscule.png", include_bytes!("../../../assets/wallpapers/Crépuscule.png")),

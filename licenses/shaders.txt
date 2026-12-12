@@ -17,7 +17,7 @@ Changes: the grid bias is 1.0, so black pixels carry no grid.
 slot itself is GNU General Public License version 3 or later, which these licenses permit.
 
 ----------------------------------------------------------------------
-LCD 1x and LCD PSP console filters (slot-enhanced)
+LCD 1x and LCD PSP console filters (Floppy)
 
 Ported from the libretro slang shaders lcd1x.slang and lcd1x_psp.slang:
 

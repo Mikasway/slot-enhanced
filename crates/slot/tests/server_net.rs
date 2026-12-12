@@ -24,8 +24,8 @@ fn query(labels: &[&str]) -> Vec<u8> {
     q
 }
 
-const HOST: &str = "slot";
-const NAME: [u8; 12] = *b"\x04slot\x05local\x00";
+const HOST: &str = "floppy";
+const NAME: [u8; 14] = *b"\x06floppy\x05local\x00";
 
 fn expected_a(id: [u8; 2], question: bool, class: [u8; 2], ttl: u8) -> Vec<u8> {
     let mut v = id.to_vec();
@@ -46,31 +46,32 @@ fn src(port: u16) -> SocketAddrV4 {
 }
 
 #[test]
-fn answers_slot_local_a_query() {
-    let reply = answer(&query(&["slot", "local"]), IP, HOST).unwrap();
+fn answers_floppy_local_a_query() {
+    let reply = answer(&query(&["floppy", "local"]), IP, HOST).unwrap();
     assert_eq!(reply, expected_a([0, 0], false, [0x80, 1], 120));
 }
 
 #[test]
 fn legacy_unicast_a_query() {
-    let (reply, to) = respond(&query(&["slot", "local"]), IP, HOST, src(49152)).unwrap();
+    let (reply, to) = respond(&query(&["floppy", "local"]), IP, HOST, src(49152)).unwrap();
     assert_eq!(to, src(49152));
     assert_eq!(reply, expected_a([0x12, 0x34], true, [0, 1], 10));
 }
 
 #[test]
 fn port_5353_query_goes_to_the_group() {
-    let (reply, to) = respond(&query(&["slot", "local"]), IP, HOST, src(5353)).unwrap();
+    let (reply, to) = respond(&query(&["floppy", "local"]), IP, HOST, src(5353)).unwrap();
     assert_eq!(to, SocketAddrV4::new(Ipv4Addr::new(224, 0, 0, 251), 5353));
     assert_eq!(reply, expected_a([0, 0], false, [0x80, 1], 120));
 }
 
 #[test]
 fn aaaa_query_gets_nsec_saying_only_a_exists() {
-    let reply = answer(&query_type(&["slot", "local"], 28), IP, HOST).unwrap();
+    let reply = answer(&query_type(&["floppy", "local"], 28), IP, HOST).unwrap();
     let mut want = vec![0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 0];
     want.extend_from_slice(&NAME);
-    want.extend_from_slice(&[0, 47, 0x80, 1, 0, 0, 0, 120, 0, 15]);
+    // The NSEC data: the name again, then a 3-byte type bitmap.
+    want.extend_from_slice(&[0, 47, 0x80, 1, 0, 0, 0, 120, 0, NAME.len() as u8 + 3]);
     want.extend_from_slice(&NAME);
     want.extend_from_slice(&[0, 1, 0x40]);
     assert_eq!(reply, want);
@@ -78,30 +79,30 @@ fn aaaa_query_gets_nsec_saying_only_a_exists() {
 
 #[test]
 fn any_case_name_matches() {
-    assert!(answer(&query(&["SLOT", "Local"]), IP, HOST).is_some());
+    assert!(answer(&query(&["FLOPPY", "Local"]), IP, HOST).is_some());
 }
 
 #[test]
 fn ignores_other_names() {
     assert!(answer(&query(&["other", "local"]), IP, HOST).is_none());
-    assert!(answer(&query(&["slot", "local", "x"]), IP, HOST).is_none());
+    assert!(answer(&query(&["floppy", "local", "x"]), IP, HOST).is_none());
 }
 
 #[test]
 fn ignores_non_a_queries_and_responses() {
-    let mut q = query(&["slot", "local"]);
+    let mut q = query(&["floppy", "local"]);
     let n = q.len();
     q[n - 4] = 0;
     q[n - 3] = 16;
     assert!(answer(&q, IP, HOST).is_none());
-    let mut r = query(&["slot", "local"]);
+    let mut r = query(&["floppy", "local"]);
     r[2] = 0x84;
     assert!(answer(&r, IP, HOST).is_none());
 }
 
 #[test]
 fn ignores_malformed_packets() {
-    let q = query(&["slot", "local"]);
+    let q = query(&["floppy", "local"]);
     for n in 0..q.len() {
         assert!(answer(&q[..n], IP, HOST).is_none(), "truncated at {n}");
     }
@@ -120,7 +121,7 @@ fn ignores_malformed_packets() {
 fn compressed_name_pointing_forward_is_followed() {
     let mut p = vec![0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0];
     p.extend_from_slice(&[
-        4, b's', b'l', b'o', b't', 0xc0, 23, 0, 1, 0, 1, 5, b'l', b'o', b'c', b'a', b'l', 0,
+        6, b'f', b'l', b'o', b'p', b'p', b'y', 0xc0, 25, 0, 1, 0, 1, 5, b'l', b'o', b'c', b'a', b'l', 0,
     ]);
     assert!(answer(&p, IP, HOST).is_some());
 }
@@ -155,7 +156,7 @@ fn from(ip: Ipv4Addr) -> SocketAddr {
 #[test]
 fn slot_numbers_its_name_like_avahi_and_never_takes_the_device_name() {
     let all: Vec<String> = names().collect();
-    assert_eq!(all[..3], ["slot", "slot-2", "slot-3"]);
+    assert_eq!(all[..3], ["floppy", "floppy-2", "floppy-3"]);
     assert_eq!(all.len(), 9);
 }
 
@@ -169,13 +170,13 @@ fn mdns_false_in_baseos_settings_turns_slot_off_too() {
 
 #[test]
 fn a_probe_asks_for_replies_every_responder_on_the_port_hears() {
-    let p = probe("slot", IP);
+    let p = probe("floppy", IP);
     assert_eq!(p[12 + NAME.len()..12 + NAME.len() + 4], [0, 255, 0, 1]);
 }
 
 #[test]
 fn a_numbered_name_says_it_has_no_ipv6_address_in_a_well_formed_record() {
-    for host in ["slot", "slot-2"] {
+    for host in ["floppy", "floppy-2"] {
         let reply = answer(&query_type(&[host, "local"], 28), IP, host).unwrap();
         let encoded = host.len() + 1 + 6 + 1;
         let rdlength =
@@ -187,86 +188,86 @@ fn a_numbered_name_says_it_has_no_ipv6_address_in_a_well_formed_record() {
 
 #[test]
 fn an_address_in_the_additional_section_claims_the_name_too() {
-    let theirs = announcement("slot", OTHER, 120);
+    let theirs = announcement("floppy", OTHER, 120);
     let mut moved = theirs.clone();
     moved[6..12].copy_from_slice(&[0, 0, 0, 0, 0, 1]);
-    assert!(conflicts(&moved, from(OTHER), IP, "slot"));
-    assert_eq!(heard(&moved, from(OTHER), IP, "slot"), Heard::Taken);
-    assert_eq!(claims(&moved, "slot"), Some(true));
+    assert!(conflicts(&moved, from(OTHER), IP, "floppy"));
+    assert_eq!(heard(&moved, from(OTHER), IP, "floppy"), Heard::Taken);
+    assert_eq!(claims(&moved, "floppy"), Some(true));
 }
 
 #[test]
 fn a_probe_draws_an_answer_that_claims_the_name() {
-    let reply = answer(&probe("slot", IP), IP, "slot").unwrap();
-    assert_eq!(claims(&reply, "slot"), Some(true));
-    assert_eq!(claims(&reply, "slot-2"), Some(false));
-    assert!(answer(&probe("slot-2", IP), IP, "slot").is_none());
+    let reply = answer(&probe("floppy", IP), IP, "floppy").unwrap();
+    assert_eq!(claims(&reply, "floppy"), Some(true));
+    assert_eq!(claims(&reply, "floppy-2"), Some(false));
+    assert!(answer(&probe("floppy-2", IP), IP, "floppy").is_none());
 }
 
 #[test]
 fn a_legacy_reply_claims_past_its_question() {
-    let (reply, _) = respond(&probe("slot", IP), IP, "slot", src(49152)).unwrap();
-    assert_eq!(claims(&reply, "slot"), Some(true));
+    let (reply, _) = respond(&probe("floppy", IP), IP, "floppy", src(49152)).unwrap();
+    assert_eq!(claims(&reply, "floppy"), Some(true));
 }
 
 #[test]
 fn a_query_or_a_short_reply_claims_nothing() {
-    assert_eq!(claims(&probe("slot", IP), "slot"), Some(false));
-    let reply = answer(&probe("slot", IP), IP, "slot").unwrap();
+    assert_eq!(claims(&probe("floppy", IP), "floppy"), Some(false));
+    let reply = answer(&probe("floppy", IP), IP, "floppy").unwrap();
     for n in 0..24 {
-        assert_ne!(claims(&reply[..n], "slot"), Some(true), "truncated at {n}");
+        assert_ne!(claims(&reply[..n], "floppy"), Some(true), "truncated at {n}");
     }
 }
 
 #[test]
 fn only_another_device_answering_takes_the_name() {
-    let reply = answer(&probe("slot", OTHER), OTHER, "slot").unwrap();
-    assert_eq!(heard(&reply, from(IP), IP, "slot"), Heard::Nothing);
-    assert_eq!(heard(&reply, from(OTHER), IP, "slot"), Heard::Taken);
-    assert_eq!(heard(&reply, from(OTHER), IP, "slot-2"), Heard::Nothing);
+    let reply = answer(&probe("floppy", OTHER), OTHER, "floppy").unwrap();
+    assert_eq!(heard(&reply, from(IP), IP, "floppy"), Heard::Nothing);
+    assert_eq!(heard(&reply, from(OTHER), IP, "floppy"), Heard::Taken);
+    assert_eq!(heard(&reply, from(OTHER), IP, "floppy-2"), Heard::Nothing);
 }
 
 #[test]
 fn of_two_devices_probing_at_once_the_higher_address_keeps_the_name() {
     let higher = Ipv4Addr::new(192, 168, 4, 200);
     assert_eq!(
-        heard(&probe("slot", higher), from(higher), IP, "slot"),
+        heard(&probe("floppy", higher), from(higher), IP, "floppy"),
         Heard::Lost
     );
     assert_eq!(
-        heard(&probe("slot", OTHER), from(OTHER), IP, "slot"),
+        heard(&probe("floppy", OTHER), from(OTHER), IP, "floppy"),
         Heard::Nothing
     );
     assert_eq!(
-        heard(&probe("slot-2", higher), from(higher), IP, "slot"),
+        heard(&probe("floppy-2", higher), from(higher), IP, "floppy"),
         Heard::Nothing
     );
     assert_eq!(
-        heard(&probe("slot", IP), from(IP), IP, "slot"),
+        heard(&probe("floppy", IP), from(IP), IP, "floppy"),
         Heard::Nothing
     );
 }
 
 #[test]
 fn another_address_for_the_held_name_is_a_conflict_and_the_same_one_is_not() {
-    let theirs = announcement("slot", OTHER, 120);
-    assert!(conflicts(&theirs, from(OTHER), IP, "slot"));
-    assert!(!conflicts(&theirs, from(OTHER), IP, "slot-2"));
+    let theirs = announcement("floppy", OTHER, 120);
+    assert!(conflicts(&theirs, from(OTHER), IP, "floppy"));
+    assert!(!conflicts(&theirs, from(OTHER), IP, "floppy-2"));
     assert!(!conflicts(
-        &announcement("slot", IP, 120),
+        &announcement("floppy", IP, 120),
         from(OTHER),
         IP,
-        "slot"
+        "floppy"
     ));
-    assert!(!conflicts(&probe("slot", OTHER), from(OTHER), IP, "slot"));
-    assert!(!conflicts(&theirs, from(IP), IP, "slot"));
+    assert!(!conflicts(&probe("floppy", OTHER), from(OTHER), IP, "floppy"));
+    assert!(!conflicts(&theirs, from(IP), IP, "floppy"));
 }
 
 #[test]
 fn an_announcement_claims_the_name_and_a_goodbye_has_no_lifetime() {
-    let hello = announcement("slot", IP, 120);
-    assert_eq!(claims(&hello, "slot"), Some(true));
-    let bye = announcement("slot", IP, 0);
+    let hello = announcement("floppy", IP, 120);
+    assert_eq!(claims(&hello, "floppy"), Some(true));
+    let bye = announcement("floppy", IP, 0);
     let n = bye.len();
     assert_eq!(bye[n - 10..n - 6], [0, 0, 0, 0]);
     assert_eq!(bye[n - 4..], IP.octets());
@@ -281,5 +282,5 @@ fn a_started_responder_names_a_host() {
         return;
     };
     let host = first.host();
-    assert!(host == "SLOT.LOCAL" || host.starts_with("SLOT-"), "{host}");
+    assert!(host == "FLOPPY.LOCAL" || host.starts_with("FLOPPY-"), "{host}");
 }

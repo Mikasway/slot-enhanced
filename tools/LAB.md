@@ -1,4 +1,4 @@
-# Labo : déboguer slot-enhanced en direct sur la console
+# Labo : déboguer Floppy en direct sur la console
 
 Pour une session (Claude Code ou toi) lancée sur un PC du même Wi-Fi que la console.
 
@@ -57,4 +57,4 @@ quinzaine de secondes après le lancement avant que la console réponde de nouve
 
 ## 4. Construire et publier
 
-Le code est sur https://github.com/Mikasway/slot-enhanced. Le binaire `slot` pour la console se construit sous Linux (voir *Développement* dans le README et `tools/make-enhanced-release.sh`). Pour essayer un binaire sans publier de version, remplace `/mnt/sdcard/System/slot`, puis redémarre slot.
+Le code est sur https://github.com/Mikasway/floppy. Le binaire `slot` pour la console se construit sous Linux (voir *Développement* dans le README et `tools/make-release.sh`). Pour essayer un binaire sans publier de version, remplace `/mnt/sdcard/System/slot`, puis redémarre l'appli.

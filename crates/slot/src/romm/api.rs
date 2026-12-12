@@ -263,8 +263,8 @@ pub fn report_body(outcome: &Outcome) -> String {
 
 pub fn device_name(model: Option<&str>) -> String {
     match model {
-        Some(model) => format!("slot on {model}"),
-        None => "slot".to_string(),
+        Some(model) => format!("Floppy on {model}"),
+        None => "Floppy".to_string(),
     }
 }
 
@@ -298,7 +298,7 @@ pub fn http_api(conf: &RommConf) -> Box<dyn Api> {
         .http_status_as_error(false)
         .redirect_auth_headers(ureq::config::RedirectAuthHeaders::SameHost)
         .user_agent(format!(
-            "slot/{}",
+            "floppy/{}",
             crate::build_info::Build::current().version
         ));
     if conf.self_signed {

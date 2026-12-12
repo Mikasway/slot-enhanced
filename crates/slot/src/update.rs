@@ -107,10 +107,12 @@ pub fn parse_release(json: &str, device: Device) -> Result<Release, UpdateFail> 
     })
 }
 
-/// A slot-enhanced release's versions.json:
-/// `{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-enhanced-v2.0.1-h700.zip",
+/// A Floppy release's versions.json:
+/// `{"version": "2.2.0", "tag": "v2.2.0", "zip": "floppy-v2.2.0-h700.zip",
 ///   "size": 41680000, "sha256": "..."}`.
-pub fn parse_enhanced(json: &str, device: Device) -> Result<Release, UpdateFail> {
+/// Releases made before the rename, as slot-enhanced, named their zip
+/// `slot-enhanced-vX.Y.Z-h700.zip`: both names are taken.
+pub fn parse_floppy(json: &str, device: Device) -> Result<Release, UpdateFail> {
     if device != Device::H700 {
         return Err(UpdateFail::Bad);
     }
@@ -119,7 +121,8 @@ pub fn parse_enhanced(json: &str, device: Device) -> Result<Release, UpdateFail>
     let tag = v["tag"].as_str().ok_or(UpdateFail::Bad)?;
     let zip = v["zip"].as_str().ok_or(UpdateFail::Bad)?;
     if !plain(version)
-        || zip != format!("slot-enhanced-v{version}-h700.zip")
+        || (zip != format!("floppy-v{version}-h700.zip")
+            && zip != format!("slot-enhanced-v{version}-h700.zip"))
         || tag.is_empty()
         || !tag.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
     {
@@ -129,7 +132,7 @@ pub fn parse_enhanced(json: &str, device: Device) -> Result<Release, UpdateFail>
         kind: Kind::Slot,
         running: String::new(),
         version: version.to_string(),
-        url: format!("{ENHANCED_RELEASES}/{tag}/{zip}"),
+        url: format!("{FLOPPY_RELEASES}/{tag}/{zip}"),
         sha256: v["sha256"].as_str().and_then(hex32).ok_or(UpdateFail::Bad)?,
         size: v["size"].as_u64().ok_or(UpdateFail::Bad)?,
     })
@@ -330,12 +333,13 @@ impl<R: Read> Read for Stoppable<R> {
     }
 }
 
-/// slot-enhanced's own releases: each carries a versions.json naming its zip, so the latest
-/// release's versions.json says what the newest build is.
-pub const ENHANCED_REPO: &str = "Mikasway/slot-enhanced";
-pub const ENHANCED_LATEST: &str =
-    "https://github.com/Mikasway/slot-enhanced/releases/latest/download/versions.json";
-const ENHANCED_RELEASES: &str = "https://github.com/Mikasway/slot-enhanced/releases/download";
+/// Floppy's own releases: each carries a versions.json naming its zip, so the latest release's
+/// versions.json says what the newest build is. (The repo was Mikasway/slot-enhanced; GitHub
+/// sends that old address here, so consoles still on a slot-enhanced build find Floppy.)
+pub const FLOPPY_REPO: &str = "Mikasway/floppy";
+pub const FLOPPY_LATEST: &str =
+    "https://github.com/Mikasway/floppy/releases/latest/download/versions.json";
+const FLOPPY_RELEASES: &str = "https://github.com/Mikasway/floppy/releases/download";
 
 pub const WIFI_CONF: &str = "Config/wifi.conf";
 pub const LATEST: &str = "https://slot-cfw.fyi/versions.json";
@@ -396,13 +400,13 @@ pub fn check_with(
     }
     let text = |b: Vec<u8>| String::from_utf8(b).map_err(|_| UpdateFail::Bad);
     let device = Device::of_target(running.baseos.map_or("", |(target, _)| target));
-    // slot comes from slot-enhanced's own releases: the official one would put the official
-    // build in this one's place and delete the cores slot-enhanced added to System/.
-    let enhanced = fetch(ENHANCED_LATEST).and_then(text);
+    // The app comes from Floppy's own releases: slot's official one would put slot in Floppy's
+    // place and delete the cores Floppy added to System/.
+    let enhanced = fetch(FLOPPY_LATEST).and_then(text);
     let slot = enhanced
         .as_ref()
         .ok()
-        .and_then(|body| parse_enhanced(body, device).ok())
+        .and_then(|body| parse_floppy(body, device).ok())
         .map(|r| Release {
             running: running.slot.to_string(),
             ..r

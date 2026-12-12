@@ -1,21 +1,21 @@
-<p align="center"><img src=".github/resources/slot-enhanced-hero.png" alt="Les cartouches, disques et UMD de slot-enhanced : Game Boy, GBA, NES, Famicom, Super Nintendo, Mega Drive, Master System, Game Gear, PlayStation et PSP" width="100%"></p>
+<p align="center"><img src=".github/resources/floppy-hero.png" alt="Les cartouches, disques et UMD de Floppy : Game Boy, GBA, NES, Famicom, Super Nintendo, Mega Drive, Master System, Game Gear, PlayStation et PSP" width="100%"></p>
 
-<h1 align="center">slot-enhanced</h1>
+<h1 align="center">Floppy</h1>
 
 <p align="center">
-<b>slot., avec dix consoles sur ses étagères… et un mode pixel.</b><br>
-Un fork de <a href="https://github.com/slot-cfw/slot">slot.</a> pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP…
+<b>Dix consoles sur une étagère de cartouches… et un mode pixel.</b><br>
+Pour les Anbernic H700 en 3:2 : RG34XXSP, RG35XXH, RG35XXSP… Construit sur <a href="https://github.com/slot-cfw/slot">slot.</a>, de Brandon Kowalski.
 </p>
 
 <p align="center">
-<a href="https://github.com/Mikasway/slot-enhanced/releases/latest"><img src="https://img.shields.io/github/v/release/Mikasway/slot-enhanced?style=for-the-badge&label=version&color=7a5fd0" alt="Dernière version"></a>
-<a href="https://github.com/Mikasway/slot-enhanced/releases"><img src="https://img.shields.io/github/downloads/Mikasway/slot-enhanced/total?style=for-the-badge&color=3f8f62" alt="Téléchargements"></a>
+<a href="https://github.com/Mikasway/floppy/releases/latest"><img src="https://img.shields.io/github/v/release/Mikasway/floppy?style=for-the-badge&label=version&color=7a5fd0" alt="Dernière version"></a>
+<a href="https://github.com/Mikasway/floppy/releases"><img src="https://img.shields.io/github/downloads/Mikasway/floppy/total?style=for-the-badge&color=3f8f62" alt="Téléchargements"></a>
 <img src="https://img.shields.io/badge/H700-RG34XXSP%20·%20RG35XXH%20·%20RG35XXSP-555?style=for-the-badge" alt="Consoles">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-c0392b?style=for-the-badge" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/Mikasway/slot-enhanced/releases/latest"><b>⬇ Télécharger</b></a> ·
+<a href="https://github.com/Mikasway/floppy/releases/latest"><b>⬇ Télécharger</b></a> ·
 <a href="#-nouveau--le-mode-pixel"><b>Nouveautés</b></a> ·
 <a href="#installation"><b>Installer</b></a> ·
 <a href="#consoles"><b>Consoles</b></a> ·
@@ -24,8 +24,9 @@ Un fork de <a href="https://github.com/slot-cfw/slot">slot.</a> pour les Anberni
 
 ---
 
-Dans slot., chaque jeu est une **cartouche sur une étagère** : on la choisit, on l'insère, on joue.
-slot-enhanced garde tout ce que slot fait pour le Game Boy, le Game Boy Color et la GBA, et range
+Comme dans [slot.](https://github.com/slot-cfw/slot), chaque jeu est une **cartouche sur une
+étagère** : on la choisit, on l'insère, on joue. Floppy garde tout ce que slot fait pour le Game Boy,
+le Game Boy Color et la GBA, et range
 à côté **la NES, la Super Nintendo, la Mega Drive, la Master System, la Game Gear, la PlayStation et
 la PSP**, chacune avec sa vraie cartouche, son vrai disque ou son vrai UMD.
 
@@ -44,9 +45,9 @@ Trois réglages pour faire de la console un petit objet pixel art, du démarrage
 
 *Réglages > Étagère > Mode pixel*
 
-Tout le texte de slot passe en **police pixel** : menus, légendes des boutons, barre d'état,
+Tout le texte de Floppy passe en **police pixel** : menus, légendes des boutons, barre d'état,
 étiquettes. Les lettres sont dessinées à leur taille d'origine puis agrandies case par case, sans
-lissage : elles restent nettes à toutes les tailles, avec les accents, le Œ et le −. slot redémarre
+lissage : elles restent nettes à toutes les tailles, avec les accents, le Œ et le −. Floppy redémarre
 quand on change le réglage, comme pour la langue.
 
 ### 🌆 Six fonds d'écran pixel art
@@ -68,8 +69,8 @@ on peut en supprimer ou y poser ses propres `.png`.
 
 | Choix | Ce qui s'affiche à l'allumage |
 |---|---|
-| **slot** | le logo de slot |
-| **Original** | le logo d'origine de la console, que slot garde de côté |
+| **Floppy** | le logo de Floppy |
+| **Original** | le logo d'origine de la console, que Floppy garde de côté |
 | **Pixel Aube**, **Pixel Nuit**, **Pixel Cosmos**, **Pixel Rétro** | un des quatre écrans pixel art |
 
 Le choix est écrit sur la partition de démarrage dès qu'on le change et s'affiche au prochain
@@ -116,7 +117,7 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
 - 🔌 **Une carte par console** : START ouvre la cartouche (ou le disque) sur le circuit de sa
   console, de la NES à la carte mère de la PSP.
 - 🚀 **La PSP à pleine vitesse.** Les jeux PSP passent par le PPSSPP de l'OS Anbernic, qui utilise
-  le GPU ; slot revient tout seul quand on quitte le jeu.
+  le GPU ; Floppy revient tout seul quand on quitte le jeu.
 - ⚡ **Rapide.** Processeur à fond pendant les jeux console, Snes9x 2005 par défaut sur SNES, rendu
   PS1 sur un second cœur, avance rapide réelle.
 - 🖼️ **Filtres d'image** : Net, Brut, Lisse, Lignes, CRT, LCD 1x et LCD PSP, plein écran ou format
@@ -128,9 +129,9 @@ arrivant sur son étagère, dit où tu en es : *SUPER NINTENDO · 3/36 TERMINÉS
 
 ## Installation
 
-1. Télécharge `slot-enhanced-vX.Y.Z-h700.zip` dans les
-   [releases](https://github.com/Mikasway/slot-enhanced/releases/latest).
-2. Copie le contenu du zip à la racine de la carte SD de slot (par-dessus slot v1.16.0) : tes jeux,
+1. Télécharge `floppy-vX.Y.Z-h700.zip` dans les
+   [releases](https://github.com/Mikasway/floppy/releases/latest).
+2. Copie le contenu du zip à la racine de la carte SD (par-dessus slot v1.16.0 ou slot-enhanced) : tes jeux,
    sauvegardes et réglages sont gardés.
 3. Range tes jeux dans `Games/<CONSOLE>` (voir le tableau), puis lance la console.
 
@@ -159,13 +160,13 @@ Tout le détail est dans `LISEZMOI.txt`, à la racine du zip.
 - **Mega Drive** : manette 6 boutons (L1/X/R1 = X/Y/Z, SELECT = Mode).
 - **Super Nintendo** : l'émulateur se choisit par jeu avec START. Un jeu laissé en cours sous Snes9x y
   reste, pour garder sa sauvegarde de reprise.
-- **PSP** : slot se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
-  S'il ne peut pas démarrer, slot repasse les jeux PSP sur son cœur intégré. Les sauvegardes et
+- **PSP** : Floppy se met en retrait et lance le PPSSPP de l'OS Anbernic (livré dans `System/PPSSPP`).
+  S'il ne peut pas démarrer, Floppy repasse les jeux PSP sur son cœur intégré. Les sauvegardes et
   les réglages de PPSSPP sont dans `Saves/PSP` (`SAVEDATA`, `SYSTEM/ppsspp.ini`), les mêmes que
-  ceux du cœur : une mise à jour n'y touche pas. En jeu, on retrouve les raccourcis de slot
+  ceux du cœur : une mise à jour n'y touche pas. En jeu, on retrouve les raccourcis de Floppy
   (SELECT + R1 / L1 pour sauvegarder / charger un état, R2 maintenu pour l'avance rapide) et le
-  filtre choisi dans slot ; **MENU** ouvre le menu de PPSSPP, dont le dernier bouton, *Quitter*,
-  ramène à slot.
+  filtre choisi dans Floppy ; **MENU** ouvre le menu de PPSSPP, dont le dernier bouton, *Quitter*,
+  ramène à Floppy.
 
 ## Images des jeux
 
@@ -205,11 +206,11 @@ partie en link.
 | **SELECT + R1 / L1** | sauvegarder / charger un état (PSP comprise) |
 | **SELECT + R2** | avance rapide (PS1) ; sur PSP, **R2** maintenu |
 | **Menu en jeu** | écran, filtres, disque (PS1), retour arrière, Cheats, Terminé… |
-| **MENU** (PSP) | menu de PPSSPP ; *Quitter* ramène à slot |
+| **MENU** (PSP) | menu de PPSSPP ; *Quitter* ramène à Floppy |
 
 ## Sources et crédits
 
-slot-enhanced réunit le travail de beaucoup de monde :
+Floppy réunit le travail de beaucoup de monde :
 
 - **[slot.](https://github.com/slot-cfw/slot)** (Brandon Kowalski, slot-cfw) : le frontend sur lequel
   tout repose, son art par [Markus](https://github.com/MarkusMaribu), et **BaseOS**, le système qui
@@ -247,16 +248,17 @@ slot-enhanced réunit le travail de beaucoup de monde :
 - Police du mode pixel : [Jersey 10](https://github.com/scfried/soft-type-jersey) (The Soft Type
   Project, licence SIL OFL 1.1), avec son em ajusté pour tomber sur la grille de pixels ; renommée
   « Slot Pixel » comme le demande la licence.
-- Fonds d'écran et écrans de démarrage pixel art : dessinés pour slot-enhanced par
+- Fonds d'écran et écrans de démarrage pixel art : dessinés pour Floppy par
   `tools/pixel-art/make_art.py`.
 
 Le détail des licences est dans `System/licenses/` de chaque release, avec le patch complet de
-slot-enhanced par rapport à slot v1.16.0. slot-enhanced est un projet non officiel, sans lien avec
-les auteurs de slot. ni avec Anbernic.
+Floppy par rapport à slot v1.16.0. Floppy s'appelait slot-enhanced : il a pris son propre nom parce
+qu'il ajoute d'autres consoles, comme l'auteur de slot le demande aux forks. C'est un projet non
+officiel, sans lien avec les auteurs de slot. ni avec Anbernic.
 
 ## Développement
 
-- Construire et publier une release : `tools/make-enhanced-release.sh VERSION` produit le zip et
+- Construire et publier une release : `tools/make-release.sh VERSION` produit le zip et
   `versions.json` ; une branche `release-vVERSION` qui les contient est publiée par le workflow
   *Publish release*, puis supprimée.
 - Refaire les listes de photos d'étiquettes : pousser une branche `cart-labels-*` ; le workflow

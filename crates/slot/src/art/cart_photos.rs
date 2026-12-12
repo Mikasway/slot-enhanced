@@ -6,7 +6,7 @@
 //! lists of pictures (System/*-labels.txt, built from LaunchBox's metadata) ship on the card,
 //! a game is found in them by its name, and only a picture of the standard cart is cut, at
 //! the place its label always sits, so what lands on the shelf is the label as it was printed.
-//! The PSP, Mega Drive, Master System and Game Gear lists and cuts are slot-enhanced's own
+//! The PSP, Mega Drive, Master System and Game Gear lists and cuts are Floppy's own
 //! (tools/make-cart-labels.py), measured on LaunchBox's pictures the same way.
 
 use std::collections::HashMap;

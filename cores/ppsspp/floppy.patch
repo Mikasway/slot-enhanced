@@ -6,7 +6,7 @@ index 3b2f103..ae97a7f 100644
     return true;
  }
  
-+// slot-enhanced: tearing down while PSP_InitStart's loader thread still runs freed the PSP's
++// Floppy: tearing down while PSP_InitStart's loader thread still runs freed the PSP's
 +// memory under it (a crash when a game is ejected or reset in its first seconds). Let the loader
 +// finish and join it first.
 +static void FinishPendingBoot(void)

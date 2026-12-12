@@ -96,7 +96,7 @@ fn check_both(json: String, slot: &str, baseos: &str) -> UpdateEvent {
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn a_check_offers_slot_then_baseos() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.3.0")),
@@ -105,7 +105,7 @@ fn a_check_offers_slot_then_baseos() {
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn a_check_offers_only_what_is_newer() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.5.2")),
@@ -122,14 +122,14 @@ fn a_check_offers_only_what_is_newer() {
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn a_broken_baseos_entry_never_fails_the_check() {
     let broken = baseos_json("1.4.0", "baseos-rgsp-1.4.0.bosupd", "nothex");
     assert_eq!(kinds(check_both(broken, "1.10.0", "1.3.0")), [Kind::Slot]);
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn no_baseos_target_means_no_baseos_offer() {
     let mut fetch = |_: &str| Ok(both_json().into_bytes());
     assert_eq!(
@@ -333,7 +333,7 @@ fn a_check_on_a_wrong_clock_fails_without_connecting() {
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn a_check_reports_a_newer_release() {
     let now = u64::MAX / 2;
     let mut fetch = |_: &str| Ok(v1_11().into_bytes());
@@ -761,7 +761,7 @@ fn device_of_target_reads_rgdsplus() {
 }
 
 #[test]
-#[ignore = "slot-enhanced offers no official slot release"]
+#[ignore = "Floppy offers no official slot release"]
 fn a_check_on_the_ds_plus_offers_the_ds_plus_zip() {
     let json = both_zips();
     let mut fetch = |_: &str| Ok(json.clone().into_bytes());
@@ -784,16 +784,16 @@ fn a_check_on_the_ds_plus_offers_the_ds_plus_zip() {
 }
 
 #[test]
-fn slot_comes_from_slot_enhanced_and_baseos_from_the_official_list() {
+fn the_app_comes_from_floppy_and_baseos_from_the_official_list() {
     let enhanced = format!(
-        r#"{{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-enhanced-v2.0.1-h700.zip",
+        r#"{{"version": "2.0.1", "tag": "v2.0.1", "zip": "floppy-v2.0.1-h700.zip",
             "size": 41680000, "sha256": "{BOS}"}}"#
     );
     let official = both_json();
     let mut asked = Vec::new();
     let mut fetch = |url: &str| {
         asked.push(url.to_string());
-        Ok(match url == slot::update::ENHANCED_LATEST {
+        Ok(match url == slot::update::FLOPPY_LATEST {
             true => enhanced.clone().into_bytes(),
             false => official.clone().into_bytes(),
         })
@@ -808,9 +808,9 @@ fn slot_comes_from_slot_enhanced_and_baseos_from_the_official_list() {
     assert_eq!(offers.iter().map(|r| r.kind).collect::<Vec<_>>(), [Kind::Slot, Kind::BaseOs]);
     assert_eq!(
         offers[0].url,
-        "https://github.com/Mikasway/slot-enhanced/releases/download/v2.0.1/slot-enhanced-v2.0.1-h700.zip"
+        "https://github.com/Mikasway/floppy/releases/download/v2.0.1/floppy-v2.0.1-h700.zip"
     );
-    assert!(asked.iter().any(|u| u.contains("Mikasway/slot-enhanced")));
+    assert!(asked.iter().any(|u| u.contains("Mikasway/floppy")));
 }
 
 #[test]
@@ -818,18 +818,33 @@ fn the_official_slot_release_is_never_offered() {
     assert_eq!(
         kinds(check_both(both_json(), "1.10.0", "1.3.0")),
         [Kind::BaseOs],
-        "the official slot release would replace slot-enhanced and delete its cores"
+        "the official slot release would replace Floppy and delete its cores"
     );
 }
 
 #[test]
-fn a_slot_enhanced_list_must_name_its_own_zip() {
+fn a_floppy_list_must_name_its_own_zip() {
     let bad = format!(
         r#"{{"version": "2.0.1", "tag": "v2.0.1", "zip": "slot-v2.0.1-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
     );
-    assert!(slot::update::parse_enhanced(&bad, slot::update::Device::H700).is_err());
+    assert!(slot::update::parse_floppy(&bad, slot::update::Device::H700).is_err());
     let odd_tag = format!(
         r#"{{"version": "2.0.1", "tag": "../x", "zip": "slot-enhanced-v2.0.1-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
     );
-    assert!(slot::update::parse_enhanced(&odd_tag, slot::update::Device::H700).is_err());
+    assert!(slot::update::parse_floppy(&odd_tag, slot::update::Device::H700).is_err());
+}
+
+#[test]
+fn a_release_from_before_the_rename_is_still_taken() {
+    // Made as slot-enhanced: its zip still carries the old name.
+    let old = format!(
+        r#"{{"version": "2.1.1", "tag": "v2.1.1", "zip": "slot-enhanced-v2.1.1-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
+    );
+    let r = slot::update::parse_floppy(&old, slot::update::Device::H700).expect("the old name");
+    assert!(r.url.ends_with("/v2.1.1/slot-enhanced-v2.1.1-h700.zip"), "{}", r.url);
+    // The name must still match the version it is for.
+    let wrong = format!(
+        r#"{{"version": "2.1.1", "tag": "v2.1.1", "zip": "floppy-v2.1.0-h700.zip", "size": 1, "sha256": "{BOS}"}}"#
+    );
+    assert!(slot::update::parse_floppy(&wrong, slot::update::Device::H700).is_err());
 }

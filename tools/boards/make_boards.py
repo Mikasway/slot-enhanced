@@ -218,8 +218,8 @@ class Board:
 
 def silk_logo(b):
     # As the GBA board has it, bottom right of the title chip.
-    b.text(206, 160, "2026", 11, anchor="ls")
-    b.text(238, 161, "Slot.", 17, anchor="ls")
+    b.text(184, 160, "2026", 11, anchor="ls")
+    b.text(216, 161, "Floppy.", 17, anchor="ls")
 
 
 # What the board sits in, drawn under it as gba_interior.png is under the GBA's: a cart's back
@@ -496,8 +496,8 @@ def psp():
     b.sprinkle((24, 90, 56, 140), 12)
     b.sprinkle((140, 56, 200, 80), 6)
     b.sprinkle((186, 128, 284, 148), 8)
-    b.text(80, 177, "2026", 11, anchor="ls")
-    b.text(112, 178, "Slot.", 17, anchor="ls")
+    b.text(40, 177, "2026", 11, anchor="ls")
+    b.text(72, 178, "Floppy.", 17, anchor="ls")
     b.finish(ROOT / "assets/psp_board.png")
 
     def body(md, inset=0):
@@ -593,7 +593,7 @@ def coin(b, x, y, r=17):
     b.text(x, y, "CR2032", 4.5, (104, 108, 114), "mm")
 
 
-def cart_board(name, seed, colours, shape, edge, parts, holes, outer, ridges=(), logo=(206, 160)):
+def cart_board(name, seed, colours, shape, edge, parts, holes, outer, ridges=(), logo=(184, 160)):
     b = Board(seed, *colours)
     b.keep = [ROM, SOCKETS]
     b.outline(shape)
@@ -602,7 +602,7 @@ def cart_board(name, seed, colours, shape, edge, parts, holes, outer, ridges=(),
     parts(b)
     fingers(b, *edge)
     b.text(logo[0], logo[1], "2026", 11, anchor="ls")
-    b.text(logo[0] + 32, logo[1] + 1, "Slot.", 17, anchor="ls")
+    b.text(logo[0] + 32, logo[1] + 1, "Floppy.", 17, anchor="ls")
     b.finish(ROOT / f"assets/{name}_board.png")
     housing(ROOT / f"assets/{name}_interior.png", outer, NEUTRAL, shape, bosses=holes, ridges=ridges)
 

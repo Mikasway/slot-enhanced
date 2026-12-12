@@ -1,5 +1,5 @@
 #!/bin/sh
-# slot-enhanced: runs one PSP game in the standalone PPSSPP of Anbernic's own OS, which draws
+# Floppy: runs one PSP game in the standalone PPSSPP of Anbernic's own OS, which draws
 # with the GPU. Called by launch_frontend.sh with the game's path; slot starts again when
 # PPSSPP quits.
 #
