@@ -12,13 +12,13 @@
 # web server...): an update replaces System/ with the zip's, so the zip must hold all of it.
 # Writes target-release/floppy-vVERSION-h700.zip and target-release/versions.json.
 # Consoles still on a slot-enhanced build only take a zip named slot-enhanced-vX.Y.Z-h700.zip:
-# while the latest release is one of those, the new one keeps that name, so they can reach the
+# if the latest release predates Floppy, the new one keeps that name, so they can reach the
 # first build that takes both. Every release after it is floppy-vX.Y.Z-h700.zip.
 # To publish them, push a branch release-vVERSION holding those two files and a
 # release-notes.md: .github/workflows/publish-release.yml makes the release vVERSION on main
 # from them and deletes the branch.
 #
-# Needs cargo-zigbuild, aarch64-linux-gnu-strip, curl, unzip, zip and sha256sum.
+# Needs Bun (web UI), cargo-zigbuild, aarch64-linux-gnu-strip, curl, unzip, zip and sha256sum.
 set -eu
 
 VERSION="${1:?usage: $0 VERSION [BASE]}"
@@ -37,7 +37,15 @@ mkdir -p "$OUT/unpack"
 echo "the latest release"
 curl -fsSL -o "$OUT/latest.json" "https://github.com/$REPO/releases/latest/download/versions.json"
 case "$(sed -n 's/.*"zip": *"\([^"]*\)".*/\1/p' "$OUT/latest.json")" in
-slot-enhanced-*) NAME="slot-enhanced-v$VERSION"; echo "bridge release: named $NAME" ;;
+slot-enhanced-*)
+	# The bridge itself has a legacy filename. Mark its manifest so the
+	# next build can tell it apart from pre-Floppy releases.
+	if grep -Eq '"floppy"[[:space:]]*:[[:space:]]*true' "$OUT/latest.json"; then
+		NAME="floppy-v$VERSION"
+	else
+		NAME="slot-enhanced-v$VERSION"
+		echo "bridge release: named $NAME"
+	fi ;;
 *) NAME="floppy-v$VERSION" ;;
 esac
 TREE="$OUT/$NAME"
@@ -70,6 +78,12 @@ cp "$ROOT/licenses/"*.txt "$TREE/System/licenses/"
 # The French readme at the root of the zip is the repo's, not the base's.
 cp "$ROOT/card/LISEZMOI.txt" "$TREE/LISEZMOI.txt"
 
+echo "Floppy web"
+(cd "$ROOT/web" && bun install --frozen-lockfile && bun run build)
+rm -rf "$TREE/System/web"
+mkdir -p "$TREE/System/web"
+cp -R "$ROOT/web/dist/." "$TREE/System/web/"
+
 echo "Floppy $VERSION"
 cd "$ROOT"
 SLOT_VERSION="$VERSION" cargo zigbuild --profile device --target aarch64-unknown-linux-gnu.2.31 \
@@ -90,7 +104,7 @@ ZIP="$NAME-h700.zip"
 (cd "$OUT" && zip -qr -X "$ZIP" "$NAME")
 SIZE="$(wc -c < "$OUT/$ZIP" | tr -d ' ')"
 SHA="$(sha256sum "$OUT/$ZIP" | cut -d' ' -f1)"
-printf '{"version": "%s", "tag": "v%s", "zip": "%s", "size": %s, "sha256": "%s"}\n' \
+printf '{"version": "%s", "tag": "v%s", "zip": "%s", "size": %s, "sha256": "%s", "floppy": true}\n' \
 	"$VERSION" "$VERSION" "$ZIP" "$SIZE" "$SHA" > "$OUT/versions.json"
 rm -rf "$OUT/unpack" "$OUT/official.zip" "$OUT/base.zip" "$OUT/latest.json"
 echo "built $OUT/$ZIP ($SIZE bytes) and $OUT/versions.json"
